@@ -1,0 +1,562 @@
+// Driver Company ERP — Phase 1 data model.
+// Money is always Decimal(14, 2) in SAR. Never use Float for money.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Tenancy ────────────────────────────────────────────────────────────────
+
+/// A customer of the SaaS. One organization can own several companies.
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+
+  companies Company[]
+  users     User[]
+  platforms Platform[]
+  files     FileAsset[]
+  auditLogs AuditLog[]
+}
+
+model Company {
+  id               String       @id @default(cuid())
+  organizationId   String
+  organization     Organization @relation(fields: [organizationId], references: [id])
+  code             String // short code, e.g. HPS
+  nameEn           String
+  nameAr           String?
+  crNumber         String? // commercial registration
+  unifiedNumber    String? // MOI / unified establishment number (700...)
+  vatNumber        String?
+  tgaLicenseNumber String?
+  tgaLicenseCity   String?
+  tgaLicenseExpiry DateTime?    @db.Date
+  bankName         String?
+  iban             String?
+  address          String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  drivers          Driver[]
+  vehicles         Vehicle[]
+  platformAccounts PlatformAccount[]
+  payRules         PayRule[]
+  payrollRuns      PayrollRun[]
+  transactions     DriverTransaction[]
+  loans            Loan[]
+  vehicleExpenses  VehicleExpense[]
+  importBatches    ImportBatch[]
+
+  @@unique([organizationId, code])
+}
+
+enum UserRole {
+  OWNER
+  ADMIN
+  ACCOUNTANT
+  SUPERVISOR
+  VIEWER
+}
+
+model User {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  email          String       @unique
+  name           String
+  passwordHash   String
+  role           UserRole     @default(VIEWER)
+  locale         String       @default("en")
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+
+  auditLogs AuditLog[]
+}
+
+// ─── Drivers ────────────────────────────────────────────────────────────────
+
+enum DriverStatus {
+  ONBOARDING
+  ACTIVE
+  ON_LEAVE
+  SUSPENDED
+  ABROAD
+  EXITED
+}
+
+enum NafathStatus {
+  NOT_STARTED
+  PENDING
+  DONE
+  CANCELLED
+}
+
+model Driver {
+  id                    String        @id @default(cuid())
+  companyId             String
+  company               Company       @relation(fields: [companyId], references: [id])
+  employeeCode          String? // company's own staff number
+  fullNameEn            String
+  fullNameAr            String?
+  iqamaNumber           String? // full 10-digit number when known
+  iqamaLast4            String? // from folder names when the full number is unknown
+  nationality           String?
+  dateOfBirth           DateTime?     @db.Date
+  gender                String?
+  phone                 String?
+  whatsapp              String?
+  email                 String?
+  city                  String?
+  occupationOnIqama     String?
+  passportNumber        String?
+  bankName              String?
+  iban                  String?
+  status                DriverStatus  @default(ONBOARDING)
+  statusNote            String?
+  nafathStatus          NafathStatus  @default(NOT_STARTED)
+  joinDate              DateTime?     @db.Date
+  exitDate              DateTime?     @db.Date
+  emergencyContactName  String?
+  emergencyContactPhone String?
+  homeAddress           String?
+  photoFileId           String?
+  notes                 String?
+  needsReview           Boolean       @default(false)
+  reviewReason          String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  documents          DriverDocument[]
+  platformAccounts   PlatformAccount[]
+  vehicleAssignments VehicleAssignment[]
+  transactions       DriverTransaction[]
+  loans              Loan[]
+  payrollLines       PayrollLine[]
+  vehicleExpenses    VehicleExpense[]
+  statusHistory      DriverStatusChange[]
+
+  @@unique([companyId, iqamaNumber])
+  @@index([companyId, status])
+  @@index([iqamaLast4])
+}
+
+model DriverStatusChange {
+  id         String       @id @default(cuid())
+  driverId   String
+  driver     Driver       @relation(fields: [driverId], references: [id])
+  fromStatus DriverStatus?
+  toStatus   DriverStatus
+  note       String?
+  changedAt  DateTime     @default(now())
+  changedBy  String?
+}
+
+enum DocumentType {
+  IQAMA
+  PASSPORT
+  PRIVATE_LICENSE
+  LIGHT_TRANSPORT_LICENSE
+  LICENSE_UNCLASSIFIED
+  TGA_DRIVER_CARD
+  MEDICAL
+  INSURANCE
+  WORK_CONTRACT
+  PHOTO
+  OTHER
+}
+
+model DriverDocument {
+  id         String       @id @default(cuid())
+  driverId   String
+  driver     Driver       @relation(fields: [driverId], references: [id])
+  type       DocumentType
+  number     String?
+  issueDate  DateTime?    @db.Date
+  expiryDate DateTime?    @db.Date
+  fileId     String?
+  file       FileAsset?   @relation(fields: [fileId], references: [id])
+  verified   Boolean      @default(false)
+  notes      String?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([expiryDate])
+  @@index([driverId, type])
+}
+
+model FileAsset {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  storageKey     String       @unique
+  originalName   String
+  mimeType       String
+  sizeBytes      Int
+  sha256         String
+  createdAt      DateTime     @default(now())
+
+  driverDocuments DriverDocument[]
+  vehicleExpenses VehicleExpense[]
+  importBatches   ImportBatch[]
+
+  @@index([organizationId, sha256])
+}
+
+// ─── Delivery apps ──────────────────────────────────────────────────────────
+
+model Platform {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  code           String // HUNGERSTATION, KEETA, JAHEZ, ...
+  name           String
+
+  accounts    PlatformAccount[]
+  payRules    PayRule[]
+  payrollRuns PayrollRun[]
+
+  @@unique([organizationId, code])
+}
+
+enum PlatformAccountStatus {
+  ACTIVE
+  INACTIVE
+  CLOSED
+}
+
+/// One verified driver per app account. There is deliberately no "actual user" field.
+model PlatformAccount {
+  id           String                @id @default(cuid())
+  companyId    String
+  company      Company               @relation(fields: [companyId], references: [id])
+  platformId   String
+  platform     Platform              @relation(fields: [platformId], references: [id])
+  driverId     String
+  driver       Driver                @relation(fields: [driverId], references: [id])
+  externalId   String // the app's rider/courier ID, always stored as text
+  contractName String?
+  city         String?
+  vehicleType  String?
+  status       PlatformAccountStatus @default(ACTIVE)
+  startDate    DateTime?             @db.Date
+  endDate      DateTime?             @db.Date
+  createdAt    DateTime              @default(now())
+
+  payrollLines PayrollLine[]
+
+  @@unique([platformId, externalId])
+}
+
+// ─── Vehicles ───────────────────────────────────────────────────────────────
+
+enum VehicleStatus {
+  AVAILABLE
+  ASSIGNED
+  IN_WORKSHOP
+  OUT_OF_SERVICE
+  SOLD
+}
+
+model Vehicle {
+  id                 String        @id @default(cuid())
+  companyId          String // owner company
+  company            Company       @relation(fields: [companyId], references: [id])
+  plateNumber        String // normalised, e.g. "2612 BTA"
+  plateArabic        String?
+  chassisNumber      String?
+  make               String?
+  model              String?
+  year               Int?
+  color              String?
+  registrationType   String?
+  seats              Int?
+  weightKg           Int?
+  registrationSerial String?
+  registrationExpiry DateTime?     @db.Date
+  insuranceCompany   String?
+  insurancePolicy    String?
+  insuranceExpiry    DateTime?     @db.Date
+  dailyRent          Decimal?      @db.Decimal(14, 2)
+  status             VehicleStatus @default(AVAILABLE)
+  notes              String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  assignments VehicleAssignment[]
+  expenses    VehicleExpense[]
+
+  @@unique([companyId, plateNumber])
+}
+
+model VehicleAssignment {
+  id        String    @id @default(cuid())
+  vehicleId String
+  vehicle   Vehicle   @relation(fields: [vehicleId], references: [id])
+  driverId  String
+  driver    Driver    @relation(fields: [driverId], references: [id])
+  startDate DateTime  @db.Date
+  endDate   DateTime? @db.Date
+  dailyRent Decimal?  @db.Decimal(14, 2)
+  notes     String?
+  createdAt DateTime  @default(now())
+
+  @@index([vehicleId, startDate])
+  @@index([driverId, startDate])
+}
+
+enum VehicleExpenseCategory {
+  MAINTENANCE
+  ACCIDENT
+  BREAKDOWN
+  FUEL
+  TYRES
+  INSURANCE
+  REGISTRATION
+  TRAFFIC_FINE
+  CLEANING
+  OTHER
+}
+
+model VehicleExpense {
+  id             String                 @id @default(cuid())
+  companyId      String
+  company        Company                @relation(fields: [companyId], references: [id])
+  vehicleId      String
+  vehicle        Vehicle                @relation(fields: [vehicleId], references: [id])
+  driverId       String?
+  driver         Driver?                @relation(fields: [driverId], references: [id])
+  date           DateTime               @db.Date
+  category       VehicleExpenseCategory
+  amount         Decimal                @db.Decimal(14, 2) // excluding VAT
+  vatAmount      Decimal                @default(0) @db.Decimal(14, 2)
+  vendor         String?
+  description    String?
+  chargeToDriver Decimal                @default(0) @db.Decimal(14, 2) // part recovered from the driver
+  fileId         String?
+  file           FileAsset?             @relation(fields: [fileId], references: [id])
+  createdAt      DateTime               @default(now())
+  createdBy      String?
+
+  @@index([vehicleId, date])
+}
+
+// ─── Driver money ───────────────────────────────────────────────────────────
+
+/// Sign convention: amount > 0 means the company owes the driver more;
+/// amount < 0 means the driver owes the company (or has been paid).
+/// Balance = sum(amount). Entries are never edited or deleted; use REVERSAL.
+enum TransactionType {
+  EARNING // pay earned from a payroll run
+  SALARY_PAYMENT // money paid out to the driver (bank/cash)
+  ADVANCE // short advance handed to the driver
+  LOAN_DISBURSEMENT // loan handed to the driver
+  LOAN_REPAYMENT // instalment or repayment by the driver
+  CAR_RENT
+  PLATFORM_PENALTY
+  COMPANY_FINE
+  TRAFFIC_FINE
+  CASH_COLLECTED // cash on delivery the driver still holds
+  CASH_HANDED_IN // cash the driver handed to the company
+  LICENSE_FEE
+  VEHICLE_DAMAGE
+  BONUS
+  OPENING_BALANCE
+  ADJUSTMENT
+  REVERSAL
+}
+
+/// CURRENT = pay account (what the company owes the driver now).
+/// LOAN = loans outstanding; disbursement is negative, each instalment moves
+/// money from CURRENT (deducted from pay) back to LOAN.
+enum LedgerAccount {
+  CURRENT
+  LOAN
+}
+
+enum PaymentMethod {
+  BANK_TRANSFER
+  CASH
+  WPS
+  DEDUCTION
+  STAFF_PAID // paid personally by a staff member (needs reimbursement)
+  PLATFORM
+}
+
+model DriverTransaction {
+  id             String          @id @default(cuid())
+  companyId      String
+  company        Company         @relation(fields: [companyId], references: [id])
+  driverId       String
+  driver         Driver          @relation(fields: [driverId], references: [id])
+  date           DateTime        @db.Date
+  type           TransactionType
+  account        LedgerAccount   @default(CURRENT)
+  amount         Decimal         @db.Decimal(14, 2)
+  method         PaymentMethod?
+  paidByStaff    String?
+  period         String? // YYYY-MM the entry relates to
+  description    String?
+  reference      String?
+  loanId         String?
+  loan           Loan?           @relation(fields: [loanId], references: [id])
+  payrollLineId  String?
+  payrollLine    PayrollLine?    @relation(fields: [payrollLineId], references: [id])
+  reversesId     String?         @unique
+  reverses       DriverTransaction?  @relation("Reversal", fields: [reversesId], references: [id])
+  reversedBy     DriverTransaction?  @relation("Reversal")
+  createdAt      DateTime        @default(now())
+  createdBy      String?
+
+  @@index([driverId, date])
+  @@index([companyId, type, date])
+}
+
+enum LoanType {
+  ADVANCE
+  LOAN
+  LICENSE_FEE
+  VISA_FEE
+  OTHER
+}
+
+enum LoanStatus {
+  ACTIVE
+  SETTLED
+  WRITTEN_OFF
+}
+
+model Loan {
+  id                String     @id @default(cuid())
+  companyId         String
+  company           Company    @relation(fields: [companyId], references: [id])
+  driverId          String
+  driver            Driver     @relation(fields: [driverId], references: [id])
+  type              LoanType
+  principal         Decimal    @db.Decimal(14, 2)
+  issueDate         DateTime   @db.Date
+  monthlyInstalment Decimal?   @db.Decimal(14, 2)
+  firstDeductionPeriod String? // YYYY-MM
+  method            PaymentMethod?
+  paidByStaff       String?
+  reason            String?
+  status            LoanStatus @default(ACTIVE)
+  createdAt         DateTime   @default(now())
+  createdBy         String?
+
+  transactions DriverTransaction[]
+}
+
+// ─── Payroll from app reports ───────────────────────────────────────────────
+
+/// Pay rules per company, app and date range. `config` holds the rates (see src/lib/payroll).
+model PayRule {
+  id            String    @id @default(cuid())
+  companyId     String
+  company       Company   @relation(fields: [companyId], references: [id])
+  platformId    String
+  platform      Platform  @relation(fields: [platformId], references: [id])
+  name          String
+  effectiveFrom DateTime  @db.Date
+  effectiveTo   DateTime? @db.Date
+  config        Json
+  createdAt     DateTime  @default(now())
+}
+
+enum PayrollStatus {
+  DRAFT
+  APPROVED
+  POSTED
+  CANCELLED
+}
+
+model PayrollRun {
+  id            String        @id @default(cuid())
+  companyId     String
+  company       Company       @relation(fields: [companyId], references: [id])
+  platformId    String
+  platform      Platform      @relation(fields: [platformId], references: [id])
+  period        String // YYYY-MM
+  status        PayrollStatus @default(DRAFT)
+  importBatchId String?       @unique
+  importBatch   ImportBatch?  @relation(fields: [importBatchId], references: [id])
+  totals        Json? // company-level totals from the report and from our lines
+  reconciled    Boolean       @default(false)
+  notes         String?
+  createdAt     DateTime      @default(now())
+  approvedAt    DateTime?
+  approvedBy    String?
+  postedAt      DateTime?
+
+  lines PayrollLine[]
+
+  @@index([companyId, period])
+}
+
+model PayrollLine {
+  id                String           @id @default(cuid())
+  runId             String
+  run               PayrollRun       @relation(fields: [runId], references: [id])
+  driverId          String?
+  driver            Driver?          @relation(fields: [driverId], references: [id])
+  platformAccountId String?
+  platformAccount   PlatformAccount? @relation(fields: [platformAccountId], references: [id])
+  externalId        String
+  metrics           Json // orders, km, hours, days, active flag ...
+  earnings          Json // itemised earnings from the app
+  deductions        Json // itemised deductions
+  grossEarnings     Decimal          @db.Decimal(14, 2)
+  totalDeductions   Decimal          @db.Decimal(14, 2)
+  net               Decimal          @db.Decimal(14, 2) // can be negative
+  warnings          Json?
+
+  transactions DriverTransaction[]
+
+  @@unique([runId, externalId])
+}
+
+enum ImportStatus {
+  PENDING
+  PARSED
+  FAILED
+  APPLIED
+}
+
+model ImportBatch {
+  id        String       @id @default(cuid())
+  companyId String
+  company   Company      @relation(fields: [companyId], references: [id])
+  kind      String // e.g. HUNGERSTATION_MONTHLY
+  fileId    String?
+  file      FileAsset?   @relation(fields: [fileId], references: [id])
+  status    ImportStatus @default(PENDING)
+  summary   Json?
+  errors    Json?
+  createdAt DateTime     @default(now())
+  createdBy String?
+
+  payrollRun PayrollRun?
+}
+
+// ─── Audit ──────────────────────────────────────────────────────────────────
+
+model AuditLog {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  userId         String?
+  user           User?        @relation(fields: [userId], references: [id])
+  action         String
+  entity         String
+  entityId       String?
+  data           Json?
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, entity, entityId])
+}
