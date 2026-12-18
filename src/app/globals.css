@@ -15,6 +15,7 @@ body {
 }
 
 .num {
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
   direction: ltr;
   unicode-bidi: isolate;

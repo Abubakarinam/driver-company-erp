@@ -35,6 +35,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const states = docs.map((d) => ({ d, s: expiryState(d.type, d.expiryDate, today) }));
   const expired = states.filter((x) => x.s === "expired");
   const soon = states.filter((x) => x.s === "soon");
+  const noExpiry = states.filter((x) => x.s === "missing").length;
   const active = drivers.filter((d) => d.status === "ACTIVE").length;
   const review = drivers.filter((d) => d.needsReview).length;
   const worst = all
@@ -75,6 +76,13 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title={t.attention}>
+          {noExpiry > 0 && (
+            <div className="mb-3">
+              <Notice tone="sky">
+                <Link href="/documents?show=missing" className="underline">{noExpiry} documents</Link> have no expiry date yet, so they cannot warn you. Open each driver&apos;s documents and add the dates.
+              </Notice>
+            </div>
+          )}
           <Table head={[t.name, t.documentType, t.expiryDate, t.status]} empty={t.none}>
             {[...expired, ...soon]
               .sort((a, b) => (a.d.expiryDate?.getTime() ?? 0) - (b.d.expiryDate?.getTime() ?? 0))
