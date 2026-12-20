@@ -14,7 +14,11 @@ async function main() {
   };
   if (!folder) throw new Error('Give the folder path, e.g. npm run import:hps-folder -- "C:\\\\data\\\\Hps Documents"');
   const org = await db.organization.findFirstOrThrow();
-  const company = await db.company.findFirstOrThrow({ where: { organizationId: org.id, code: flag("company") ?? "HPS" } });
+  const code = flag("company");
+  const company =
+    (await db.company.findFirst({ where: { organizationId: org.id, code: code ?? "HPS" } })) ??
+    (code ? null : await db.company.findFirst({ where: { organizationId: org.id }, orderBy: { createdAt: "asc" } }));
+  if (!company) throw new Error(`Company ${code} not found`);
   const result = await importDriverFolder({
     organizationId: org.id,
     companyId: company.id,
