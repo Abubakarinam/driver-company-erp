@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rider_view_list" model="ir.ui.view">
+        <field name="name">rider.rider.list</field>
+        <field name="model">rider.rider</field>
+        <field name="arch" type="xml">
+            <list string="Riders" decoration-muted="state == 'exited'" decoration-warning="needs_review">
+                <field name="name"/>
+                <field name="name_ar" optional="hide"/>
+                <field name="employee_code" optional="hide"/>
+                <field name="iqama_number"/>
+                <field name="iqama_last4" optional="hide"/>
+                <field name="phone" optional="show"/>
+                <field name="city" optional="show"/>
+                <field name="platform_account_ids" widget="many2many_tags" string="App IDs" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'"
+                       decoration-info="state == 'onboarding'" decoration-danger="state in ('suspended', 'exited')"/>
+                <field name="nafath_status" optional="hide"/>
+                <field name="document_alert" widget="badge" decoration-success="document_alert == 'ok'"
+                       decoration-warning="document_alert in ('expiring', 'missing')"
+                       decoration-danger="document_alert == 'expired'"/>
+                <field name="needs_review" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="rider_view_kanban" model="ir.ui.view">
+        <field name="name">rider.rider.kanban</field>
+        <field name="model">rider.rider</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="o_kanban_aside_full">
+                            <field name="image_128" widget="image" options="{'img_class': 'object-fit-cover'}"/>
+                        </aside>
+                        <main class="ms-2">
+                            <field name="name" class="fw-bold fs-5"/>
+                            <field name="name_ar"/>
+                            <div><field name="iqama_number"/> <field name="phone"/></div>
+                            <div class="d-flex gap-1 mt-1">
+                                <field name="state" widget="badge" decoration-success="state == 'active'"/>
+                                <field name="document_alert" widget="badge"
+                                       decoration-warning="document_alert in ('expiring', 'missing')"
+                                       decoration-danger="document_alert == 'expired'"
+                                       invisible="document_alert == 'ok'"/>
+                            </div>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="rider_view_form" model="ir.ui.view">
+        <field name="name">rider.rider.form</field>
+        <field name="model">rider.rider</field>
+        <field name="arch" type="xml">
+            <form string="Rider">
+                <header>
+                    <button name="action_add_charge" type="object" string="Add charge or bonus"/>
+                    <button name="action_pay_salary" type="object" string="Record salary payment"/>
+                    <button name="action_give_loan" type="object" string="Give advance or loan"
+                            groups="rider_erp.group_rider_manager"/>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}"
+                           statusbar_visible="onboarding,active,on_leave,exited"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_ledger" type="object" class="oe_stat_button" icon="payments">
+                            <div class="o_stat_info">
+                                <field name="balance_current" widget="monetary" class="o_stat_value"/>
+                                <span class="o_stat_text">Pay balance</span>
+                            </div>
+                        </button>
+                        <button name="action_open_ledger" type="object" class="oe_stat_button" icon="account_balance">
+                            <div class="o_stat_info">
+                                <field name="balance_loan" widget="monetary" class="o_stat_value"/>
+                                <span class="o_stat_text">Loans</span>
+                            </div>
+                        </button>
+                        <button name="action_open_documents" type="object" class="oe_stat_button" icon="badge">
+                            <field name="document_count" widget="statinfo" string="Documents"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Needs review" bg_color="text-bg-warning" invisible="not needs_review"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="image_128" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Full name in English"/></h1>
+                        <h3><field name="name_ar" placeholder="الاسم الكامل" dir="rtl"/></h3>
+                    </div>
+                    <group>
+                        <group string="Identity">
+                            <field name="iqama_number"/>
+                            <field name="iqama_last4" readonly="iqama_number"/>
+                            <field name="nationality_id" options="{'no_create': True}"/>
+                            <field name="date_of_birth"/>
+                            <field name="gender"/>
+                            <field name="occupation_on_iqama"/>
+                            <field name="passport_number"/>
+                            <field name="nafath_status"/>
+                        </group>
+                        <group string="Work">
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="employee_code"/>
+                            <field name="city"/>
+                            <field name="join_date"/>
+                            <field name="exit_date" invisible="state != 'exited'"/>
+                            <field name="status_note"/>
+                            <field name="current_vehicle_id"/>
+                            <field name="needs_review"/>
+                            <field name="review_reason" invisible="not needs_review"/>
+                        </group>
+                        <group string="Contact">
+                            <field name="phone" widget="phone"/>
+                            <field name="whatsapp" widget="phone"/>
+                            <field name="email" widget="email"/>
+                            <field name="home_address"/>
+                            <field name="emergency_contact_name"/>
+                            <field name="emergency_contact_phone" widget="phone"/>
+                        </group>
+                        <group string="Bank">
+                            <field name="bank_name"/>
+                            <field name="iban"/>
+                            <field name="balance_net"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Documents" name="documents">
+                            <field name="document_ids" context="{'default_rider_id': id}">
+                                <list editable="bottom" decoration-danger="expiry_state == 'expired'"
+                                      decoration-warning="expiry_state in ('expiring', 'missing')">
+                                    <field name="type"/>
+                                    <field name="number"/>
+                                    <field name="issue_date" optional="hide"/>
+                                    <field name="expiry_date"/>
+                                    <field name="expiry_state" widget="badge"/>
+                                    <field name="file" filename="file_name" widget="binary"/>
+                                    <field name="file_name" column_invisible="1"/>
+                                    <field name="verified"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="App accounts" name="apps">
+                            <p class="text-muted">One app account belongs to exactly one rider. Sharing accounts ("actual user") is not supported.</p>
+                            <field name="platform_account_ids">
+                                <list editable="bottom">
+                                    <field name="platform_id"/>
+                                    <field name="external_id"/>
+                                    <field name="contract_name" optional="show"/>
+                                    <field name="city"/>
+                                    <field name="state"/>
+                                    <field name="start_date" optional="hide"/>
+                                    <field name="end_date" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Cars" name="cars">
+                            <field name="assignment_ids">
+                                <list editable="bottom">
+                                    <field name="vehicle_id"/>
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                    <field name="daily_rent"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Loans" name="loans">
+                            <field name="loan_ids" readonly="1">
+                                <list>
+                                    <field name="issue_date"/>
+                                    <field name="type"/>
+                                    <field name="principal"/>
+                                    <field name="monthly_instalment"/>
+                                    <field name="outstanding"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="rider_view_search" model="ir.ui.view">
+        <field name="name">rider.rider.search</field>
+        <field name="model">rider.rider</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Rider" filter_domain="['|', '|', '|', '|', ('name', 'ilike', self), ('name_ar', 'ilike', self), ('iqama_number', 'ilike', self), ('iqama_last4', '=', self), ('phone', 'ilike', self)]"/>
+                <field name="platform_account_ids" string="App ID" filter_domain="[('platform_account_ids.external_id', '=', self)]"/>
+                <field name="city"/>
+                <filter name="active_riders" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="onboarding" string="Onboarding" domain="[('state', '=', 'onboarding')]"/>
+                <filter name="not_exited" string="Not exited" domain="[('state', '!=', 'exited')]"/>
+                <separator/>
+                <filter name="needs_review" string="Needs review" domain="[('needs_review', '=', True)]"/>
+                <filter name="no_iqama" string="No full iqama number" domain="[('iqama_number', '=', False)]"/>
+                <filter name="doc_alert" string="Document expired or expiring"
+                        domain="[('document_ids.expiry_state', 'in', ('expired', 'expiring'))]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_city" string="City" context="{'group_by': 'city'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="rider_action" model="ir.actions.act_window">
+        <field name="name">Riders</field>
+        <field name="res_model">rider.rider</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_not_exited': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add your first rider</p>
+            <p>Keep each rider's iqama, licences, app accounts, car and money in one place.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_groups_privilege_riders" model="res.groups.privilege">
+        <field name="name">Rider ERP</field>
+        <field name="sequence">18</field>
+        <field name="category_id" ref="base.module_category_human_resources"/>
+    </record>
+    <record id="group_rider_user" model="res.groups">
+        <field name="name">Officer: riders, documents, cars and charges</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="res_groups_privilege_riders"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('fleet.fleet_group_user'))]"/>
+    </record>
+    <record id="group_rider_manager" model="res.groups">
+        <field name="name">Manager: payroll, loans and reversals</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="res_groups_privilege_riders"/>
+        <field name="implied_ids" eval="[(4, ref('group_rider_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

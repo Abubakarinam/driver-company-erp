@@ -1,0 +1,34 @@
+id,name,model_id,group_id/id,operation,domain
+access_rider_platform_user,rider.platform user,rider.platform,rider_erp.group_rider_user,r,
+access_rider_platform_manager,rider.platform manager,rider.platform,rider_erp.group_rider_manager,crud,
+access_rider_platform_account_user,rider.platform.account user,rider.platform.account,rider_erp.group_rider_user,cru,
+access_rider_platform_account_manager,rider.platform.account manager,rider.platform.account,rider_erp.group_rider_manager,crud,
+access_rider_rider_user,rider.rider user,rider.rider,rider_erp.group_rider_user,cru,
+access_rider_rider_manager,rider.rider manager,rider.rider,rider_erp.group_rider_manager,crud,
+access_rider_document_user,rider.document user,rider.document,rider_erp.group_rider_user,crud,
+access_rider_vehicle_assignment_user,rider.vehicle.assignment user,rider.vehicle.assignment,rider_erp.group_rider_user,crud,
+access_rider_vehicle_expense_user,rider.vehicle.expense user,rider.vehicle.expense,rider_erp.group_rider_user,crud,
+access_rider_transaction_user,rider.transaction user,rider.transaction,rider_erp.group_rider_user,cr,
+access_rider_loan_user,rider.loan user,rider.loan,rider_erp.group_rider_user,r,
+access_rider_loan_manager,rider.loan manager,rider.loan,rider_erp.group_rider_manager,cru,
+access_rider_pay_rule_user,rider.pay.rule user,rider.pay.rule,rider_erp.group_rider_user,r,
+access_rider_pay_rule_manager,rider.pay.rule manager,rider.pay.rule,rider_erp.group_rider_manager,crud,
+access_rider_payroll_run_user,rider.payroll.run user,rider.payroll.run,rider_erp.group_rider_user,r,
+access_rider_payroll_run_manager,rider.payroll.run manager,rider.payroll.run,rider_erp.group_rider_manager,crud,
+access_rider_payroll_line_user,rider.payroll.line user,rider.payroll.line,rider_erp.group_rider_user,r,
+access_rider_payroll_line_manager,rider.payroll.line manager,rider.payroll.line,rider_erp.group_rider_manager,crud,
+access_rider_payroll_check_user,rider.payroll.check user,rider.payroll.check,rider_erp.group_rider_user,r,
+access_rider_payroll_check_manager,rider.payroll.check manager,rider.payroll.check,rider_erp.group_rider_manager,crud,
+access_rider_ledger_entry_wizard_user,rider.ledger.entry.wizard user,rider.ledger.entry.wizard,rider_erp.group_rider_user,crud,
+access_rider_reverse_wizard_manager,rider.reverse.wizard manager,rider.reverse.wizard,rider_erp.group_rider_manager,crud,
+access_rider_payroll_import_wizard_manager,rider.payroll.import.wizard manager,rider.payroll.import.wizard,rider_erp.group_rider_manager,crud,
+rule_rider_platform_account_company,rider.platform.account multi-company,rider.platform.account,,crud,"[('company_id', 'in', company_ids)]"
+rule_rider_rider_company,rider.rider multi-company,rider.rider,,crud,"[('company_id', 'in', company_ids)]"
+rule_rider_document_company,rider.document multi-company,rider.document,,crud,"[('company_id', 'in', company_ids)]"
+rule_rider_vehicle_assignment_company,rider.vehicle.assignment multi-company,rider.vehicle.assignment,,crud,"[('company_id', 'in', company_ids)]"
+rule_rider_vehicle_expense_company,rider.vehicle.expense multi-company,rider.vehicle.expense,,crud,"[('company_id', 'in', company_ids)]"
+rule_rider_transaction_company,rider.transaction multi-company,rider.transaction,,crud,"[('company_id', 'in', company_ids)]"
+rule_rider_loan_company,rider.loan multi-company,rider.loan,,crud,"[('company_id', 'in', company_ids)]"
+rule_rider_pay_rule_company,rider.pay.rule multi-company,rider.pay.rule,,crud,"[('company_id', 'in', company_ids)]"
+rule_rider_payroll_run_company,rider.payroll.run multi-company,rider.payroll.run,,crud,"[('company_id', 'in', company_ids)]"
+rule_rider_payroll_line_company,rider.payroll.line multi-company,rider.payroll.line,,crud,"[('company_id', 'in', company_ids)]"

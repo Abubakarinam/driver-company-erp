@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fleet_vehicle_view_form_rider" model="ir.ui.view">
+        <field name="name">fleet.vehicle.form.rider</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Riders" name="riders">
+                    <group>
+                        <group>
+                            <field name="current_rider_id"/>
+                            <field name="rider_daily_rent"/>
+                        </group>
+                        <group>
+                            <field name="registration_expiry"/>
+                            <field name="insurance_company"/>
+                            <field name="insurance_expiry"/>
+                        </group>
+                    </group>
+                    <field name="rider_assignment_ids">
+                        <list editable="bottom">
+                            <field name="rider_id"/>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                            <field name="daily_rent"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="notes"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="vehicle_action" model="ir.actions.act_window">
+        <field name="name">Cars</field>
+        <field name="res_model">fleet.vehicle</field>
+        <field name="view_mode">list,kanban,form</field>
+    </record>
+
+    <record id="assignment_view_list" model="ir.ui.view">
+        <field name="name">rider.vehicle.assignment.list</field>
+        <field name="model">rider.vehicle.assignment</field>
+        <field name="arch" type="xml">
+            <list string="Car assignments" editable="top">
+                <field name="vehicle_id"/>
+                <field name="rider_id"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="daily_rent"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="notes"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="assignment_view_search" model="ir.ui.view">
+        <field name="name">rider.vehicle.assignment.search</field>
+        <field name="model">rider.vehicle.assignment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="vehicle_id"/>
+                <field name="rider_id"/>
+                <filter name="current" string="Current" domain="[('end_date', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="assignment_action" model="ir.actions.act_window">
+        <field name="name">Car assignments</field>
+        <field name="res_model">rider.vehicle.assignment</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_current': 1}</field>
+    </record>
+
+    <record id="expense_view_list" model="ir.ui.view">
+        <field name="name">rider.vehicle.expense.list</field>
+        <field name="model">rider.vehicle.expense</field>
+        <field name="arch" type="xml">
+            <list string="Car expenses">
+                <field name="date"/>
+                <field name="vehicle_id"/>
+                <field name="category"/>
+                <field name="vendor" optional="show"/>
+                <field name="description" optional="show"/>
+                <field name="rider_id"/>
+                <field name="amount" sum="Total"/>
+                <field name="vat_amount" sum="VAT" optional="show"/>
+                <field name="charge_to_rider" sum="Charged"/>
+                <field name="transaction_id" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="expense_view_form" model="ir.ui.view">
+        <field name="name">rider.vehicle.expense.form</field>
+        <field name="model">rider.vehicle.expense</field>
+        <field name="arch" type="xml">
+            <form string="Car expense">
+                <header>
+                    <button name="action_charge_rider" type="object" string="Charge rider" class="btn-primary"
+                            invisible="transaction_id or not rider_id or charge_to_rider &lt;= 0"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="vehicle_id"/>
+                            <field name="date"/>
+                            <field name="category"/>
+                            <field name="vendor"/>
+                            <field name="description"/>
+                        </group>
+                        <group>
+                            <field name="amount"/>
+                            <field name="vat_amount"/>
+                            <field name="rider_id"/>
+                            <field name="charge_to_rider" readonly="transaction_id"/>
+                            <field name="transaction_id" invisible="not transaction_id"/>
+                            <field name="file" filename="file_name"/>
+                            <field name="file_name" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="expense_view_search" model="ir.ui.view">
+        <field name="name">rider.vehicle.expense.search</field>
+        <field name="model">rider.vehicle.expense</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="vehicle_id"/>
+                <field name="rider_id"/>
+                <field name="vendor"/>
+                <group>
+                    <filter name="group_vehicle" string="Car" context="{'group_by': 'vehicle_id'}"/>
+                    <filter name="group_category" string="Category" context="{'group_by': 'category'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="expense_action" model="ir.actions.act_window">
+        <field name="name">Car expenses</field>
+        <field name="res_model">rider.vehicle.expense</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
