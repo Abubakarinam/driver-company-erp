@@ -8,3 +8,4 @@ private-data/
 coverage/
 next-env.d.ts
 tsconfig.tsbuildinfo
+local-data/

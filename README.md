@@ -22,7 +22,18 @@ See [docs/PRODUCT_PROMPT.md](docs/PRODUCT_PROMPT.md) for the product brief and t
   company TGA licence countdown, money owed by and to drivers, open loans, vehicle costs this month.
 - Arabic and English with right-to-left layout.
 
-## Run it on Windows
+## Run it on Windows (one click)
+
+1. Install **Node.js LTS** from nodejs.org (default options).
+2. Download this project (green **Code** button, then **Download ZIP**) and unzip it.
+3. Double-click **start-windows.bat**. The first time it installs everything, creates a private database inside
+   the project folder (no PostgreSQL install needed), and asks you to drag in your rider documents folder.
+   Then it opens http://localhost:3000 and shows the sign-in email and password.
+
+Keep the black window open while you use the system. Next time, just double-click the file again.
+On Mac or Linux, run `npm install` then `npm run local`.
+
+## Run it on Windows with your own PostgreSQL
 
 1. Install **Node.js 22 LTS** (nodejs.org) and **PostgreSQL 16** (postgresql.org/download/windows).
    Remember the password you give the `postgres` user.
