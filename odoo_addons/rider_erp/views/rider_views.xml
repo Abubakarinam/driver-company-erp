@@ -172,8 +172,6 @@
                                     <field name="vehicle_id"/>
                                     <field name="start_date"/>
                                     <field name="end_date"/>
-                                    <field name="daily_rent"/>
-                                    <field name="currency_id" column_invisible="1"/>
                                     <field name="notes"/>
                                 </list>
                             </field>

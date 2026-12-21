@@ -94,7 +94,6 @@
                             <tr t-if="line.experience_deduction"><td>Experience incentive</td><td class="text-end" t-out="line.experience_deduction" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
                             <tr t-if="line.on_time_deduction"><td>On-time rate</td><td class="text-end" t-out="line.on_time_deduction" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
                             <tr t-if="line.cancellation_deduction"><td>Cancellations over the limit</td><td class="text-end" t-out="line.cancellation_deduction" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
-                            <tr t-if="line.car_rent"><td>Vehicle rent</td><td class="text-end" t-out="line.car_rent" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
                             <tr t-if="line.other_deductions"><td>Other<br/><small class="text-muted" t-out="line.other_detail"/></td><td class="text-end" t-out="line.other_deductions" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
                             <tr t-if="line.loan_deduction"><td>Loan instalment</td><td class="text-end" t-out="line.loan_deduction" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
                             <tr class="fw-bold"><td>Total deductions</td><td class="text-end" t-out="line.total_deductions" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
@@ -102,7 +101,6 @@
                         <tbody t-else="">
                             <tr t-if="line.penalty_total"><td>App penalties<br/><small class="text-muted" t-out="line.penalty_detail"/></td><td class="text-end" t-out="-line.penalty_total" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
                             <tr t-if="line.cash_held"><td>Cash you hold (Rider Balance)</td><td class="text-end" t-out="line.cash_held" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
-                            <tr t-if="line.car_rent"><td>Car rent (<span t-out="line.car_rent_days"/> days)</td><td class="text-end" t-out="line.car_rent" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
                             <tr t-if="line.supervisor_deduction"><td>Supervisor deduction</td><td class="text-end" t-out="-line.supervisor_deduction" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
                             <tr t-if="line.loan_deduction"><td>Loan instalment</td><td class="text-end" t-out="line.loan_deduction" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
                             <tr class="fw-bold"><td>Total deductions</td><td class="text-end" t-out="line.total_deductions" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>

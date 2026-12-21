@@ -89,7 +89,6 @@
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="date_from"/>
                             <field name="date_to"/>
-                            <field name="deduct_car_rent"/>
                         </group>
                         <group string="Pay model">
                             <field name="pay_model" widget="radio"/>
@@ -99,7 +98,6 @@
                             <field name="inactive_order_rate"/>
                             <field name="active_km_rate"/>
                             <field name="inactive_km_rate"/>
-                            <field name="car_rent_per_day" invisible="not deduct_car_rent"/>
                             <field name="include_bonus_wallet"/>
                         </group>
                         <group string="Salary" invisible="pay_model != 'salary'">
@@ -131,7 +129,7 @@
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No pay rules yet</p>
             <p>Without a rule, HungerStation defaults are used: 8 SAR per order and 1.15 SAR per km for active riders,
-                6 SAR and 0.90 SAR for inactive riders, and 26.67 SAR car rent per day.</p>
+                and 6 SAR and 0.90 SAR for inactive riders.</p>
         </field>
     </record>
 </odoo>

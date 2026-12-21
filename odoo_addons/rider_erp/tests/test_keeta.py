@@ -22,14 +22,15 @@ def build_keeta_sheet():
     ws = wb.active
     ws.title = "Sheet1"
     ws.append(HEADERS)
-    # Short of target: 5300 − 820 − 500 − 1400 − 16.52 − 24.20 = 2539.28 → 2540
+    # Short of target: 5300 − 820 − 500 − 1400 − 16.52 − 24.20 = 2539.28 → 2540 in the sheet.
+    # The sheet's vehicle rent (1400) is not cut, so ours is 3939.28 → 3940.
     ws.append([1, 9000001, "Test Rider A", "Test Rider A", "Valid", 26, 368, 900, 1500, -16.52, None,
                "SAR 3,000.00", 5300, 450, -82, 0, -820, -500, 0, None, -1400, None, -24.2, None, None, None, 2540, 300, ""])
     # Over target, 25 days: base 5096.15, target ROUND(432.69)=433, +17 × 7 = 119,
-    # experience |1923.08 − 1923.08| → 0; rent 1400; bonus 100 → 3915.15 → 3916
+    # experience |1923.08 − 1923.08| → 0; rent 1400; bonus 100 → 3915.15 → 3916 in the sheet, 5316 without rent
     ws.append([2, 9000002, "Test Rider B", "Someone Else", "Valid", 25, 450, 0, 2000 / 26 * 25, None, None,
                None, 5096.15, 433, 17, 119, 0, 0, 0, None, -1400, None, None, 100, None, None, 3916, None, ""])
-    # Invalid: 40 orders × 6 = 240, rent 1400 → −1160
+    # Invalid: 40 orders × 6 = 240, rent 1400 → −1160 in the sheet, 240 without rent
     ws.append([3, 9000003, "Test Rider C", None, "Invalid", 4, 40, 0, 0, None, None,
                None, 0, 0, 0, 0, 0, 0, 240, None, -1400, None, None, None, None, None, -1160, None, ""])
     ws.append([None] * len(HEADERS))
@@ -70,7 +71,8 @@ class TestKeetaSalary(BaseCase):
         self.assertEqual(len(sheet.riders), 3)
         a, b, c = sheet.riders
         self.assertEqual(a.external_id, "9000001")
-        self.assertEqual(a.sheet_items, {"deduction": -16.52, "vehicle rent": -1400, "traffic fine": -24.2})
+        self.assertEqual(a.sheet_items, {"deduction": -16.52, "traffic fine": -24.2})   # vehicle rent is not cut
+        self.assertEqual(a.sheet_rent, -1400)
         self.assertNotIn("old adjustments", a.sheet_items)   # the second "Old adjustments" column is not part of net
         self.assertTrue(b.shared_account)
         self.assertFalse(c.is_valid)
@@ -81,14 +83,16 @@ class TestKeetaSalary(BaseCase):
         a = results["9000001"]
         self.assertEqual(a["missing_order_deduction"], 820)
         self.assertEqual(a["experience_deduction"], 500)
-        self.assertEqual(a["net"], 2540)
-        self.assertAlmostEqual(a["gross"] - a["total_deductions"], 2540, places=2)
+        self.assertEqual(a["net"], 3940)                               # the sheet's 2540 plus its 1400 rent
+        self.assertEqual(a["sheet_net"], 3940)
+        self.assertAlmostEqual(a["gross"] - a["total_deductions"], 3940, places=2)
         b = results["9000002"]
         self.assertEqual(b["order_target"], 433)
         self.assertEqual(b["extra_order_pay"], 119)
-        self.assertEqual(b["net"], 3916)
+        self.assertEqual(b["net"], 5316)
         self.assertTrue(any("someone else" in w for w in b["warnings"]))
-        self.assertEqual(results["9000003"]["net"], -1160)
+        self.assertEqual(results["9000003"]["net"], 240)
+        self.assertFalse(any("differs" in w for r in results.values() for w in r["warnings"]))
         ok, checks = keeta.reconcile(sheet, results)
         self.assertTrue(ok, checks)
 
@@ -126,29 +130,33 @@ class TestKeetaSalary(BaseCase):
         a = keeta.calculate_salary(sheet.riders[0], cfg)
         self.assertEqual(a["on_time_deduction"], 300)
         self.assertEqual(a["cancellation_deduction"], 100)            # 4 rejected, 2 allowed, 50 each
-        self.assertEqual(a["net"], 2140)                               # 2539.28 − 400 = 2139.28, rounded up
+        self.assertEqual(a["net"], 3540)                               # 3939.28 − 400 = 3539.28, rounded up
         b = keeta.calculate_salary(sheet.riders[1], cfg)
         self.assertEqual(b["on_time_deduction"], 0)                    # 98% passes
         self.assertEqual(b["cancellation_deduction"], 0)               # exactly at the limit
-        self.assertEqual(b["net"], 3916)
+        self.assertEqual(b["net"], 5316)
 
-    def test_car_rent_switched_off(self):
-        a = keeta.parse_sheet(build_keeta_sheet()).riders[0]
-        res = keeta.calculate_salary(a, {"deduct_car_rent": False})
-        self.assertEqual(res["car_rent"], 0)
-        self.assertEqual(res["net"], 3940)                             # 2539.28 + 1400 = 3939.28, rounded up
-        self.assertTrue(any("vehicle rent of 1400.00 is not cut" in w for w in res["warnings"]))
+    def test_sheet_rent_with_halalas_still_matches(self):
+        # Sheet: ROUNDUP(5300 − 0.30 − 933.36) = 4367. Ours, with no rent: ROUNDUP(5299.70) = 5300,
+        # and the sheet's net with its rent added back is 5300.36: only rounding apart.
+        r = keeta.KeetaRider("K", online_days=26, orders=450, experience_incentive=2000,
+                             sheet_items={"deduction": -0.30}, sheet_rent=-933.36, sheet_net=4367)
+        res = keeta.calculate_salary(r)
+        self.assertEqual(res["net"], 5300)
+        self.assertFalse(any("differs" in w for w in res["warnings"]))
+        ok, _checks = keeta.reconcile(keeta.KeetaSheet([r], []), {"K": res})
+        self.assertTrue(ok)
 
     def test_manual_adjustment_after_rounding(self):
         a = keeta.parse_sheet(build_keeta_sheet()).riders[0]
         res = keeta.calculate_salary(a, adjustment=-40)
-        self.assertEqual(res["net"], 2500)
+        self.assertEqual(res["net"], 3900)
         self.assertEqual(res["manual_adjustment"], -40)
-        self.assertAlmostEqual(res["gross"] - res["total_deductions"], 2540, places=2)   # parts stay as calculated
+        self.assertAlmostEqual(res["gross"] - res["total_deductions"], 3940, places=2)   # parts stay as calculated
         self.assertTrue(any("differs from the sheet" in w for w in res["warnings"]))
         # A manager kept a hand-typed value in the sheet: the adjustment makes ours match it.
         res = keeta.calculate_salary(dataclasses.replace(a, sheet_net=2600), adjustment=60)
-        self.assertEqual(res["net"], 2600)
+        self.assertEqual(res["net"], 4000)                             # sheet 2600 + its 1400 rent
         self.assertFalse(any("differs from the sheet" in w for w in res["warnings"]))
 
 
@@ -163,15 +171,15 @@ class TestKeetaPayroll(TransactionCase):
         run.action_create_missing_riders()
         self.assertEqual(run.unlinked_count, 0)
         self.assertTrue(all(run.line_ids.rider_id.mapped("needs_review")))
-        self.assertAlmostEqual(run.total_net, 2540 + 3916 - 1160, places=2)
+        self.assertAlmostEqual(run.total_net, 3940 + 5316 + 240, places=2)
         run.action_post()
         for line in run.line_ids:
             posted = self.env["rider.transaction"].search([("payroll_line_id", "=", line.id), ("account", "=", "current")])
             self.assertAlmostEqual(sum(posted.mapped("amount")), line.net, places=2)
         a = run.line_ids.filtered(lambda l: l.external_id == "9000001").rider_id
-        self.assertEqual(a.balance_current, 2540)
+        self.assertEqual(a.balance_current, 3940)
         types = set(self.env["rider.transaction"].search([("rider_id", "=", a.id)]).mapped("type"))
-        self.assertEqual(types, {"earning", "performance_deduction", "car_rent", "other_deduction"})
+        self.assertEqual(types, {"earning", "performance_deduction", "other_deduction"})   # no car rent
 
     def test_payslip_shows_salary_items(self):
         run = self.env["rider.payroll.run"].import_keeta_salary(self.env.company, build_keeta_sheet(), "nov.xlsx", "2026-11")
@@ -190,14 +198,14 @@ class TestKeetaPayroll(TransactionCase):
         wiz = self.env["rider.payroll.adjust.wizard"].with_context(default_line_id=line_a().id).create(
             {"amount": 60, "reason": "Manager approved"})
         wiz.action_apply()
-        self.assertEqual(line_a().net, 2600)
+        self.assertEqual(line_a().net, 4000)
         self.assertEqual(line_a().manual_adjustment, 60)
         self.assertEqual(line_a().manual_adjustment_reason, "Manager approved")
         self.assertEqual(run.total_adjustments, 60)
-        self.assertFalse(run.reconciled)                       # 2600 is no longer the sheet's 2540
+        self.assertFalse(run.reconciled)                       # 4000 no longer matches the sheet
         self.assertIn("Manager approved", run.message_ids[0].body)
         run.action_recalculate()
-        self.assertEqual(line_a().net, 2600)                   # survives Recalculate
+        self.assertEqual(line_a().net, 4000)                   # survives Recalculate
         # The wizard proposes the amount that brings the net back to the sheet.
         defaults = self.env["rider.payroll.adjust.wizard"].with_context(default_line_id=line_a().id).default_get(
             ["line_id", "amount"])
@@ -205,14 +213,14 @@ class TestKeetaPayroll(TransactionCase):
         with self.assertRaises(UserError):
             run.adjustment_ids.write({"amount": 70})
         run.adjustment_ids.action_remove()
-        self.assertEqual(line_a().net, 2540)
+        self.assertEqual(line_a().net, 3940)
         self.assertTrue(run.reconciled)
 
         self.env["rider.payroll.adjustment"].create({"run_id": run.id, "external_id": "9000001",
                                                      "amount": -15.5, "reason": "Late uniform return"})
         run.action_post()
         posted = self.env["rider.transaction"].search([("payroll_line_id", "=", line_a().id)])
-        self.assertAlmostEqual(sum(posted.mapped("amount")), 2524.5, places=2)
+        self.assertAlmostEqual(sum(posted.mapped("amount")), 3924.5, places=2)
         adj = posted.filtered(lambda t: t.type == "adjustment")
         self.assertEqual(adj.amount, -15.5)
         self.assertEqual(adj.description, "Late uniform return")
@@ -236,7 +244,7 @@ class TestKeetaPayroll(TransactionCase):
         self.assertEqual(a.cancellations, 4)
         self.assertEqual(a.on_time_deduction, 300)
         self.assertEqual(a.cancellation_deduction, 100)
-        self.assertEqual(a.net, 2140)
+        self.assertEqual(a.net, 3540)
         c = run.line_ids.filtered(lambda l: l.external_id == "9000003")
         self.assertIn("Not in the on-time and cancellations report", c.warnings)
         self.assertIn("9000009", run.problems)
@@ -244,21 +252,10 @@ class TestKeetaPayroll(TransactionCase):
         self.assertIn("90.0%", html.decode())
         run.action_post()
         posted = self.env["rider.transaction"].search([("payroll_line_id", "=", a.id)])
-        self.assertAlmostEqual(sum(posted.mapped("amount")), 2140, places=2)
+        self.assertAlmostEqual(sum(posted.mapped("amount")), 3540, places=2)
         perf = posted.filtered(lambda t: t.type == "performance_deduction")
         self.assertIn("on-time 90.0%", perf.description)
         self.assertIn("4 cancellations", perf.description)
-
-    def test_car_rent_off_from_december(self):
-        keeta_app = self.env.ref("rider_erp.platform_keeta")
-        self.env["rider.pay.rule"].create({"name": "Keeta from December", "platform_id": keeta_app.id,
-                                           "date_from": "2026-12-01", "pay_model": "salary", "deduct_car_rent": False})
-        Run = self.env["rider.payroll.run"]
-        nov = Run.import_keeta_salary(self.env.company, build_keeta_sheet(), "nov.xlsx", "2026-11")
-        dec = Run.import_keeta_salary(self.env.company, build_keeta_sheet(), "dec.xlsx", "2026-12")
-        self.assertEqual(sum(nov.line_ids.mapped("car_rent")), 4200)
-        self.assertEqual(sum(dec.line_ids.mapped("car_rent")), 0)
-        self.assertAlmostEqual(dec.total_net - nov.total_net, 4200, places=2)
 
     def test_attach_performance_later(self):
         run = self.env["rider.payroll.run"].import_keeta_salary(self.env.company, build_keeta_sheet(), "nov.xlsx", "2026-11")

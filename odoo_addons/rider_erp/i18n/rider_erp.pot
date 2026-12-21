@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 06:40+0000\n"
-"PO-Revision-Date: 2026-12-21 06:40+0000\n"
+"POT-Creation-Date: 2026-12-21 06:45+0000\n"
+"PO-Revision-Date: 2026-12-21 06:45+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -26,7 +26,7 @@ msgid ""
 "\n"
 "* Rider profiles with iqama, licence, TGA driver card and other documents, with expiry reminders\n"
 "* One verified rider per app account (no \"actual user\" sharing)\n"
-"* Cars (Fleet) with daily rent and rider assignments\n"
+"* Cars (Fleet) with rider assignments and car expenses\n"
 "* Rider ledger: pay account and loan account, entries are never edited or deleted, only reversed\n"
 "* Advances and loans with monthly instalments taken from pay\n"
 "* HungerStation monthly report import, pay calculation, reconciliation and posting\n"
@@ -61,12 +61,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/rider_erp/models/payroll.py:0
 msgid "%s app IDs are not linked to riders. Link them first."
-msgstr ""
-
-#. module: rider_erp
-#. odoo-python
-#: code:addons/rider_erp/models/payroll.py:0
-msgid "%s days"
 msgstr ""
 
 #. module: rider_erp
@@ -673,26 +667,6 @@ msgid "Car"
 msgstr ""
 
 #. module: rider_erp
-#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__car_rent
-msgid "Car Rent"
-msgstr ""
-
-#. module: rider_erp
-#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__car_rent_days
-msgid "Car Rent Days"
-msgstr ""
-
-#. module: rider_erp
-#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__car_rent_source
-msgid "Car Rent Source"
-msgstr ""
-
-#. module: rider_erp
-#: model:ir.model.fields.selection,name:rider_erp.selection__rider_payroll_line__car_rent_source__vehicle_assignment
-msgid "Car assignment"
-msgstr ""
-
-#. module: rider_erp
 #: model:ir.actions.act_window,name:rider_erp.assignment_action
 #: model:ir.model.fields,field_description:rider_erp.field_rider_rider__assignment_ids
 #: model:ir.ui.menu,name:rider_erp.menu_assignments
@@ -723,22 +697,6 @@ msgstr ""
 #. module: rider_erp
 #: model:ir.model,name:rider_erp.model_rider_vehicle_assignment
 msgid "Car given to a rider"
-msgstr ""
-
-#. module: rider_erp
-#: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__type__car_rent
-#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__car_rent
-msgid "Car rent"
-msgstr ""
-
-#. module: rider_erp
-#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
-msgid "Car rent ("
-msgstr ""
-
-#. module: rider_erp
-#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__car_rent_per_day
-msgid "Car rent per day"
 msgstr ""
 
 #. module: rider_erp
@@ -1091,23 +1049,8 @@ msgid "Current rider"
 msgstr ""
 
 #. module: rider_erp
-#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__deduct_car_rent
-msgid "Cut car rent from pay"
-msgstr ""
-
-#. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__capacity_incentive
 msgid "DA capacity incentive (not paid)"
-msgstr ""
-
-#. module: rider_erp
-#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_assignment__daily_rent
-msgid "Daily Rent"
-msgstr ""
-
-#. module: rider_erp
-#: model:ir.model.fields,field_description:rider_erp.field_fleet_vehicle__rider_daily_rent
-msgid "Daily rent charged to rider"
 msgstr ""
 
 #. module: rider_erp
@@ -1186,11 +1129,6 @@ msgstr ""
 #. module: rider_erp
 #: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
 msgid "Deductions / الخصومات"
-msgstr ""
-
-#. module: rider_erp
-#: model:ir.model.fields,help:rider_erp.field_fleet_vehicle__rider_daily_rent
-msgid "Default car rent per day taken from the rider's pay."
 msgstr ""
 
 #. module: rider_erp
@@ -1891,11 +1829,6 @@ msgid "Last Updated on"
 msgstr ""
 
 #. module: rider_erp
-#: model:ir.model.fields,help:rider_erp.field_rider_vehicle_assignment__daily_rent
-msgid "Leave empty to use the car's daily rent."
-msgstr ""
-
-#. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_rider__transaction_ids
 msgid "Ledger"
 msgstr ""
@@ -2162,11 +2095,6 @@ msgid "Monthly Wage"
 msgstr ""
 
 #. module: rider_erp
-#: model:ir.model.fields.selection,name:rider_erp.selection__rider_payroll_line__car_rent_source__monthly_rule
-msgid "Monthly rent in pay rule"
-msgstr ""
-
-#. module: rider_erp
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_pay_rule__pay_model__salary
 msgid "Monthly salary with conditions (Keeta)"
 msgstr ""
@@ -2342,11 +2270,6 @@ msgid "No payroll yet"
 msgstr ""
 
 #. module: rider_erp
-#: model:ir.model.fields.selection,name:rider_erp.selection__rider_payroll_line__car_rent_source__none
-msgid "None"
-msgstr ""
-
-#. module: rider_erp
 #: model:rider.platform,name:rider_erp.platform_noon
 msgid "Noon"
 msgstr ""
@@ -2451,11 +2374,6 @@ msgstr ""
 #. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_rider__occupation_on_iqama
 msgid "Occupation On Iqama"
-msgstr ""
-
-#. module: rider_erp
-#: model:ir.model.fields,help:rider_erp.field_rider_pay_rule__deduct_car_rent
-msgid "Off: no car rent is cut, even when the app's file or sheet has rent."
 msgstr ""
 
 #. module: rider_erp
@@ -2927,6 +2845,12 @@ msgid "Recalculate"
 msgstr ""
 
 #. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/migrations/20.0.1.6.0/post-migrate.py:0
+msgid "Recalculated after car rent was removed: net %(before)s → %(after)s"
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__file
 msgid "Receipt"
 msgstr ""
@@ -3014,11 +2938,6 @@ msgid "Renew %s"
 msgstr ""
 
 #. module: rider_erp
-#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
-msgid "Rent"
-msgstr ""
-
-#. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__report_file
 msgid "Report File"
 msgstr ""
@@ -3040,11 +2959,6 @@ msgstr ""
 #. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__file
 msgid "Report file (.xlsx)"
-msgstr ""
-
-#. module: rider_erp
-#: model:ir.model.fields.selection,name:rider_erp.selection__rider_payroll_line__car_rent_source__report_rent_days
-msgid "Report rent days"
 msgstr ""
 
 #. module: rider_erp
@@ -3516,6 +3430,14 @@ msgid ""
 msgstr ""
 
 #. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_payroll_adjust_wizard__sheet_net
+#: model:ir.model.fields,help:rider_erp.field_rider_payroll_line__sheet_net
+msgid ""
+"The sheet's net salary, with any vehicle rent in the sheet added back: rent "
+"is not cut."
+msgstr ""
+
+#. module: rider_erp
 #. odoo-python
 #: code:addons/rider_erp/wizard/payroll_import.py:0
 msgid "There is no importer for %s yet."
@@ -3719,11 +3641,6 @@ msgid "Use Payroll › Import app report to load a HungerStation monthly file."
 msgstr ""
 
 #. module: rider_erp
-#: model:ir.model.fields,help:rider_erp.field_rider_pay_rule__car_rent_per_day
-msgid "Used only when the rider has no car assignment in the system."
-msgstr ""
-
-#. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__vat_amount
 #: model_terms:ir.ui.view,arch_db:rider_erp.expense_view_list
 msgid "VAT"
@@ -3743,11 +3660,6 @@ msgstr ""
 #. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__vehicle_type
 msgid "Vehicle Type"
-msgstr ""
-
-#. module: rider_erp
-#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
-msgid "Vehicle rent"
 msgstr ""
 
 #. module: rider_erp
@@ -3791,7 +3703,7 @@ msgstr ""
 #: model_terms:ir.actions.act_window,help:rider_erp.pay_rule_action
 msgid ""
 "Without a rule, HungerStation defaults are used: 8 SAR per order and 1.15 SAR per km for active riders,\n"
-"                6 SAR and 0.90 SAR for inactive riders, and 26.67 SAR car rent per day."
+"                and 6 SAR and 0.90 SAR for inactive riders."
 msgstr ""
 
 #. module: rider_erp

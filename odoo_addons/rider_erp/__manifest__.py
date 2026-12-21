@@ -1,6 +1,6 @@
 {
     "name": "Rider Company ERP",
-    "version": "20.0.1.5.0",
+    "version": "20.0.1.6.0",
     "summary": "Riders, documents, cars, rider ledger and delivery-app payroll for Saudi rider companies",
     "description": """
 Rider Company ERP
@@ -10,7 +10,7 @@ For licensed companies in Saudi Arabia that employ riders and supply them to del
 
 * Rider profiles with iqama, licence, TGA driver card and other documents, with expiry reminders
 * One verified rider per app account (no "actual user" sharing)
-* Cars (Fleet) with daily rent and rider assignments
+* Cars (Fleet) with rider assignments and car expenses
 * Rider ledger: pay account and loan account, entries are never edited or deleted, only reversed
 * Advances and loans with monthly instalments taken from pay
 * HungerStation monthly report import, pay calculation, reconciliation and posting

@@ -9,8 +9,8 @@ The report has these sheets (names as HungerStation sends them):
  - "Supervisor Data"    rider roster: HungerStation ID, iqama, name, Nafath status
  - "Rider_Bonus_Wallet" bonuses per rider
 
-Columns that companies add by hand ("Actual user", "Salary", "Payable amount") are ignored,
-except "Rent days", which is used when no vehicle assignment exists in the system.
+Columns that companies add by hand ("Actual user", "Rent days", "Salary", "Payable amount") are ignored.
+No car rent is cut from pay: the company owns its cars.
 "Actual user" is never imported: one verified rider per app account.
 """
 import io
@@ -129,7 +129,6 @@ class HsRider:
     penalties: dict
     rider_balance: float  # cash the rider holds, deducted by HungerStation
     supervisor_deduction: float  # negative or 0
-    rent_days_from_file: float | None
 
 
 @dataclass
@@ -182,7 +181,6 @@ def parse_workbook(wb) -> HsReport:
         if ext in seen:
             problems.append(f'Rider {ext} appears more than once in "Rider LVL".')
         seen.add(ext)
-        rent = _get(r, "rent days")
         riders.append(HsRider(
             external_id=ext,
             completed_orders=num(r.get("completed_orders")),
@@ -193,7 +191,6 @@ def parse_workbook(wb) -> HsReport:
             penalties={k: num(r.get(k)) for k in PENALTY_COLUMNS},
             rider_balance=num(r.get("rider balance")),
             supervisor_deduction=-abs(num(r.get("supervisor deduction"))),
-            rent_days_from_file=None if rent in (None, "") else num(rent),
         ))
 
     breakdown, period, contract_name = {}, None, None
@@ -301,17 +298,14 @@ DEFAULT_CONFIG = {
     "inactive_order_rate": 6.0,
     "active_km_rate": 1.15,
     "inactive_km_rate": 0.90,
-    "car_rent_per_day": 26.67,  # used only when no vehicle assignment applies
     "include_bonus_wallet": True,
-    "deduct_car_rent": True,    # False: no car rent is cut from pay
 }
 
 
 def calculate_line(rider: HsRider, breakdown: HsBreakdown | None = None, bonus=0.0,
-                   assignment_rent=None, instalments=(), config=None):
+                   instalments=(), config=None):
     """Pay for one rider.
 
-    assignment_rent: (days, amount) from vehicle assignments in the system, or None.
     instalments: [(loan_id, amount)] loan instalments due this period.
     Returns a dict; amounts in SAR, deductions as positive numbers, net may be negative.
     """
@@ -328,22 +322,11 @@ def calculate_line(rider: HsRider, breakdown: HsBreakdown | None = None, bonus=0
     }
     penalties = {k: v for k, v in rider.penalties.items() if v}
 
-    car_rent, car_rent_days, car_rent_source = 0.0, 0.0, "none"
-    if not cfg["deduct_car_rent"]:
-        pass
-    elif assignment_rent and assignment_rent[0] > 0:
-        car_rent_days, car_rent = assignment_rent[0], r2(assignment_rent[1])
-        car_rent_source = "vehicle_assignment"
-    elif rider.rent_days_from_file:
-        car_rent_days = rider.rent_days_from_file
-        car_rent = r2(car_rent_days * cfg["car_rent_per_day"])
-        car_rent_source = "report_rent_days"
-
     loan_total = r2(sum(a for _l, a in instalments))
     gross = r2(sum(earnings.values()))
     penalty_total = r2(sum(penalties.values()))  # negative
     supervisor = rider.supervisor_deduction  # negative or 0
-    total_deductions = r2(-penalty_total + rider.rider_balance + car_rent - supervisor + loan_total)
+    total_deductions = r2(-penalty_total + rider.rider_balance - supervisor + loan_total)
     net = r2(gross - total_deductions)
 
     if b:
@@ -359,8 +342,6 @@ def calculate_line(rider: HsRider, breakdown: HsBreakdown | None = None, bonus=0
             expected_km = cfg["active_km_rate"] if b.is_active else cfg["inactive_km_rate"]
             if abs(km_rate - expected_km) > 0.01:
                 warnings.append(f"Distance pay works out to {km_rate:.3f} SAR per km, expected {expected_km:g}.")
-        if car_rent_days > 0 and b.working_days > 0 and car_rent_days - b.working_days >= 10:
-            warnings.append(f"Car rent charged for {car_rent_days:g} days but the rider worked {b.working_days:g} days.")
     if net < 0:
         warnings.append(f"Net pay is negative ({net:.2f}). It will be carried forward as money the rider owes.")
 
@@ -369,9 +350,6 @@ def calculate_line(rider: HsRider, breakdown: HsBreakdown | None = None, bonus=0
         "penalties": penalties,
         "penalty_total": penalty_total,
         "cash_held": rider.rider_balance,
-        "car_rent": car_rent,
-        "car_rent_days": car_rent_days,
-        "car_rent_source": car_rent_source,
         "supervisor": supervisor,
         "loans": list(instalments),
         "loan_total": loan_total,

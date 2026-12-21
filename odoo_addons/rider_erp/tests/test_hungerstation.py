@@ -32,22 +32,16 @@ class TestHungerStation(BaseCase):
     def test_calculate(self):
         r = hs.parse_report(build_hs_workbook())
         two = hs.calculate_line(r.riders[1], r.breakdown["1000002"])
-        # earnings 120 + 45 + 35 = 200; penalties -110; cash 250; rent 30 × 26.67 = 800.10; supervisor -50
+        # earnings 120 + 45 + 35 = 200; penalties -110; cash 250; supervisor -50.
+        # The report's "Rent days" column is ignored: no car rent is cut.
         self.assertEqual(two["gross"], 200)
-        self.assertEqual(two["car_rent"], 800.1)
-        self.assertEqual(two["net"], -1010.1)
+        self.assertNotIn("car_rent", two)
+        self.assertEqual(two["net"], -210)
         self.assertTrue(any("negative" in w for w in two["warnings"]))
-        self.assertTrue(any("30 days but the rider worked 4" in w for w in two["warnings"]))
 
-        three = hs.calculate_line(r.riders[2], r.breakdown["1000003"], 90, (10, 300), [("L1", 200)])
+        three = hs.calculate_line(r.riders[2], r.breakdown["1000003"], 90, [("L1", 200)])
         self.assertEqual(three["gross"], 1530)
-        self.assertEqual(three["car_rent_source"], "vehicle_assignment")
-        self.assertEqual(three["net"], 1530 - 8 - 300 - 200)
-        # Car rent switched off: neither the car assignment nor the report's rent days are cut.
-        off = {"deduct_car_rent": False}
-        self.assertEqual(hs.calculate_line(r.riders[1], r.breakdown["1000002"], config=off)["car_rent"], 0)
-        no_rent = hs.calculate_line(r.riders[2], r.breakdown["1000003"], 90, (10, 300), [("L1", 200)], off)
-        self.assertEqual(no_rent["net"], 1530 - 8 - 200)
+        self.assertEqual(three["net"], 1530 - 8 - 200)
 
     def test_rate_warning(self):
         r = hs.parse_report(build_hs_workbook())

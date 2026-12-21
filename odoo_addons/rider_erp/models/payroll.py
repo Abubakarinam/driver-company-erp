@@ -44,11 +44,7 @@ class RiderPayRule(models.Model):
     inactive_order_rate = fields.Float("Inactive rider: per order", default=6.0, digits=(12, 3))
     active_km_rate = fields.Float("Active rider: per km", default=1.15, digits=(12, 3))
     inactive_km_rate = fields.Float("Inactive rider: per km", default=0.90, digits=(12, 3))
-    car_rent_per_day = fields.Float("Car rent per day", default=26.67, digits=(12, 2),
-                                    help="Used only when the rider has no car assignment in the system.")
     include_bonus_wallet = fields.Boolean("Pay the app's bonus wallet to riders", default=True)
-    deduct_car_rent = fields.Boolean("Cut car rent from pay", default=True,
-                                     help="Off: no car rent is cut, even when the app's file or sheet has rent.")
 
     pay_model = fields.Selection(
         [("per_order", "Per order and km (HungerStation)"), ("salary", "Monthly salary with conditions (Keeta)")],
@@ -215,13 +211,11 @@ class RiderPayrollRun(models.Model):
         self.ensure_one()
         ok, checks = hs.reconcile(report)
         config = self.env["rider.pay.rule"].config_for(self.company_id, self.platform_id, self.period)
-        date_from, date_to = period_range(self.period)
         accounts = self.env["rider.platform.account"].search([
             ("platform_id", "=", self.platform_id.id),
             ("external_id", "in", [r.external_id for r in report.riders]),
         ])
         by_ext = {a.external_id: a for a in accounts}
-        Assignment = self.env["rider.vehicle.assignment"]
         Loan = self.env["rider.loan"]
         adjustments = self._adjustments_by_ext()
 
@@ -229,9 +223,8 @@ class RiderPayrollRun(models.Model):
         for rider in report.riders:
             acc = by_ext.get(rider.external_id)
             b = report.breakdown.get(rider.external_id)
-            rent = Assignment.rent_for_period(acc.rider_id, date_from, date_to) if acc else None
             due = Loan.due_instalments(acc.rider_id, self.period) if acc else []
-            res = hs.calculate_line(rider, b, report.bonuses.get(rider.external_id, 0.0), rent,
+            res = hs.calculate_line(rider, b, report.bonuses.get(rider.external_id, 0.0),
                                     [(loan.id, amt) for loan, amt in due], config)
             warnings = res["warnings"]
             if not acc:
@@ -260,9 +253,6 @@ class RiderPayrollRun(models.Model):
                 "penalty_total": res["penalty_total"],
                 "penalty_detail": ", ".join(f"{PENALTY_LABELS.get(k, k)} {v:.2f}" for k, v in res["penalties"].items()),
                 "cash_held": res["cash_held"],
-                "car_rent": res["car_rent"],
-                "car_rent_days": res["car_rent_days"],
-                "car_rent_source": res["car_rent_source"],
                 "supervisor_deduction": res["supervisor"],
                 "loan_deduction": res["loan_total"],
                 "loan_detail": json.dumps(res["loans"]),
@@ -422,8 +412,6 @@ class RiderPayrollRun(models.Model):
                 "on_time_deduction": res["on_time_deduction"],
                 "cancellation_deduction": res["cancellation_deduction"],
                 "performance_deduction": res["performance_deduction"],
-                "car_rent": res["car_rent"],
-                "car_rent_source": "report_rent_days" if res["car_rent"] else "none",
                 "other_earnings": res["other_earnings"],
                 "other_deductions": res["other_deductions"],
                 "other_detail": res["other_detail"],
@@ -434,7 +422,7 @@ class RiderPayrollRun(models.Model):
                 "manual_adjustment": res["manual_adjustment"],
                 "manual_adjustment_reason": adj_reason,
                 "net": res["net"],
-                "sheet_net": r.sheet_net or 0.0,
+                "sheet_net": res["sheet_net"] or 0.0,
                 "warnings": "\n".join(warnings) or False,
             })
         ok, checks = keeta.reconcile(sheet, results)
@@ -486,9 +474,6 @@ class RiderPayrollRun(models.Model):
                 if line.cash_held:
                     vals.append({**base, "type": "cash_collected", "amount": -line.cash_held,
                                  "description": self.env._("Rider balance deducted by %s", app)})
-                if line.car_rent:
-                    vals.append({**base, "type": "car_rent", "amount": -line.car_rent,
-                                 "description": self.env._("%s days", f"{line.car_rent_days:g}")})
                 if line.supervisor_deduction:
                     vals.append({**base, "type": "company_fine", "amount": line.supervisor_deduction,
                                  "description": self.env._("Supervisor deduction")})
@@ -561,12 +546,6 @@ class RiderPayrollLine(models.Model):
     penalty_total = fields.Monetary("App penalties", readonly=True)
     penalty_detail = fields.Char(readonly=True)
     cash_held = fields.Monetary("Cash held (Rider Balance)", readonly=True)
-    car_rent = fields.Monetary(readonly=True)
-    car_rent_days = fields.Float(readonly=True)
-    car_rent_source = fields.Selection(
-        [("none", "None"), ("vehicle_assignment", "Car assignment"), ("report_rent_days", "Report rent days"),
-         ("monthly_rule", "Monthly rent in pay rule")],
-        readonly=True)
     supervisor_deduction = fields.Monetary(readonly=True)
     # Salary with conditions (Keeta)
     is_valid = fields.Boolean("Valid", readonly=True, default=True)
@@ -588,7 +567,8 @@ class RiderPayrollLine(models.Model):
     other_earnings = fields.Monetary(readonly=True)
     other_deductions = fields.Monetary(readonly=True)
     other_detail = fields.Char("Other items", readonly=True)
-    sheet_net = fields.Monetary("Net in sheet", readonly=True)
+    sheet_net = fields.Monetary("Net in sheet", readonly=True,
+                                help="The sheet's net salary, with any vehicle rent in the sheet added back: rent is not cut.")
     loan_deduction = fields.Monetary("Loan instalments", readonly=True)
     loan_detail = fields.Char(readonly=True)
     gross = fields.Monetary("Gross", readonly=True)

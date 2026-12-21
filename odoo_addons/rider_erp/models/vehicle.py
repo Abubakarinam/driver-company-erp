@@ -5,8 +5,6 @@ from odoo.exceptions import UserError, ValidationError
 class FleetVehicle(models.Model):
     _inherit = "fleet.vehicle"
 
-    rider_daily_rent = fields.Monetary("Daily rent charged to rider",
-                                       help="Default car rent per day taken from the rider's pay.")
     registration_expiry = fields.Date("Registration (istimara) expiry")
     insurance_company = fields.Char()
     insurance_expiry = fields.Date()
@@ -34,7 +32,6 @@ class RiderVehicleAssignment(models.Model):
     currency_id = fields.Many2one(related="company_id.currency_id")
     start_date = fields.Date(required=True, default=fields.Date.context_today)
     end_date = fields.Date()
-    daily_rent = fields.Monetary(help="Leave empty to use the car's daily rent.")
     notes = fields.Char()
 
     @api.constrains("start_date", "end_date", "vehicle_id")
@@ -50,26 +47,6 @@ class RiderVehicleAssignment(models.Model):
             if overlap:
                 raise ValidationError(self.env._("%s is already given to another rider in these dates.",
                                                  a.vehicle_id.display_name))
-
-    @api.model
-    def rent_for_period(self, rider, date_from, date_to):
-        """(days, amount) of car rent from assignments overlapping the period, or None."""
-        assignments = self.search([
-            ("rider_id", "=", rider.id), ("start_date", "<=", date_to),
-            "|", ("end_date", "=", False), ("end_date", ">=", date_from),
-        ])
-        days, amount = 0, 0.0
-        for a in assignments:
-            rate = a.daily_rent or a.vehicle_id.rider_daily_rent
-            if not rate:
-                continue
-            start = max(a.start_date, date_from)
-            end = min(a.end_date or date_to, date_to)
-            d = (end - start).days + 1
-            if d > 0:
-                days += d
-                amount += rate * d
-        return (days, round(amount, 2)) if days else None
 
 
 EXPENSE_CATEGORIES = [

@@ -14,10 +14,13 @@ The rules mirror the formulas in Mashariq's monthly Keeta salary sheet:
   invalid rider:
     pay               = delivered orders × 6, nothing else from the rules above
   then the sheet's own columns are added as they are (signed): Keeta deduction, food compensation,
-  advance, vehicle rent, HR deduction, traffic fine, bonus, old adjustments, protection;
+  advance, HR deduction, traffic fine, bonus, old adjustments, protection;
   and the net is rounded up away from zero (Excel ROUNDUP).
 
-On-time rate and cancellation conditions are supported but switched off until their limits are known.
+No car rent is cut: the company owns its cars. The sheet's "Vehicle Rent" column is read only to
+compare our net with the sheet's net, with that rent added back.
+
+On-time rate and cancellation conditions apply when the pay rule sets their limits.
 """
 import io
 import math
@@ -38,7 +41,6 @@ DEFAULT_SALARY_CONFIG = {
     "max_cancellations": -1.0,       # -1 = off
     "cancellation_rate": 0.0,        # per cancellation over the limit
     "round_net_up": True,
-    "deduct_car_rent": True,         # False: the sheet's vehicle rent is not cut from pay
 }
 
 # Sheet columns added to the net as they are (signed), by normalised header.
@@ -46,14 +48,13 @@ SHEET_ITEMS = {
     "deduction": "Keeta deduction",
     "food compensation": "Food compensation",
     "advance paid by ibrahim": "Advance paid by staff",
-    "vehicle rent": "Vehicle rent",
     "hr deduction": "HR deduction",
     "traffic fine": "Traffic fine",
     "bonus": "Bonus",
     "old adjustments": "Old adjustments",
     "protection": "Protection",
 }
-RENT_KEY = "vehicle rent"
+SHEET_RENT_COLUMN = "vehicle rent"   # not cut from pay; only used to compare with the sheet's net
 
 
 def r2(n):
@@ -113,6 +114,7 @@ class KeetaRider:
     cancellations: float = 0.0
     sheet_items: dict = field(default_factory=dict)   # normalised header -> signed amount
     sheet_net: float | None = None
+    sheet_rent: float = 0.0                  # the sheet's vehicle rent (negative), never cut
     shared_account: bool = False             # sheet says someone else rides this account
 
 
@@ -180,9 +182,22 @@ def parse_sheet(data: bytes) -> KeetaSheet:
             cancellations=num(r.get("cancelled orders")),
             sheet_items={k: num(r.get(k)) for k in SHEET_ITEMS if num(r.get(k))},
             sheet_net=num(r["net salary"]) if r.get("net salary") not in (None, "") else None,
+            sheet_rent=num(r.get(SHEET_RENT_COLUMN)),
             shared_account=bool(actual and name and actual.strip().lower() != name.lower()),
         ))
     return KeetaSheet(riders, problems)
+
+
+def comparable_sheet_net(rider: KeetaRider):
+    """The sheet's net with its vehicle rent added back, since rent is not cut."""
+    if rider.sheet_net is None:
+        return None
+    return r2(rider.sheet_net - rider.sheet_rent)
+
+
+def sheet_tolerance(rider: KeetaRider):
+    """Rounding the net up after adding back a rent with halalas can move it by less than one riyal."""
+    return 0.009 if float(rider.sheet_rent).is_integer() else 0.999
 
 
 def calculate_salary(rider: KeetaRider, config=None, instalments=(), adjustment=0.0):
@@ -221,23 +236,19 @@ def calculate_salary(rider: KeetaRider, config=None, instalments=(), adjustment=
         warnings.append(f"{rider.cancellations:g} cancellations, {over:g} over the limit.")
 
     items = dict(rider.sheet_items)
-    rent = -items.pop(RENT_KEY, 0.0)                    # rent is negative in the sheet
-    if rent and not c["deduct_car_rent"]:
-        warnings.append(f"Car rent is switched off: the sheet's vehicle rent of {rent:.2f} is not cut.")
-        rent = 0.0
     other_earn = {k: v for k, v in items.items() if v > 0}
     other_ded = {k: -v for k, v in items.items() if v < 0}
     loans = sum(a for _l, a in instalments)
 
     total = (base + extra + invalid_pay + sum(other_earn.values())
-             - less - experience - on_time - cancel - rent - sum(other_ded.values()) - loans)
+             - less - experience - on_time - cancel - sum(other_ded.values()) - loans)
     net = excel_roundup(total) if c["round_net_up"] else r2(total)
     rounding = r2(net - total)
 
     gross = r2(base + extra + invalid_pay + sum(other_earn.values()) + max(rounding, 0))
     performance = r2(less + experience + on_time + cancel)
     other_deductions = r2(sum(other_ded.values()) + max(-rounding, 0))
-    total_deductions = r2(performance + rent + other_deductions + loans)
+    total_deductions = r2(performance + other_deductions + loans)
     # Keep the parts adding up to the rounded net exactly.
     gross = r2(net + total_deductions)
     adjustment = r2(adjustment or 0.0)
@@ -249,8 +260,9 @@ def calculate_salary(rider: KeetaRider, config=None, instalments=(), adjustment=
         warnings.append("Experience incentive is above the cap, and the sheet's formula deducts the gap anyway.")
     if rider.shared_account:
         warnings.append("The sheet says someone else rides this account. One rider per app account: check it.")
-    if rider.sheet_net is not None and abs(rider.sheet_net - net) > 0.009:
-        warnings.append(f"Net differs from the sheet: ours {net:.2f}, sheet {rider.sheet_net:.2f}.")
+    sheet_net = comparable_sheet_net(rider)
+    if sheet_net is not None and abs(sheet_net - net) > sheet_tolerance(rider):
+        warnings.append(f"Net differs from the sheet: ours {net:.2f}, sheet {sheet_net:.2f}.")
     if net < 0:
         warnings.append(f"Net pay is negative ({net:.2f}). It is carried forward as money the rider owes.")
 
@@ -273,7 +285,6 @@ def calculate_salary(rider: KeetaRider, config=None, instalments=(), adjustment=
         "on_time_deduction": r2(on_time),
         "cancellation_deduction": r2(cancel),
         "performance_deduction": performance,
-        "car_rent": r2(rent),
         "other_earnings": r2(sum(other_earn.values()) + max(rounding, 0)),
         "other_deductions": other_deductions,
         "other_detail": ", ".join(detail),
@@ -282,22 +293,27 @@ def calculate_salary(rider: KeetaRider, config=None, instalments=(), adjustment=
         "gross": gross,
         "total_deductions": total_deductions,
         "manual_adjustment": adjustment,
+        "sheet_net": sheet_net,
         "net": net,
         "warnings": warnings,
     }
 
 
 def reconcile(sheet: KeetaSheet, results: dict):
-    """Our nets against the sheet's Net Salary column. results: external_id -> calculate_salary() output."""
+    """Our nets against the sheet's Net Salary column (with the sheet's vehicle rent added back).
+    results: external_id -> calculate_salary() output."""
     with_net = [r for r in sheet.riders if r.sheet_net is not None]
     if not with_net:
         return False, []
-    sheet_total = sum(r.sheet_net for r in with_net)
+    sheet_total = sum(comparable_sheet_net(r) for r in with_net)
     ours_total = sum(results[r.external_id]["net"] for r in with_net)
-    differ = sum(1 for r in with_net if abs(results[r.external_id]["net"] - r.sheet_net) > 0.009)
+    differ = sum(1 for r in with_net
+                 if abs(results[r.external_id]["net"] - comparable_sheet_net(r)) > sheet_tolerance(r))
+    total_tolerance = 0.05 + sum(1 for r in with_net if sheet_tolerance(r) > 0.5)
     checks = [
         {"name": "Riders", "report": float(len(sheet.riders)), "ours": float(len(results)), "ok": len(sheet.riders) == len(results)},
-        {"name": "Net salary total", "report": r2(sheet_total), "ours": r2(ours_total), "ok": abs(sheet_total - ours_total) <= 0.05},
+        {"name": "Net salary total", "report": r2(sheet_total), "ours": r2(ours_total),
+         "ok": abs(sheet_total - ours_total) <= total_tolerance},
         {"name": "Riders whose net differs from the sheet", "report": 0.0, "ours": float(differ), "ok": differ == 0},
     ]
     return all(c["ok"] for c in checks), checks

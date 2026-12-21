@@ -24,8 +24,7 @@ class TestLedgerAndPayroll(TransactionCase):
         model = cls.env["fleet.vehicle.model"].create({
             "name": "Alsvin", "brand_id": cls.env["fleet.vehicle.model.brand"].create({"name": "TestBrand"}).id,
         })
-        cls.car = cls.env["fleet.vehicle"].create({"model_id": model.id, "license_plate": "9999 TST",
-                                                   "rider_daily_rent": 30.0})
+        cls.car = cls.env["fleet.vehicle"].create({"model_id": model.id, "license_plate": "9999 TST"})
 
     def test_ledger_is_append_only(self):
         t = self.env["rider.transaction"].create({
@@ -69,7 +68,7 @@ class TestLedgerAndPayroll(TransactionCase):
         self.assertFalse(self.env["rider.loan"].due_instalments(self.r1, "2026-09"))
 
     def test_hungerstation_payroll_flow(self):
-        # Car assignment for rider 2 for the whole of October: rent comes from the system, not the report.
+        # Rider 2 drives a company car in October: no rent is cut, the company owns its cars.
         self.env["rider.vehicle.assignment"].create({
             "vehicle_id": self.car.id, "rider_id": self.r2.id, "start_date": date(2026, 10, 1)})
         loan = self.env["rider.loan"].create({
@@ -95,8 +94,7 @@ class TestLedgerAndPayroll(TransactionCase):
         self.assertEqual(run.unlinked_count, 0)
 
         line2 = run.line_ids.filtered(lambda l: l.external_id == "1000002")
-        self.assertEqual(line2.car_rent_source, "vehicle_assignment")
-        self.assertEqual(line2.car_rent, 31 * 30.0)
+        self.assertEqual(line2.total_deductions, 110 + 250 + 50)    # penalties, cash held, supervisor
         line1 = run.line_ids.filtered(lambda l: l.external_id == "1000001")
         self.assertEqual(line1.loan_deduction, 400)
 

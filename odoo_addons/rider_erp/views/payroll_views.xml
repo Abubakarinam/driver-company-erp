@@ -103,7 +103,6 @@
                                     <field name="gross" sum="Gross"/>
                                     <field name="penalty_total" optional="show" sum="Penalties" column_invisible="parent.report_format == 'keeta_salary'"/>
                                     <field name="cash_held" optional="show" sum="Cash" column_invisible="parent.report_format == 'keeta_salary'"/>
-                                    <field name="car_rent" optional="show" sum="Rent"/>
                                     <field name="loan_deduction" optional="hide" sum="Loans"/>
                                     <field name="total_deductions" sum="Deductions"/>
                                     <field name="manual_adjustment" optional="show" sum="Adjustments"/>
@@ -138,9 +137,6 @@
                                             <field name="penalty_total"/>
                                             <field name="penalty_detail"/>
                                             <field name="cash_held"/>
-                                            <field name="car_rent"/>
-                                            <field name="car_rent_days"/>
-                                            <field name="car_rent_source"/>
                                             <field name="supervisor_deduction"/>
                                             <field name="loan_deduction"/>
                                             <field name="total_deductions"/>

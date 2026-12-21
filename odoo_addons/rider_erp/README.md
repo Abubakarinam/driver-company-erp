@@ -9,7 +9,7 @@ It is the Odoo version of the Phase 1 web app in this repository.
 * **Documents**: iqama, passport, licences, TGA driver card, insurance, with expiry status. A daily job puts a
   to-do on the rider when a document expires within 30 days.
 * **App accounts**: one verified rider per app ID. There is no "actual user" field on purpose.
-* **Cars**: uses Odoo Fleet. Adds daily rent, istimara and insurance expiry, rider assignments and car expenses
+* **Cars**: uses Odoo Fleet. Adds istimara and insurance expiry, rider assignments and car expenses
   that can be charged to the rider.
 * **Rider ledger**: pay account and loan account. Entries cannot be edited or deleted, only reversed.
 * **Advances and loans**: advances come off the next pay; loans are repaid by monthly instalments in payroll.
