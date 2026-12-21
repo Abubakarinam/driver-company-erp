@@ -47,6 +47,8 @@ class RiderPayRule(models.Model):
     car_rent_per_day = fields.Float("Car rent per day", default=26.67, digits=(12, 2),
                                     help="Used only when the rider has no car assignment in the system.")
     include_bonus_wallet = fields.Boolean("Pay the app's bonus wallet to riders", default=True)
+    deduct_car_rent = fields.Boolean("Cut car rent from pay", default=True,
+                                     help="Off: no car rent is cut, even when the app's file or sheet has rent.")
 
     pay_model = fields.Selection(
         [("per_order", "Per order and km (HungerStation)"), ("salary", "Monthly salary with conditions (Keeta)")],

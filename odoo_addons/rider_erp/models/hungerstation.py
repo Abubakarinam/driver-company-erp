@@ -303,6 +303,7 @@ DEFAULT_CONFIG = {
     "inactive_km_rate": 0.90,
     "car_rent_per_day": 26.67,  # used only when no vehicle assignment applies
     "include_bonus_wallet": True,
+    "deduct_car_rent": True,    # False: no car rent is cut from pay
 }
 
 
@@ -328,7 +329,9 @@ def calculate_line(rider: HsRider, breakdown: HsBreakdown | None = None, bonus=0
     penalties = {k: v for k, v in rider.penalties.items() if v}
 
     car_rent, car_rent_days, car_rent_source = 0.0, 0.0, "none"
-    if assignment_rent and assignment_rent[0] > 0:
+    if not cfg["deduct_car_rent"]:
+        pass
+    elif assignment_rent and assignment_rent[0] > 0:
         car_rent_days, car_rent = assignment_rent[0], r2(assignment_rent[1])
         car_rent_source = "vehicle_assignment"
     elif rider.rent_days_from_file:

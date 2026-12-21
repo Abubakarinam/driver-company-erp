@@ -43,6 +43,11 @@ class TestHungerStation(BaseCase):
         self.assertEqual(three["gross"], 1530)
         self.assertEqual(three["car_rent_source"], "vehicle_assignment")
         self.assertEqual(three["net"], 1530 - 8 - 300 - 200)
+        # Car rent switched off: neither the car assignment nor the report's rent days are cut.
+        off = {"deduct_car_rent": False}
+        self.assertEqual(hs.calculate_line(r.riders[1], r.breakdown["1000002"], config=off)["car_rent"], 0)
+        no_rent = hs.calculate_line(r.riders[2], r.breakdown["1000003"], 90, (10, 300), [("L1", 200)], off)
+        self.assertEqual(no_rent["net"], 1530 - 8 - 200)
 
     def test_rate_warning(self):
         r = hs.parse_report(build_hs_workbook())

@@ -132,6 +132,13 @@ class TestKeetaSalary(BaseCase):
         self.assertEqual(b["cancellation_deduction"], 0)               # exactly at the limit
         self.assertEqual(b["net"], 3916)
 
+    def test_car_rent_switched_off(self):
+        a = keeta.parse_sheet(build_keeta_sheet()).riders[0]
+        res = keeta.calculate_salary(a, {"deduct_car_rent": False})
+        self.assertEqual(res["car_rent"], 0)
+        self.assertEqual(res["net"], 3940)                             # 2539.28 + 1400 = 3939.28, rounded up
+        self.assertTrue(any("vehicle rent of 1400.00 is not cut" in w for w in res["warnings"]))
+
     def test_manual_adjustment_after_rounding(self):
         a = keeta.parse_sheet(build_keeta_sheet()).riders[0]
         res = keeta.calculate_salary(a, adjustment=-40)
@@ -241,6 +248,17 @@ class TestKeetaPayroll(TransactionCase):
         perf = posted.filtered(lambda t: t.type == "performance_deduction")
         self.assertIn("on-time 90.0%", perf.description)
         self.assertIn("4 cancellations", perf.description)
+
+    def test_car_rent_off_from_december(self):
+        keeta_app = self.env.ref("rider_erp.platform_keeta")
+        self.env["rider.pay.rule"].create({"name": "Keeta from December", "platform_id": keeta_app.id,
+                                           "date_from": "2026-12-01", "pay_model": "salary", "deduct_car_rent": False})
+        Run = self.env["rider.payroll.run"]
+        nov = Run.import_keeta_salary(self.env.company, build_keeta_sheet(), "nov.xlsx", "2026-11")
+        dec = Run.import_keeta_salary(self.env.company, build_keeta_sheet(), "dec.xlsx", "2026-12")
+        self.assertEqual(sum(nov.line_ids.mapped("car_rent")), 4200)
+        self.assertEqual(sum(dec.line_ids.mapped("car_rent")), 0)
+        self.assertAlmostEqual(dec.total_net - nov.total_net, 4200, places=2)
 
     def test_attach_performance_later(self):
         run = self.env["rider.payroll.run"].import_keeta_salary(self.env.company, build_keeta_sheet(), "nov.xlsx", "2026-11")

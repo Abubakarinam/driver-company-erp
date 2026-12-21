@@ -1097,6 +1097,11 @@ msgid "Current rider"
 msgstr "المندوب الحالي"
 
 #. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__deduct_car_rent
+msgid "Cut car rent from pay"
+msgstr "خصم إيجار السيارة من الراتب"
+
+#. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__capacity_incentive
 msgid "DA capacity incentive (not paid)"
 msgstr "حافز السعة (غير مدفوع)"
@@ -2460,6 +2465,13 @@ msgstr "سليم"
 #: model:ir.model.fields,field_description:rider_erp.field_rider_rider__occupation_on_iqama
 msgid "Occupation On Iqama"
 msgstr "المهنة في الإقامة"
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_pay_rule__deduct_car_rent
+msgid "Off: no car rent is cut, even when the app's file or sheet has rent."
+msgstr ""
+"عند الإيقاف: لا يُخصم إيجار السيارة حتى لو وُجد في ملف التطبيق أو كشف "
+"الرواتب."
 
 #. module: rider_erp
 #: model:res.groups,name:rider_erp.group_rider_user

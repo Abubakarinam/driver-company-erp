@@ -89,6 +89,7 @@
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="date_from"/>
                             <field name="date_to"/>
+                            <field name="deduct_car_rent"/>
                         </group>
                         <group string="Pay model">
                             <field name="pay_model" widget="radio"/>
@@ -98,7 +99,7 @@
                             <field name="inactive_order_rate"/>
                             <field name="active_km_rate"/>
                             <field name="inactive_km_rate"/>
-                            <field name="car_rent_per_day"/>
+                            <field name="car_rent_per_day" invisible="not deduct_car_rent"/>
                             <field name="include_bonus_wallet"/>
                         </group>
                         <group string="Salary" invisible="pay_model != 'salary'">

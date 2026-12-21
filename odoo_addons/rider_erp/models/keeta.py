@@ -38,6 +38,7 @@ DEFAULT_SALARY_CONFIG = {
     "max_cancellations": -1.0,       # -1 = off
     "cancellation_rate": 0.0,        # per cancellation over the limit
     "round_net_up": True,
+    "deduct_car_rent": True,         # False: the sheet's vehicle rent is not cut from pay
 }
 
 # Sheet columns added to the net as they are (signed), by normalised header.
@@ -221,6 +222,9 @@ def calculate_salary(rider: KeetaRider, config=None, instalments=(), adjustment=
 
     items = dict(rider.sheet_items)
     rent = -items.pop(RENT_KEY, 0.0)                    # rent is negative in the sheet
+    if rent and not c["deduct_car_rent"]:
+        warnings.append(f"Car rent is switched off: the sheet's vehicle rent of {rent:.2f} is not cut.")
+        rent = 0.0
     other_earn = {k: v for k, v in items.items() if v > 0}
     other_ded = {k: -v for k, v in items.items() if v < 0}
     loans = sum(a for _l, a in instalments)
