@@ -3,6 +3,8 @@ import re
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
+from .eos import EXIT_REASONS
+
 RIDER_STATES = [
     ("onboarding", "Onboarding"),
     ("active", "Active"),
@@ -53,8 +55,14 @@ class RiderRider(models.Model):
         [("not_started", "Not started"), ("pending", "Pending"), ("done", "Done"), ("cancelled", "Cancelled")],
         default="not_started", required=True, tracking=True,
     )
+    supervisor_id = fields.Many2one("res.users", string="Supervisor", tracking=True, index=True,
+                                    domain=lambda self: [("all_group_ids", "in", self.env.ref("rider_erp.group_rider_supervisor").id)])
+    monthly_wage = fields.Monetary("Monthly wage (basic + housing)", tracking=True,
+                                   help="Fixed monthly wage on the contract, used for end of service.")
     join_date = fields.Date(tracking=True)
     exit_date = fields.Date(tracking=True)
+    exit_reason = fields.Selection(EXIT_REASONS, tracking=True)
+    cash_handin_ids = fields.One2many("rider.cash.handin", "rider_id", string="Cash hand-ins")
     needs_review = fields.Boolean(tracking=True)
     review_reason = fields.Char()
     notes = fields.Html()
@@ -178,6 +186,28 @@ class RiderRider(models.Model):
 
     def action_pay_salary(self):
         return self._open_entry_wizard("payment")
+
+    def action_end_of_service(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("End of service"),
+            "res_model": "rider.eos.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_rider_id": self.id},
+        }
+
+    def action_print_statement(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Rider statement"),
+            "res_model": "rider.statement.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_rider_id": self.id},
+        }
 
     def action_give_loan(self):
         self.ensure_one()

@@ -32,6 +32,7 @@
                     <button name="action_cancel" type="object" string="Cancel payroll" invisible="state == 'cancelled'"
                             confirm="A posted payroll is undone with reversal entries. Continue?"/>
                     <button name="action_open_ledger" type="object" string="Ledger entries" invisible="state == 'draft'"/>
+                    <button name="%(action_report_payslip_run)d" type="action" string="Print payslips" invisible="state == 'cancelled'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>

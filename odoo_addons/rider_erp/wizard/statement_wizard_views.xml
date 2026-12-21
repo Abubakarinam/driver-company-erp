@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="statement_wizard_view_form" model="ir.ui.view">
+        <field name="name">rider.statement.wizard.form</field>
+        <field name="model">rider.statement.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Rider statement">
+                <group>
+                    <field name="rider_id" readonly="1"/>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                    <field name="account" widget="radio"/>
+                </group>
+                <footer>
+                    <button name="action_print" type="object" string="Print" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

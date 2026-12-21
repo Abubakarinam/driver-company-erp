@@ -29,7 +29,7 @@
             <form string="Ledger entry" create="0" edit="0" delete="0">
                 <header>
                     <button name="%(rider_reverse_wizard_action)d" type="action" string="Reverse"
-                            groups="rider_erp.group_rider_manager"
+                            groups="rider_erp.group_rider_accountant"
                             invisible="is_reversed or type == 'reversal' or payroll_line_id"
                             context="{'default_transaction_id': id}"/>
                 </header>

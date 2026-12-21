@@ -12,6 +12,7 @@
                 <field name="iqama_last4" optional="hide"/>
                 <field name="phone" optional="show"/>
                 <field name="city" optional="show"/>
+                <field name="supervisor_id" optional="show"/>
                 <field name="platform_account_ids" widget="many2many_tags" string="App IDs" optional="show"/>
                 <field name="state" widget="badge" decoration-success="state == 'active'"
                        decoration-info="state == 'onboarding'" decoration-danger="state in ('suspended', 'exited')"/>
@@ -59,10 +60,15 @@
         <field name="arch" type="xml">
             <form string="Rider">
                 <header>
-                    <button name="action_add_charge" type="object" string="Add charge or bonus"/>
-                    <button name="action_pay_salary" type="object" string="Record salary payment"/>
+                    <button name="action_add_charge" type="object" string="Add charge or bonus"
+                            groups="rider_erp.group_rider_user"/>
+                    <button name="action_pay_salary" type="object" string="Record salary payment"
+                            groups="rider_erp.group_rider_accountant"/>
                     <button name="action_give_loan" type="object" string="Give advance or loan"
-                            groups="rider_erp.group_rider_manager"/>
+                            groups="rider_erp.group_rider_accountant"/>
+                    <button name="action_print_statement" type="object" string="Statement"/>
+                    <button name="action_end_of_service" type="object" string="End of service"
+                            groups="rider_erp.group_rider_accountant" invisible="state == 'exited'"/>
                     <field name="state" widget="statusbar" options="{'clickable': '1'}"
                            statusbar_visible="onboarding,active,on_leave,exited"/>
                 </header>
@@ -106,8 +112,11 @@
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="employee_code"/>
                             <field name="city"/>
+                            <field name="supervisor_id" options="{'no_create': True}"/>
                             <field name="join_date"/>
+                            <field name="monthly_wage" groups="rider_erp.group_rider_accountant"/>
                             <field name="exit_date" invisible="state != 'exited'"/>
+                            <field name="exit_reason" invisible="state != 'exited'"/>
                             <field name="status_note"/>
                             <field name="current_vehicle_id"/>
                             <field name="needs_review"/>
@@ -204,6 +213,7 @@
                 <filter name="onboarding" string="Onboarding" domain="[('state', '=', 'onboarding')]"/>
                 <filter name="not_exited" string="Not exited" domain="[('state', '!=', 'exited')]"/>
                 <separator/>
+                <filter name="my_riders" string="My riders" domain="[('supervisor_id', '=', uid)]"/>
                 <filter name="needs_review" string="Needs review" domain="[('needs_review', '=', True)]"/>
                 <filter name="no_iqama" string="No full iqama number" domain="[('iqama_number', '=', False)]"/>
                 <filter name="doc_alert" string="Document expired or expiring"
@@ -213,6 +223,7 @@
                 <group>
                     <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
                     <filter name="group_city" string="City" context="{'group_by': 'city'}"/>
+                    <filter name="group_supervisor" string="Supervisor" context="{'group_by': 'supervisor_id'}"/>
                     <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
                 </group>
             </search>

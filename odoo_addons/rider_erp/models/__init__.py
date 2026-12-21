@@ -4,3 +4,4 @@ from . import document
 from . import vehicle
 from . import ledger
 from . import payroll
+from . import cash

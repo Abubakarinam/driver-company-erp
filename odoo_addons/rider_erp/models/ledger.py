@@ -24,13 +24,14 @@ TRANSACTION_TYPES = [
     ("license_fee", "Licence fee"),
     ("vehicle_damage", "Car damage"),
     ("bonus", "Bonus"),
+    ("end_of_service", "End-of-service award"),
     ("opening_balance", "Opening balance"),
     ("adjustment", "Adjustment"),
     ("reversal", "Reversal"),
 ]
 
 # Types that always increase what the company owes the rider.
-CREDIT_TYPES = {"earning", "bonus", "cash_handed_in"}
+CREDIT_TYPES = {"earning", "bonus", "cash_handed_in", "end_of_service"}
 # Types that always reduce it (money paid out or charged to the rider).
 DEBIT_TYPES = {"salary_payment", "advance", "car_rent", "platform_penalty", "company_fine", "traffic_fine",
                "cash_collected", "license_fee", "vehicle_damage"}

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cash_handin_view_list" model="ir.ui.view">
+        <field name="name">rider.cash.handin.list</field>
+        <field name="model">rider.cash.handin</field>
+        <field name="arch" type="xml">
+            <list string="Cash hand-ins" decoration-muted="state == 'cancelled'" decoration-info="state == 'draft'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="rider_id"/>
+                <field name="supervisor_id"/>
+                <field name="method" optional="show"/>
+                <field name="amount" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="deposit_date" optional="show"/>
+                <field name="state" widget="badge" decoration-warning="state == 'confirmed'"
+                       decoration-success="state == 'deposited'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cash_handin_view_form" model="ir.ui.view">
+        <field name="name">rider.cash.handin.form</field>
+        <field name="model">rider.cash.handin</field>
+        <field name="arch" type="xml">
+            <form string="Cash hand-in">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm received" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_mark_deposited" type="object" string="Mark deposited"
+                            invisible="state != 'confirmed'" groups="rider_erp.group_rider_accountant"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('deposited', 'cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,deposited"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="rider_id" readonly="state != 'draft'"/>
+                            <field name="amount" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="method"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="supervisor_id" readonly="state != 'draft'"/>
+                            <field name="reference"/>
+                            <field name="note"/>
+                            <field name="deposit_date" invisible="state not in ('confirmed', 'deposited')"/>
+                            <field name="deposit_reference" invisible="state not in ('confirmed', 'deposited')"/>
+                            <field name="transaction_id" invisible="not transaction_id"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="cash_handin_view_search" model="ir.ui.view">
+        <field name="name">rider.cash.handin.search</field>
+        <field name="model">rider.cash.handin</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="rider_id"/>
+                <field name="supervisor_id"/>
+                <filter name="not_deposited" string="Not deposited yet" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="mine" string="Received by me" domain="[('supervisor_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_supervisor" string="Supervisor" context="{'group_by': 'supervisor_id'}"/>
+                    <filter name="group_day" string="Day" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="cash_handin_action" model="ir.actions.act_window">
+        <field name="name">Cash hand-ins</field>
+        <field name="res_model">rider.cash.handin</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record cash a rider hands in</p>
+            <p>Confirming it adds the amount to the rider's pay balance. Cash not yet deposited shows per supervisor.</p>
+        </field>
+    </record>
+</odoo>
