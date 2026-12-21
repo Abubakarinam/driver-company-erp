@@ -113,6 +113,9 @@ class RiderPayrollRun(models.Model):
     )
     report_file = fields.Binary(attachment=True, readonly=True)
     report_file_name = fields.Char(readonly=True)
+    performance_file = fields.Binary("On-time and cancellations report", attachment=True, readonly=True,
+                                     help="Keeta's courier performance export for the same month.")
+    performance_file_name = fields.Char(readonly=True)
     contract_name = fields.Char(readonly=True)
     problems = fields.Text(readonly=True)
     reconciled = fields.Boolean(readonly=True)
@@ -289,14 +292,60 @@ class RiderPayrollRun(models.Model):
                 raise UserError(self.env._("The original report file is missing."))
             data = binary_bytes(run.report_file)
             if run.platform_id.report_format == "keeta_salary":
-                run._apply_keeta(keeta.parse_sheet(data))
+                run._apply_keeta(*run._keeta_sheet_with_performance(data))
             else:
                 run._apply_report(hs.parse_report(data))
 
     # ─── Keeta salary sheet ────────────────────────────────────────────────
 
+    def _keeta_sheet_with_performance(self, data):
+        """The salary sheet, with on-time rate and cancellations from the performance report when attached."""
+        self.ensure_one()
+        sheet = keeta.parse_sheet(data)
+        if not self.performance_file:
+            return sheet, {}
+        try:
+            report = keeta.parse_performance(binary_bytes(self.performance_file))
+        except ValueError as e:
+            raise UserError(str(e)) from e
+        missing, extra = keeta.apply_performance(sheet, report)
+        if extra:
+            sheet.problems.append(self.env._(
+                "%(n)s courier IDs in the on-time report are not in the salary sheet: %(ids)s",
+                n=len(extra), ids=", ".join(extra)))
+        return sheet, missing
+
+    def action_attach_performance(self, file_bytes, file_name):
+        """Attaches Keeta's on-time and cancellations report to a draft run and recalculates."""
+        self.ensure_one()
+        if self.state != "draft":
+            raise UserError(self.env._("The report can only be added to a draft payroll."))
+        if self.platform_id.report_format != "keeta_salary":
+            raise UserError(self.env._("This report is only used for Keeta salary payrolls."))
+        try:
+            keeta.parse_performance(file_bytes)
+        except ValueError as e:
+            raise UserError(str(e)) from e
+        except Exception as e:  # noqa: BLE001 - unreadable file
+            raise UserError(self.env._("This file could not be read as an Excel sheet: %s", e)) from e
+        self.write({"performance_file": base64.b64encode(file_bytes).decode(), "performance_file_name": file_name})
+        self.message_post(body=self.env._("On-time and cancellations report added: %s", file_name))
+        self.action_recalculate()
+
+    def action_open_performance_wizard(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Add on-time and cancellations report"),
+            "res_model": "rider.payroll.performance.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_run_id": self.id},
+        }
+
     @api.model
-    def import_keeta_salary(self, company, file_bytes, file_name, period):
+    def import_keeta_salary(self, company, file_bytes, file_name, period, performance_bytes=None,
+                            performance_name=None):
         """Imports a Keeta monthly salary sheet as a DRAFT run for one company."""
         platform = self.env.ref("rider_erp.platform_keeta")
         if not period:
@@ -316,11 +365,15 @@ class RiderPayrollRun(models.Model):
             "company_id": company.id, "platform_id": platform.id, "period": period,
             "report_file": base64.b64encode(file_bytes).decode(), "report_file_name": file_name,
         })
-        run._apply_keeta(sheet)
+        if performance_bytes:
+            run.action_attach_performance(performance_bytes, performance_name or "performance.xlsx")
+        else:
+            run._apply_keeta(sheet)
         return run
 
-    def _apply_keeta(self, sheet):
+    def _apply_keeta(self, sheet, performance_missing=None):
         self.ensure_one()
+        performance_missing = performance_missing or {}
         config = self.env["rider.pay.rule"].salary_config_for(self.company_id, self.platform_id, self.period)
         accounts = self.env["rider.platform.account"].search([
             ("platform_id", "=", self.platform_id.id), ("external_id", "in", [r.external_id for r in sheet.riders]),
@@ -340,6 +393,9 @@ class RiderPayrollRun(models.Model):
                 warnings.insert(0, self.env._("This courier ID is not linked to any rider. Link it before posting."))
             elif acc.company_id != self.company_id:
                 warnings.insert(0, self.env._("This app account belongs to a different company."))
+            if r.external_id in performance_missing:
+                warnings.append(self.env._("Not in the on-time and cancellations report: no on-time or "
+                                           "cancellation rule applied."))
             line_vals.append({
                 "run_id": self.id,
                 "external_id": r.external_id,
@@ -353,6 +409,7 @@ class RiderPayrollRun(models.Model):
                 "experience_incentive": r.experience_incentive,
                 "capacity_incentive": r.capacity_incentive,
                 "on_time_rate": (r.on_time_rate or 0.0) * 100,
+                "has_on_time": r.on_time_rate is not None,
                 "cancellations": round(r.cancellations),
                 "base_salary": res["base_salary"],
                 "order_target": res["order_target"],
@@ -515,7 +572,8 @@ class RiderPayrollLine(models.Model):
     experience_incentive = fields.Monetary(readonly=True)
     capacity_incentive = fields.Monetary("DA capacity incentive (not paid)", readonly=True)
     on_time_rate = fields.Float("On-time rate (%)", readonly=True, digits=(5, 1))
-    cancellations = fields.Integer(readonly=True)
+    has_on_time = fields.Boolean(readonly=True)
+    cancellations = fields.Integer(readonly=True, help="Tasks the rider rejected, from Keeta's performance report.")
     base_salary = fields.Monetary(readonly=True)
     order_target = fields.Float(readonly=True)
     extra_order_pay = fields.Monetary("Pay for orders over target", readonly=True)

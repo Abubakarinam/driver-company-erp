@@ -37,6 +37,15 @@ msgstr "%(n)s إلغاءات: %(a).2f"
 #. module: rider_erp
 #. odoo-python
 #: code:addons/rider_erp/models/payroll.py:0
+msgid ""
+"%(n)s courier IDs in the on-time report are not in the salary sheet: %(ids)s"
+msgstr ""
+"%(n)s من معرّفات المناديب في تقرير الالتزام غير موجودة في كشف الرواتب: "
+"%(ids)s"
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
 msgid "%(n)s orders under target: %(a).2f"
 msgstr "%(n)s طلبات أقل من المستهدف: %(a).2f"
 
@@ -124,7 +133,22 @@ msgstr ""
 
 #. module: rider_erp
 #: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "<strong>On-time rate / الالتزام بالوقت</strong>"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "<strong>Order target / المستهدف</strong>"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
 msgid "<strong>Orders / الطلبات</strong>"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "<strong>Rejected tasks / المهام المرفوضة</strong>"
 msgstr ""
 
 #. module: rider_erp
@@ -276,6 +300,11 @@ msgid "Activity Type Icon"
 msgstr "أيقونة نوع النشاط"
 
 #. module: rider_erp
+#: model:ir.model,name:rider_erp.model_rider_payroll_performance_wizard
+msgid "Add Keeta's on-time and cancellations report to a payroll"
+msgstr "إضافة تقرير الالتزام بالوقت والإلغاءات من كيتا إلى مسير الرواتب"
+
+#. module: rider_erp
 #: model:ir.model,name:rider_erp.model_rider_ledger_entry_wizard
 msgid "Add a rider ledger entry"
 msgstr "إضافة قيد في حساب المندوب"
@@ -284,6 +313,11 @@ msgstr "إضافة قيد في حساب المندوب"
 #: model_terms:ir.ui.view,arch_db:rider_erp.payroll_adjust_wizard_view_form
 msgid "Add adjustment"
 msgstr "إضافة تعديل"
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_performance_wizard_view_form
+msgid "Add and recalculate"
+msgstr "إضافة وإعادة الحساب"
 
 #. module: rider_erp
 #. odoo-python
@@ -296,6 +330,18 @@ msgstr "إضافة خصم أو مكافأة"
 #: model_terms:ir.ui.view,arch_db:rider_erp.ledger_entry_wizard_view_form
 msgid "Add ledger entry"
 msgstr "إضافة قيد"
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_performance_wizard_view_form
+msgid "Add on-time and cancellations report"
+msgstr "إضافة تقرير الالتزام بالوقت والإلغاءات"
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Add on-time report"
+msgstr "إضافة تقرير الالتزام"
 
 #. module: rider_erp
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__direction__credit
@@ -966,6 +1012,7 @@ msgstr "إنشاء المناديب الناقصين"
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__create_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__create_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__create_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_performance_wizard__create_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__create_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_platform__create_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__create_uid
@@ -996,6 +1043,7 @@ msgstr "أُنشئ من مسير رواتب %(app)s لشهر %(period)s؛ أضف
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__create_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__create_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__create_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_performance_wizard__create_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__create_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_platform__create_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__create_date
@@ -1195,6 +1243,7 @@ msgstr "الاتجاه"
 #. module: rider_erp
 #: model_terms:ir.ui.view,arch_db:rider_erp.ledger_entry_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:rider_erp.payroll_import_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_performance_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:rider_erp.rider_reverse_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:rider_erp.statement_wizard_view_form
 msgid "Discard"
@@ -1219,6 +1268,7 @@ msgstr "فصل لمخالفة بموجب المادة 80 (بدون مكافأة)
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__display_name
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__display_name
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__display_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_performance_wizard__display_name
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__display_name
 #: model:ir.model.fields,field_description:rider_erp.field_rider_platform__display_name
 #: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__display_name
@@ -1442,6 +1492,7 @@ msgstr "الملف"
 #. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_document__file_name
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__file_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_performance_wizard__file_name
 #: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__file_name
 msgid "File Name"
 msgstr "اسم الملف"
@@ -1565,6 +1616,11 @@ msgid "Has Message"
 msgstr "لديه رسالة"
 
 #. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__has_on_time
+msgid "Has On Time"
+msgstr "يوجد معدل التزام"
+
+#. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_rider__home_address
 msgid "Home Address"
 msgstr "عنوان السكن"
@@ -1597,6 +1653,7 @@ msgstr "الآيبان"
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_performance_wizard__id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_platform__id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__id
@@ -1773,6 +1830,11 @@ msgid "Keeta salary sheet (salary with conditions)"
 msgstr "كشف رواتب كيتا (راتب بشروط)"
 
 #. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_payroll_run__performance_file
+msgid "Keeta's courier performance export for the same month."
+msgstr "تقرير أداء المناديب من كيتا لنفس الشهر."
+
+#. module: rider_erp
 #: model:ir.model.fields,help:rider_erp.field_rider_rider__iqama_last4
 msgid ""
 "Kept when only the last four digits are known (for example from folder "
@@ -1796,6 +1858,7 @@ msgstr "النوع"
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__write_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__write_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__write_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_performance_wizard__write_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__write_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_platform__write_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__write_uid
@@ -1820,6 +1883,7 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__write_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__write_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__write_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_performance_wizard__write_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__write_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_platform__write_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__write_date
@@ -2001,7 +2065,6 @@ msgstr "التعديل اليدوي للمعرّف %s غير مستخدم: هذ�
 
 #. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__adjustment_ids
-#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__total_adjustments
 #: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
 msgid "Manual adjustments"
 msgstr "التعديلات اليدوية"
@@ -2310,6 +2373,16 @@ msgid "Not exited"
 msgstr "لم يخرج"
 
 #. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid ""
+"Not in the on-time and cancellations report: no on-time or cancellation rule"
+" applied."
+msgstr ""
+"غير موجود في تقرير الالتزام بالوقت والإلغاءات: لم تُطبّق شروط الالتزام أو "
+"الإلغاء."
+
+#. module: rider_erp
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__nafath_status__not_started
 msgid "Not started"
 msgstr "لم يبدأ"
@@ -2404,9 +2477,26 @@ msgid "On leave"
 msgstr "في إجازة"
 
 #. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "On-time %"
+msgstr "الالتزام %"
+
+#. module: rider_erp
 #: model_terms:ir.ui.view,arch_db:rider_erp.pay_rule_view_form
 msgid "On-time and cancellations"
 msgstr "الالتزام بالوقت والإلغاءات"
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__performance_file
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__performance_file
+msgid "On-time and cancellations report"
+msgstr "تقرير الالتزام بالوقت والإلغاءات"
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "On-time and cancellations report added: %s"
+msgstr "أُضيف تقرير الالتزام بالوقت والإلغاءات: %s"
 
 #. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__on_time_deduction
@@ -2462,6 +2552,11 @@ msgstr "المحاسب فقط يمكنه تسجيل إيداع النقدية."
 #: model_terms:ir.ui.view,arch_db:rider_erp.report_rider_statement
 msgid "Opening balance"
 msgstr "الرصيد الافتتاحي"
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_payroll_import_wizard__performance_file
+msgid "Optional: Keeta's courier performance export for the same month."
+msgstr "اختياري: تقرير أداء المناديب من كيتا لنفس الشهر."
 
 #. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__order_target
@@ -2734,9 +2829,20 @@ msgid "Performance"
 msgstr "الأداء"
 
 #. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__performance_file_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__performance_file_name
+msgid "Performance File Name"
+msgstr "اسم ملف الأداء"
+
+#. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__performance_deduction
 msgid "Performance deductions"
 msgstr "خصومات الأداء"
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_performance_wizard__file
+msgid "Performance report (.xlsx)"
+msgstr "تقرير الأداء (.xlsx)"
 
 #. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__period
@@ -2886,6 +2992,11 @@ msgstr "التسجيل"
 #: model:ir.model.fields,field_description:rider_erp.field_fleet_vehicle__registration_expiry
 msgid "Registration (istimara) expiry"
 msgstr "انتهاء الاستمارة"
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Rejected"
+msgstr "المرفوضة"
 
 #. module: rider_erp
 #: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
@@ -3148,6 +3259,7 @@ msgstr "تقريب صافي الراتب للأعلى إلى ريال كامل"
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjustment__run_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__run_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__run_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_performance_wizard__run_id
 msgid "Run"
 msgstr "المسير"
 
@@ -3319,6 +3431,11 @@ msgid "Target and performance deduction"
 msgstr "خصم المستهدف والأداء"
 
 #. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_payroll_line__cancellations
+msgid "Tasks the rider rejected, from Keeta's performance report."
+msgstr "المهام التي رفضها المندوب، من تقرير الأداء في كيتا."
+
+#. module: rider_erp
 #: model:rider.platform,name:rider_erp.platform_thechefz
 msgid "The Chefz"
 msgstr "ذا شفز"
@@ -3399,6 +3516,12 @@ msgstr "يجب أن يكون الشهر بصيغة 2026-10."
 #: code:addons/rider_erp/models/payroll.py:0
 msgid "The original report file is missing."
 msgstr "ملف التقرير الأصلي مفقود."
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "The report can only be added to a draft payroll."
+msgstr "لا يمكن إضافة التقرير إلا إلى مسير رواتب مسودة."
 
 #. module: rider_erp
 #: model_terms:ir.ui.view,arch_db:rider_erp.payroll_import_wizard_view_form
@@ -3483,6 +3606,12 @@ msgid "This payroll is already posted or cancelled."
 msgstr "هذا المسير مرحّل أو ملغى مسبقاً."
 
 #. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "This report is only used for Keeta salary payrolls."
+msgstr "هذا التقرير يُستخدم فقط لمسيرات رواتب كيتا."
+
+#. module: rider_erp
 #: model_terms:ir.ui.view,arch_db:rider_erp.loan_view_form
 msgid "This reverses the money given. Continue?"
 msgstr "سيتم عكس المبلغ المصروف. هل تريد المتابعة؟"
@@ -3526,6 +3655,11 @@ msgstr "إجمالي الأرباح"
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__total_net
 msgid "Total Net"
 msgstr "إجمالي الصافي"
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__total_adjustments
+msgid "Total adjustments"
+msgstr "إجمالي التعديلات"
 
 #. module: rider_erp
 #: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
@@ -3587,6 +3721,15 @@ msgstr "غير معروف"
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__unlinked_count
 msgid "Unlinked Count"
 msgstr "عدد غير المرتبطين"
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_performance_wizard_view_form
+msgid ""
+"Upload Keeta's courier performance export for the same month. The on-time rate and the tasks\n"
+"                    each rider rejected are matched by courier ID, and the payroll is recalculated."
+msgstr ""
+"ارفع تقرير أداء المناديب من كيتا لنفس الشهر. تتم مطابقة نسبة الالتزام بالوقت والمهام\n"
+"                    التي رفضها كل مندوب حسب معرّف المندوب، ثم يُعاد حساب المسير."
 
 #. module: rider_erp
 #: model_terms:ir.actions.act_window,help:rider_erp.payroll_run_action

@@ -22,6 +22,7 @@ access_rider_payroll_run_accountant,rider.payroll.run accountant,rider.payroll.r
 access_rider_payroll_line_accountant,rider.payroll.line accountant,rider.payroll.line,rider_erp.group_rider_accountant,crud,
 access_rider_payroll_check_accountant,rider.payroll.check accountant,rider.payroll.check,rider_erp.group_rider_accountant,crud,
 access_rider_payroll_adjustment_accountant,rider.payroll.adjustment accountant,rider.payroll.adjustment,rider_erp.group_rider_accountant,crd,
+access_rider_payroll_performance_wizard_accountant,rider.payroll.performance.wizard accountant,rider.payroll.performance.wizard,rider_erp.group_rider_accountant,crud,
 access_rider_payroll_adjust_wizard_accountant,rider.payroll.adjust.wizard accountant,rider.payroll.adjust.wizard,rider_erp.group_rider_accountant,crud,
 access_rider_cash_handin_supervisor,rider.cash.handin supervisor,rider.cash.handin,rider_erp.group_rider_supervisor,cru,"[('supervisor_id', '=', user.id)]"
 access_rider_cash_handin_accountant,rider.cash.handin accountant,rider.cash.handin,rider_erp.group_rider_accountant,crud,

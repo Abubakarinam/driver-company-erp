@@ -149,6 +149,7 @@ def parse_sheet(data: bytes) -> KeetaSheet:
     wb = openpyxl.load_workbook(io.BytesIO(data), data_only=True, read_only=True)
     try:
         ws = wb.worksheets[0]
+        ws.reset_dimensions()          # some exports declare a wrong sheet size; read every cell
         rows = _rows_with_unique_keys(ws)
     finally:
         wb.close()
@@ -296,3 +297,119 @@ def reconcile(sheet: KeetaSheet, results: dict):
         {"name": "Riders whose net differs from the sheet", "report": 0.0, "ours": float(differ), "ok": differ == 0},
     ]
     return all(c["ok"] for c in checks), checks
+
+
+# ─── Keeta performance export (on-time rate and rejected tasks) ─────────────
+
+@dataclass
+class KeetaPerformance:
+    courier_id: str
+    on_time_rate: float | None = None       # 0..1, None when Keeta shows no rate ("-" or no deliveries)
+    rejected_by_courier: float | None = None
+    delivered: float = 0.0
+
+
+@dataclass
+class KeetaPerformanceReport:
+    couriers: dict           # courier_id -> KeetaPerformance
+    has_on_time: bool
+    has_rejections: bool
+    problems: list
+
+
+def _find(keys, *patterns):
+    for p in patterns:
+        for k in keys:
+            if k and p in k:
+                return k
+    return None
+
+
+def _rate(v):
+    if v in (None, "", "-"):
+        return None
+    n = num(v)
+    return n / 100 if n > 1 else n
+
+
+def parse_performance(data: bytes) -> KeetaPerformanceReport:
+    """Reads Keeta's courier performance export (or the rank plan export) for on-time rate and the
+    tasks the courier rejected. A courier listed on several rows is added up; the on-time rate is
+    weighted by delivered tasks."""
+    import openpyxl
+
+    wb = openpyxl.load_workbook(io.BytesIO(data), data_only=True, read_only=True)
+    try:
+        ws = wb.worksheets[0]
+        ws.reset_dimensions()          # Keeta's export declares a one-column sheet size
+        rows = list(ws.iter_rows(values_only=True))
+    finally:
+        wb.close()
+    if not rows:
+        raise ValueError("The file is empty.")
+    keys = [header_key(h) for h in rows[0]]
+    id_key = _find(keys, "courier id")
+    if not id_key:
+        raise ValueError('The first sheet has no "Courier ID" column. Is it a Keeta courier report?')
+    on_time_key = _find(keys, "on-time rate (d)", "on-time rate", "on time rate")
+    rejected_key = _find(keys, "rejected tasks (courier)")
+    delivered_key = _find(keys, "delivered tasks", "order volume", "delivered orders")
+    if not on_time_key and not rejected_key:
+        raise ValueError("The file has no on-time rate or rejected tasks column.")
+
+    acc, problems = {}, []
+    for values in rows[1:]:
+        r = dict(zip(keys, values))
+        cid = id_text(r.get(id_key))
+        if not cid:
+            continue
+        delivered = num(r.get(delivered_key)) if delivered_key else 0.0
+        rate = _rate(r.get(on_time_key)) if on_time_key else None
+        if delivered_key and not delivered:
+            rate = None                       # no deliveries: Keeta's 0% is not a real rate
+        a = acc.setdefault(cid, {"delivered": 0.0, "weighted": 0.0, "rated": 0.0, "rejected": None})
+        a["delivered"] += delivered
+        if rate is not None:
+            weight = delivered or 1.0
+            a["weighted"] += rate * weight
+            a["rated"] += weight
+        if rejected_key:
+            a["rejected"] = (a["rejected"] or 0.0) + num(r.get(rejected_key))
+    couriers = {
+        cid: KeetaPerformance(
+            courier_id=cid,
+            on_time_rate=(a["weighted"] / a["rated"]) if a["rated"] else None,
+            rejected_by_courier=a["rejected"],
+            delivered=a["delivered"],
+        )
+        for cid, a in acc.items()
+    }
+    return KeetaPerformanceReport(couriers, bool(on_time_key), bool(rejected_key), problems)
+
+
+def base_courier_id(external_id: str) -> str:
+    """The salary sheet marks a courier's second line with a suffix such as "-1"."""
+    return re.sub(r"-\d+$", "", external_id or "")
+
+
+def apply_performance(sheet: KeetaSheet, report: KeetaPerformanceReport):
+    """Sets on-time rate and cancellations (tasks rejected by the courier) on the salary sheet's riders.
+    Returns {external_id: warning} for riders the report does not cover, and report-only courier IDs."""
+    sheet_ids = {r.external_id for r in sheet.riders}
+    missing, used = {}, set()
+    for r in sheet.riders:
+        p = report.couriers.get(r.external_id)
+        if p is None:
+            base = base_courier_id(r.external_id)
+            if base != r.external_id and base not in sheet_ids:
+                p = report.couriers.get(base)
+        if p is None:
+            missing[r.external_id] = "Not in the on-time and cancellations report."
+            continue
+        used.add(p.courier_id)
+        if report.has_on_time:
+            r.on_time_rate = p.on_time_rate
+        if report.has_rejections:
+            r.cancellations = p.rejected_by_courier or 0.0
+    extra = sorted(set(report.couriers) - used)
+    return missing, extra

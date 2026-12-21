@@ -58,6 +58,12 @@
                         <td t-out="line.distance_km"/>
                     </t>
                 </tr>
+                <tr t-if="line.report_format == 'keeta_salary' and line.run_id.performance_file">
+                    <td><strong>On-time rate / الالتزام بالوقت</strong></td>
+                    <td><t t-if="line.has_on_time"><t t-out="'{:.1f}'.format(line.on_time_rate)"/>%</t><t t-else="">-</t></td>
+                    <td><strong>Rejected tasks / المهام المرفوضة</strong></td>
+                    <td t-out="line.cancellations"/>
+                </tr>
             </table>
             <div class="row">
                 <div class="col-6">

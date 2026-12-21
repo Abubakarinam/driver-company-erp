@@ -1,3 +1,4 @@
+import base64
 import dataclasses
 import io
 
@@ -35,6 +36,30 @@ def build_keeta_sheet():
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()
+
+
+PERF_HEADERS = ["Courier ID", "Courier first name", "Courier last name", "Shift_Valid Days (On-Shift)",
+                "Task volumes_Accepted tasks", "Task volumes_Delivered tasks", "Task volumes_Rejected orders",
+                "Task volumes_Rejected Tasks (Courier)", "Task volumes_Rejected Tasks (Auto)",
+                "Delivery experience_On-time rate (D)"]
+
+
+def build_performance_report():
+    """Synthetic Keeta courier performance export (made-up couriers)."""
+    import openpyxl
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.append(PERF_HEADERS)
+    ws.append(["9000001", "Test", "A", 26, 380, 368, 5, 4, 1, 0.90])        # under 92%, 4 rejected
+    ws.append(["9000002", "Test", "B", 20, 210, 200, 1, 1, 0, 1.0])         # listed on two rows:
+    ws.append(["9000002", "Test", "B", 5, 105, 100, 1, 1, 0, 0.94])         # 98% weighted, 2 rejected
+    ws.append(["9000009", "Not", "InSheet", 0, 0, 0, 0, 0, 0, "-"])
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
+MASHARIQ_RULES = {"min_on_time_rate": 92, "on_time_deduction": 300, "max_cancellations": 2, "cancellation_rate": 50}
 
 
 @tagged("post_install", "-at_install")
@@ -75,6 +100,37 @@ class TestKeetaSalary(BaseCase):
         self.assertEqual(res["on_time_deduction"], 300)
         self.assertEqual(res["cancellation_deduction"], 80)
         self.assertEqual(res["net"], 5300 - 380)
+
+    def test_performance_report(self):
+        report = keeta.parse_performance(build_performance_report())
+        a, b = report.couriers["9000001"], report.couriers["9000002"]
+        self.assertAlmostEqual(a.on_time_rate, 0.90)
+        self.assertEqual(a.rejected_by_courier, 4)                    # the courier's own, not auto rejections
+        self.assertAlmostEqual(b.on_time_rate, (200 * 1.0 + 100 * 0.94) / 300)
+        self.assertEqual(b.rejected_by_courier, 2)
+        self.assertIsNone(report.couriers["9000009"].on_time_rate)    # no deliveries: no rate
+        sheet = keeta.parse_sheet(build_keeta_sheet())
+        missing, extra = keeta.apply_performance(sheet, report)
+        self.assertEqual(set(missing), {"9000003"})
+        self.assertEqual(extra, ["9000009"])
+        # A second line in the salary sheet ("-1") takes the courier's figures when the main ID is not there.
+        sheet2 = keeta.KeetaSheet([keeta.KeetaRider("9000001-1")], [])
+        keeta.apply_performance(sheet2, report)
+        self.assertEqual(sheet2.riders[0].cancellations, 4)
+
+    def test_mashariq_on_time_and_cancellation_limits(self):
+        report = keeta.parse_performance(build_performance_report())
+        sheet = keeta.parse_sheet(build_keeta_sheet())
+        keeta.apply_performance(sheet, report)
+        cfg = {**MASHARIQ_RULES, "min_on_time_rate": 0.92}
+        a = keeta.calculate_salary(sheet.riders[0], cfg)
+        self.assertEqual(a["on_time_deduction"], 300)
+        self.assertEqual(a["cancellation_deduction"], 100)            # 4 rejected, 2 allowed, 50 each
+        self.assertEqual(a["net"], 2140)                               # 2539.28 − 400 = 2139.28, rounded up
+        b = keeta.calculate_salary(sheet.riders[1], cfg)
+        self.assertEqual(b["on_time_deduction"], 0)                    # 98% passes
+        self.assertEqual(b["cancellation_deduction"], 0)               # exactly at the limit
+        self.assertEqual(b["net"], 3916)
 
     def test_manual_adjustment_after_rounding(self):
         a = keeta.parse_sheet(build_keeta_sheet()).riders[0]
@@ -160,3 +216,40 @@ class TestKeetaPayroll(TransactionCase):
             run.adjustment_ids.unlink()
         html, _ = self.env["ir.actions.report"]._render_qweb_html("rider_erp.report_payslip", line_a().ids)
         self.assertIn("Late uniform return", html.decode())
+
+    def test_performance_report_on_payroll(self):
+        self.env["rider.pay.rule"].create({
+            "name": "Keeta salary", "platform_id": self.env.ref("rider_erp.platform_keeta").id,
+            "date_from": "2026-01-01", "pay_model": "salary", **MASHARIQ_RULES})
+        run = self.env["rider.payroll.run"].import_keeta_salary(
+            self.env.company, build_keeta_sheet(), "nov.xlsx", "2026-11", build_performance_report(), "perf.xlsx")
+        run.action_create_missing_riders()
+        a = run.line_ids.filtered(lambda l: l.external_id == "9000001")
+        self.assertEqual(a.on_time_rate, 90.0)
+        self.assertEqual(a.cancellations, 4)
+        self.assertEqual(a.on_time_deduction, 300)
+        self.assertEqual(a.cancellation_deduction, 100)
+        self.assertEqual(a.net, 2140)
+        c = run.line_ids.filtered(lambda l: l.external_id == "9000003")
+        self.assertIn("Not in the on-time and cancellations report", c.warnings)
+        self.assertIn("9000009", run.problems)
+        html, _ = self.env["ir.actions.report"]._render_qweb_html("rider_erp.report_payslip", a.ids)
+        self.assertIn("90.0%", html.decode())
+        run.action_post()
+        posted = self.env["rider.transaction"].search([("payroll_line_id", "=", a.id)])
+        self.assertAlmostEqual(sum(posted.mapped("amount")), 2140, places=2)
+        perf = posted.filtered(lambda t: t.type == "performance_deduction")
+        self.assertIn("on-time 90.0%", perf.description)
+        self.assertIn("4 cancellations", perf.description)
+
+    def test_attach_performance_later(self):
+        run = self.env["rider.payroll.run"].import_keeta_salary(self.env.company, build_keeta_sheet(), "nov.xlsx", "2026-11")
+        wiz = self.env["rider.payroll.performance.wizard"].create(
+            {"run_id": run.id, "file": base64.b64encode(build_performance_report()).decode(), "file_name": "perf.xlsx"})
+        wiz.action_attach()
+        self.assertEqual(run.performance_file_name, "perf.xlsx")
+        a = run.line_ids.filtered(lambda l: l.external_id == "9000001")
+        self.assertEqual(a.cancellations, 4)
+        self.assertEqual(a.on_time_deduction, 0)                       # no limits set for this company yet
+        with self.assertRaises(UserError):
+            run.action_attach_performance(b"not an excel file", "x.xlsx")

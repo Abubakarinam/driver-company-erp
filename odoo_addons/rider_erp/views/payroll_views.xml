@@ -29,6 +29,8 @@
                             invisible="state != 'draft'"
                             confirm="This adds every line to the riders' ledgers. Continue?"/>
                     <button name="action_recalculate" type="object" string="Recalculate" invisible="state != 'draft'"/>
+                    <button name="action_open_performance_wizard" type="object" string="Add on-time report"
+                            invisible="state != 'draft' or report_format != 'keeta_salary'"/>
                     <button name="action_create_missing_riders" type="object" string="Create missing riders"
                             invisible="state != 'draft' or unlinked_count == 0"
                             confirm="Creates a rider, marked for review, for every courier ID that is not linked yet. Continue?"/>
@@ -57,6 +59,9 @@
                             <field name="contract_name"/>
                             <field name="report_file" filename="report_file_name"/>
                             <field name="report_file_name" invisible="1"/>
+                            <field name="performance_file" filename="performance_file_name"
+                                   invisible="report_format != 'keeta_salary'"/>
+                            <field name="performance_file_name" invisible="1"/>
                             <field name="report_format" invisible="1"/>
                         </group>
                         <group>
@@ -86,6 +91,8 @@
                                     <field name="order_target" optional="show" column_invisible="parent.report_format != 'keeta_salary'"/>
                                     <field name="base_salary" optional="show" sum="Salary" column_invisible="parent.report_format != 'keeta_salary'"/>
                                     <field name="extra_order_pay" optional="hide" sum="Extra" column_invisible="parent.report_format != 'keeta_salary'"/>
+                                    <field name="on_time_rate" string="On-time %" optional="show" column_invisible="parent.report_format != 'keeta_salary'"/>
+                                    <field name="cancellations" string="Rejected" optional="show" sum="Rejected" column_invisible="parent.report_format != 'keeta_salary'"/>
                                     <field name="performance_deduction" optional="show" sum="Performance" column_invisible="parent.report_format != 'keeta_salary'"/>
                                     <field name="other_deductions" optional="hide" sum="Other" column_invisible="parent.report_format != 'keeta_salary'"/>
                                     <field name="working_days" optional="hide"/>
