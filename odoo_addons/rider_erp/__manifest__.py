@@ -1,6 +1,6 @@
 {
     "name": "Rider Company ERP",
-    "version": "20.0.1.2.0",
+    "version": "20.0.1.3.0",
     "summary": "Riders, documents, cars, rider ledger and delivery-app payroll for Saudi rider companies",
     "description": """
 Rider Company ERP
@@ -27,6 +27,7 @@ For licensed companies in Saudi Arabia that employ riders and supply them to del
         "report/rider_reports.xml",
         "wizard/ledger_entry_views.xml",
         "wizard/payroll_import_views.xml",
+        "wizard/payroll_adjust_views.xml",
         "wizard/eos_wizard_views.xml",
         "wizard/statement_wizard_views.xml",
         "views/rider_views.xml",

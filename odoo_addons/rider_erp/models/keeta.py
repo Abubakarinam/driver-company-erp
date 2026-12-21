@@ -183,8 +183,12 @@ def parse_sheet(data: bytes) -> KeetaSheet:
     return KeetaSheet(riders, problems)
 
 
-def calculate_salary(rider: KeetaRider, config=None, instalments=()):
-    """Salary for one rider. Returns itemised amounts; deductions as positive numbers; net may be negative."""
+def calculate_salary(rider: KeetaRider, config=None, instalments=(), adjustment=0.0):
+    """Salary for one rider. Returns itemised amounts; deductions as positive numbers; net may be negative.
+
+    adjustment: signed manual amount approved by a manager (more than zero pays the rider more). It is
+    added after rounding and kept out of gross and deductions, so it shows as its own line.
+    """
     c = {**DEFAULT_SALARY_CONFIG, **(config or {})}
     days_full = c["full_month_days"] or 26.0
     warnings = []
@@ -231,6 +235,8 @@ def calculate_salary(rider: KeetaRider, config=None, instalments=()):
     total_deductions = r2(performance + rent + other_deductions + loans)
     # Keep the parts adding up to the rounded net exactly.
     gross = r2(net + total_deductions)
+    adjustment = r2(adjustment or 0.0)
+    net = r2(net + adjustment)
 
     if diff < 0:
         warnings.insert(0, f"{-diff:g} orders under the target of {target:g}.")
@@ -270,6 +276,7 @@ def calculate_salary(rider: KeetaRider, config=None, instalments=()):
         "loan_total": r2(loans),
         "gross": gross,
         "total_deductions": total_deductions,
+        "manual_adjustment": adjustment,
         "net": net,
         "warnings": warnings,
     }

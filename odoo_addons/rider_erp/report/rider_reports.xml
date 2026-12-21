@@ -49,8 +49,14 @@
                 <tr>
                     <td><strong>Working days</strong></td>
                     <td t-out="line.working_days"/>
-                    <td><strong>Distance (km)</strong></td>
-                    <td t-out="line.distance_km"/>
+                    <t t-if="line.report_format == 'keeta_salary'">
+                        <td><strong>Order target / المستهدف</strong></td>
+                        <td t-out="'%g' % line.order_target"/>
+                    </t>
+                    <t t-else="">
+                        <td><strong>Distance (km)</strong></td>
+                        <td t-out="line.distance_km"/>
+                    </t>
                 </tr>
             </table>
             <div class="row">
@@ -98,6 +104,11 @@
                     </table>
                 </div>
             </div>
+            <p t-if="line.manual_adjustment" class="mt-3 mb-0">
+                Manual adjustment / تعديل يدوي:
+                <span class="fw-bold" t-out="line.manual_adjustment" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                <small class="text-muted" t-out="line.manual_adjustment_reason"/>
+            </p>
             <h4 class="mt-3">Net pay / صافي الراتب:
                 <span t-out="line.net" t-options="{'widget': 'monetary', 'display_currency': cur}"/></h4>
             <p t-if="line.net &lt; 0" class="text-danger">Net pay is negative. This amount is carried forward as money you owe the company.</p>

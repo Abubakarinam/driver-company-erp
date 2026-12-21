@@ -1,5 +1,7 @@
+import dataclasses
 import io
 
+from odoo.exceptions import UserError
 from odoo.tests import BaseCase, TransactionCase, tagged
 
 from ..models import keeta
@@ -74,6 +76,18 @@ class TestKeetaSalary(BaseCase):
         self.assertEqual(res["cancellation_deduction"], 80)
         self.assertEqual(res["net"], 5300 - 380)
 
+    def test_manual_adjustment_after_rounding(self):
+        a = keeta.parse_sheet(build_keeta_sheet()).riders[0]
+        res = keeta.calculate_salary(a, adjustment=-40)
+        self.assertEqual(res["net"], 2500)
+        self.assertEqual(res["manual_adjustment"], -40)
+        self.assertAlmostEqual(res["gross"] - res["total_deductions"], 2540, places=2)   # parts stay as calculated
+        self.assertTrue(any("differs from the sheet" in w for w in res["warnings"]))
+        # A manager kept a hand-typed value in the sheet: the adjustment makes ours match it.
+        res = keeta.calculate_salary(dataclasses.replace(a, sheet_net=2600), adjustment=60)
+        self.assertEqual(res["net"], 2600)
+        self.assertFalse(any("differs from the sheet" in w for w in res["warnings"]))
+
 
 @tagged("post_install", "-at_install")
 class TestKeetaPayroll(TransactionCase):
@@ -102,3 +116,47 @@ class TestKeetaPayroll(TransactionCase):
         html, _ = self.env["ir.actions.report"]._render_qweb_html("rider_erp.report_payslip", run.line_ids[:1].ids)
         self.assertIn("Basic salary", html.decode())
         self.assertIn("Orders under target", html.decode())
+
+    def test_manual_adjustment(self):
+        run = self.env["rider.payroll.run"].import_keeta_salary(self.env.company, build_keeta_sheet(), "nov.xlsx", "2026-11")
+        run.action_create_missing_riders()
+
+        def line_a():
+            return run.line_ids.filtered(lambda l: l.external_id == "9000001")
+
+        wiz = self.env["rider.payroll.adjust.wizard"].with_context(default_line_id=line_a().id).create(
+            {"amount": 60, "reason": "Manager approved"})
+        wiz.action_apply()
+        self.assertEqual(line_a().net, 2600)
+        self.assertEqual(line_a().manual_adjustment, 60)
+        self.assertEqual(line_a().manual_adjustment_reason, "Manager approved")
+        self.assertEqual(run.total_adjustments, 60)
+        self.assertFalse(run.reconciled)                       # 2600 is no longer the sheet's 2540
+        self.assertIn("Manager approved", run.message_ids[0].body)
+        run.action_recalculate()
+        self.assertEqual(line_a().net, 2600)                   # survives Recalculate
+        # The wizard proposes the amount that brings the net back to the sheet.
+        defaults = self.env["rider.payroll.adjust.wizard"].with_context(default_line_id=line_a().id).default_get(
+            ["line_id", "amount"])
+        self.assertEqual(defaults["amount"], -60)
+        with self.assertRaises(UserError):
+            run.adjustment_ids.write({"amount": 70})
+        run.adjustment_ids.action_remove()
+        self.assertEqual(line_a().net, 2540)
+        self.assertTrue(run.reconciled)
+
+        self.env["rider.payroll.adjustment"].create({"run_id": run.id, "external_id": "9000001",
+                                                     "amount": -15.5, "reason": "Late uniform return"})
+        run.action_post()
+        posted = self.env["rider.transaction"].search([("payroll_line_id", "=", line_a().id)])
+        self.assertAlmostEqual(sum(posted.mapped("amount")), 2524.5, places=2)
+        adj = posted.filtered(lambda t: t.type == "adjustment")
+        self.assertEqual(adj.amount, -15.5)
+        self.assertEqual(adj.description, "Late uniform return")
+        with self.assertRaises(UserError):
+            self.env["rider.payroll.adjustment"].create({"run_id": run.id, "external_id": "9000001",
+                                                         "amount": 5, "reason": "Too late"})
+        with self.assertRaises(UserError):
+            run.adjustment_ids.unlink()
+        html, _ = self.env["ir.actions.report"]._render_qweb_html("rider_erp.report_payslip", line_a().ids)
+        self.assertIn("Late uniform return", html.decode())

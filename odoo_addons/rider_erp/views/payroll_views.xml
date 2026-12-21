@@ -63,6 +63,7 @@
                             <field name="line_count" string="Riders"/>
                             <field name="total_gross"/>
                             <field name="total_deductions"/>
+                            <field name="total_adjustments" invisible="not total_adjustments"/>
                             <field name="total_net"/>
                             <field name="warning_count" string="Lines with warnings"/>
                             <field name="reconciled"/>
@@ -98,11 +99,14 @@
                                     <field name="car_rent" optional="show" sum="Rent"/>
                                     <field name="loan_deduction" optional="hide" sum="Loans"/>
                                     <field name="total_deductions" sum="Deductions"/>
+                                    <field name="manual_adjustment" optional="show" sum="Adjustments"/>
                                     <field name="net" sum="Net" decoration-danger="net &lt; 0"/>
                                     <field name="sheet_net" optional="show" sum="Sheet net" column_invisible="parent.report_format != 'keeta_salary'"/>
                                     <field name="warnings" optional="hide"/>
                                     <field name="currency_id" column_invisible="1"/>
                                     <field name="state" column_invisible="1"/>
+                                    <button name="action_open_adjust" type="object" string="Adjust" class="btn-link"
+                                            invisible="state != 'draft'"/>
                                 </list>
                                 <form string="Payroll line">
                                     <group>
@@ -133,6 +137,8 @@
                                             <field name="supervisor_deduction"/>
                                             <field name="loan_deduction"/>
                                             <field name="total_deductions"/>
+                                            <field name="manual_adjustment" invisible="not manual_adjustment"/>
+                                            <field name="manual_adjustment_reason" invisible="not manual_adjustment"/>
                                             <field name="net"/>
                                             <field name="currency_id" invisible="1"/>
                                         </group>
@@ -162,8 +168,26 @@
                                         </group>
                                     </group>
                                     <field name="report_format" invisible="1"/>
+                                    <field name="state" invisible="1"/>
                                     <field name="warnings"/>
+                                    <button name="action_open_adjust" type="object" string="Adjust pay"
+                                            invisible="state != 'draft'"/>
                                 </form>
+                            </field>
+                        </page>
+                        <page string="Manual adjustments" name="adjustments" invisible="not adjustment_ids">
+                            <field name="adjustment_ids">
+                                <list create="0" delete="0">
+                                    <field name="external_id"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="reason"/>
+                                    <field name="create_uid" string="By"/>
+                                    <field name="create_date" string="On"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <button name="action_remove" type="object" string="Remove" class="btn-link"
+                                            invisible="parent.state != 'draft'"
+                                            confirm="Remove this adjustment and recalculate the payroll?"/>
+                                </list>
                             </field>
                         </page>
                         <page string="Reconciliation" name="checks">

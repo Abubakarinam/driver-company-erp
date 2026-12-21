@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 03:59+0000\n"
-"PO-Revision-Date: 2026-12-21 03:59+0000\n"
+"POT-Creation-Date: 2026-12-21 04:25+0000\n"
+"PO-Revision-Date: 2026-12-21 04:25+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -30,6 +30,18 @@ msgid ""
 "* Rider ledger: pay account and loan account, entries are never edited or deleted, only reversed\n"
 "* Advances and loans with monthly instalments taken from pay\n"
 "* HungerStation monthly report import, pay calculation, reconciliation and posting\n"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "%(n)s cancellations: %(a).2f"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "%(n)s orders under target: %(a).2f"
 msgstr ""
 
 #. module: rider_erp
@@ -77,6 +89,11 @@ msgstr ""
 #. module: rider_erp
 #: model:ir.actions.report,print_report_name:rider_erp.action_report_rider_statement
 msgid "'Statement %s' % object.rider_id.name"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_pay_rule__max_cancellations
+msgid "-1 switches this condition off."
 msgstr ""
 
 #. module: rider_erp
@@ -130,6 +147,14 @@ msgstr ""
 msgid ""
 "A %(period)s HungerStation payroll already exists for %(company)s. Cancel it"
 " first to re-import."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid ""
+"A %(period)s Keeta payroll already exists for %(company)s. Cancel it first "
+"to re-import."
 msgstr ""
 
 #. module: rider_erp
@@ -256,6 +281,11 @@ msgid "Add a rider ledger entry"
 msgstr ""
 
 #. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_adjust_wizard_view_form
+msgid "Add adjustment"
+msgstr ""
+
+#. module: rider_erp
 #. odoo-python
 #: code:addons/rider_erp/models/rider.py:0
 #: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
@@ -278,9 +308,37 @@ msgid "Add your first rider"
 msgstr ""
 
 #. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Adjust"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model,name:rider_erp.model_rider_payroll_adjust_wizard
+msgid "Adjust one rider's pay in a draft payroll"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_adjust_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Adjust pay"
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__type__adjustment
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__adjustment
 msgid "Adjustment"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__manual_adjustment_reason
+msgid "Adjustment reason"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Adjustments"
 msgstr ""
 
 #. module: rider_erp
@@ -314,6 +372,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__amount
 #: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__amount
 #: model:ir.model.fields,field_description:rider_erp.field_rider_loan__principal
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjust_wizard__amount
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjustment__amount
 #: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__amount
 #: model_terms:ir.ui.view,arch_db:rider_erp.report_rider_statement
 msgid "Amount"
@@ -322,6 +382,12 @@ msgstr ""
 #. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__amount
 msgid "Amount excl. VAT"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "An adjustment cannot be changed. Remove it and add a new one."
 msgstr ""
 
 #. module: rider_erp
@@ -393,9 +459,16 @@ msgid "App penalty"
 msgstr ""
 
 #. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjust_wizard__external_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjustment__external_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__external_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__external_id
 msgid "App rider ID"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_payroll_line__manual_adjustment
+msgid "Approved by hand, with a reason. Added after the calculation."
 msgstr ""
 
 #. module: rider_erp
@@ -452,6 +525,11 @@ msgid "Bank transfer by rider"
 msgstr ""
 
 #. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__base_salary
+msgid "Base Salary"
+msgstr ""
+
+#. module: rider_erp
 #: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
 msgid "Basic"
 msgstr ""
@@ -459,6 +537,11 @@ msgstr ""
 #. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__basic_payment
 msgid "Basic Payment"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Basic salary ("
 msgstr ""
 
 #. module: rider_erp
@@ -491,6 +574,11 @@ msgid "Breakdown"
 msgstr ""
 
 #. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "By"
+msgstr ""
+
+#. module: rider_erp
 #: model_terms:ir.ui.view,arch_db:rider_erp.cash_handin_view_form
 msgid "Cancel"
 msgstr ""
@@ -503,6 +591,26 @@ msgstr ""
 #. module: rider_erp
 #: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
 msgid "Cancel payroll"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__cancellation_deduction
+msgid "Cancellation Deduction"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__cancellations
+msgid "Cancellations"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__max_cancellations
+msgid "Cancellations allowed per month"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Cancellations over the limit"
 msgstr ""
 
 #. module: rider_erp
@@ -688,6 +796,12 @@ msgstr ""
 
 #. module: rider_erp
 #. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "Choose the month of this salary sheet."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
 #: code:addons/rider_erp/models/vehicle.py:0
 msgid "Choose the rider and the amount to charge first."
 msgstr ""
@@ -713,6 +827,7 @@ msgstr ""
 
 #. module: rider_erp
 #: model_terms:ir.ui.view,arch_db:rider_erp.eos_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_adjust_wizard_view_form
 msgid "Close"
 msgstr ""
 
@@ -736,6 +851,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:rider_erp.field_rider_document__company_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_loan__company_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__company_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjustment__company_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__company_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__company_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__company_id
@@ -815,6 +931,12 @@ msgid "Could not read the report month. Please choose the month."
 msgstr ""
 
 #. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "Courier %s"
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__courier_basic_payment
 msgid "Courier Basic Payment"
 msgstr ""
@@ -825,12 +947,19 @@ msgid "Courier basic pay"
 msgstr ""
 
 #. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Create missing riders"
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__create_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_document__create_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__create_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__create_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_loan__create_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__create_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjust_wizard__create_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjustment__create_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__create_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__create_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__create_uid
@@ -847,12 +976,20 @@ msgid "Created by"
 msgstr ""
 
 #. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "Created from the %(app)s %(period)s payroll; add iqama and documents."
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__create_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_document__create_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__create_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__create_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_loan__create_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__create_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjust_wizard__create_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjustment__create_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__create_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__create_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__create_date
@@ -869,11 +1006,20 @@ msgid "Created on"
 msgstr ""
 
 #. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid ""
+"Creates a rider, marked for review, for every courier ID that is not linked "
+"yet. Continue?"
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__currency_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__currency_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__currency_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_loan__currency_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__currency_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjust_wizard__currency_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjustment__currency_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__currency_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__currency_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_rider__currency_id
@@ -896,6 +1042,11 @@ msgstr ""
 #. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_fleet_vehicle__current_rider_id
 msgid "Current rider"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__capacity_incentive
+msgid "DA capacity incentive (not paid)"
 msgstr ""
 
 #. module: rider_erp
@@ -939,8 +1090,18 @@ msgid "Day"
 msgstr ""
 
 #. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Days"
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_document__days_left
 msgid "Days Left"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__full_month_days
+msgid "Days for a full month"
 msgstr ""
 
 #. module: rider_erp
@@ -948,6 +1109,21 @@ msgstr ""
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_loan__method__deduction
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__method__deduction
 msgid "Deducted from pay"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__cancellation_rate
+msgid "Deducted per cancellation over the limit"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__missing_order_rate
+msgid "Deducted per order under the target"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__on_time_deduction
+msgid "Deducted when under the on-time minimum"
 msgstr ""
 
 #. module: rider_erp
@@ -1034,6 +1210,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__display_name
 #: model:ir.model.fields,field_description:rider_erp.field_rider_loan__display_name
 #: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__display_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjust_wizard__display_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjustment__display_name
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__display_name
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__display_name
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__display_name
@@ -1194,6 +1372,26 @@ msgid "Exited"
 msgstr ""
 
 #. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__experience_incentive
+msgid "Experience Incentive"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Experience incentive"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__experience_deduction
+msgid "Experience incentive deduction"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__experience_cap
+msgid "Experience incentive for a full month"
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__expiry_state__expired
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__document_alert__expired
 #: model_terms:ir.ui.view,arch_db:rider_erp.document_view_search
@@ -1220,6 +1418,11 @@ msgstr ""
 #. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_document__expiry_date
 msgid "Expiry Date"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Extra"
 msgstr ""
 
 #. module: rider_erp
@@ -1270,6 +1473,18 @@ msgid "Followers (Partners)"
 msgstr ""
 
 #. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_pay_rule__min_on_time_rate
+msgid "For example 95. Leave 0 to switch this condition off."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_payroll_import_wizard__period
+msgid ""
+"Format YYYY-MM. The HungerStation report has its own month; the Keeta salary"
+" sheet needs it here."
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_vehicle_expense__category__fuel
 msgid "Fuel"
 msgstr ""
@@ -1282,6 +1497,11 @@ msgstr ""
 #. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__full_award
 msgid "Full award (art. 84)"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__monthly_salary
+msgid "Full monthly salary"
 msgstr ""
 
 #. module: rider_erp
@@ -1364,6 +1584,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_loan__id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjust_wizard__id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjustment__id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__id
@@ -1469,6 +1691,16 @@ msgid "Insurance Expiry"
 msgstr ""
 
 #. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__invalid_order_pay
+msgid "Invalid rider order pay"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__invalid_order_rate
+msgid "Invalid rider: paid per order"
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__type__iqama
 msgid "Iqama"
 msgstr ""
@@ -1527,6 +1759,11 @@ msgid "Keeta"
 msgstr ""
 
 #. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_platform__report_format__keeta_salary
+msgid "Keeta salary sheet (salary with conditions)"
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields,help:rider_erp.field_rider_rider__iqama_last4
 msgid ""
 "Kept when only the last four digits are known (for example from folder "
@@ -1545,6 +1782,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__write_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_loan__write_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__write_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjust_wizard__write_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjustment__write_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__write_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__write_uid
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__write_uid
@@ -1567,6 +1806,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__write_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_loan__write_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__write_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjust_wizard__write_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjustment__write_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__write_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__write_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__write_date
@@ -1580,11 +1821,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_assignment__write_date
 #: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__write_date
 msgid "Last Updated on"
-msgstr ""
-
-#. module: rider_erp
-#: model:ir.model.fields,help:rider_erp.field_rider_payroll_import_wizard__period
-msgid "Leave empty to read it from the report. Format YYYY-MM."
 msgstr ""
 
 #. module: rider_erp
@@ -1644,6 +1880,11 @@ msgstr ""
 #. module: rider_erp
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__type__light_transport_license
 msgid "Light transport licence"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjust_wizard__line_id
+msgid "Line"
 msgstr ""
 
 #. module: rider_erp
@@ -1728,6 +1969,40 @@ msgid "Male"
 msgstr ""
 
 #. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__manual_adjustment
+msgid "Manual Adjustment"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "Manual adjustment %(amount)s for %(id)s: %(reason)s"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Manual adjustment / تعديل يدوي:"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "Manual adjustment for %s is not used: that ID is not in this file."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__adjustment_ids
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__total_adjustments
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Manual adjustments"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model,name:rider_erp.model_rider_payroll_adjustment
+msgid "Manual payroll adjustment"
+msgstr ""
+
+#. module: rider_erp
 #: model_terms:ir.ui.view,arch_db:rider_erp.cash_handin_view_form
 msgid "Mark deposited"
 msgstr ""
@@ -1775,6 +2050,11 @@ msgid "Method"
 msgstr ""
 
 #. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__min_on_time_rate
+msgid "Minimum on-time rate (%)"
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__expiry_state__missing
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__document_alert__missing
 msgid "Missing expiry"
@@ -1816,8 +2096,24 @@ msgid "Monthly Wage"
 msgstr ""
 
 #. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_payroll_line__car_rent_source__monthly_rule
+msgid "Monthly rent in pay rule"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_pay_rule__pay_model__salary
+msgid "Monthly salary with conditions (Keeta)"
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_rider__monthly_wage
 msgid "Monthly wage (basic + housing)"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_payroll_adjust_wizard__amount
+#: model:ir.model.fields,help:rider_erp.field_rider_payroll_adjustment__amount
+msgid "More than zero pays the rider more. Less than zero takes from the pay."
 msgstr ""
 
 #. module: rider_erp
@@ -1864,6 +2160,11 @@ msgid "Name"
 msgstr ""
 
 #. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__sheet_name
+msgid "Name in sheet"
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_rider__nationality_id
 msgid "Nationality"
 msgstr ""
@@ -1894,6 +2195,22 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
 #: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_list
 msgid "Net"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjust_wizard__new_net
+msgid "Net after adjustment"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjust_wizard__sheet_net
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__sheet_net
+msgid "Net in sheet"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjust_wizard__current_net
+msgid "Net now"
 msgstr ""
 
 #. module: rider_erp
@@ -2068,8 +2385,33 @@ msgid "Officer: all riders, documents, cars and charges"
 msgstr ""
 
 #. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "On"
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__state__on_leave
 msgid "On leave"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.pay_rule_view_form
+msgid "On-time and cancellations"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__on_time_deduction
+msgid "On-time deduction"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "On-time rate"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__on_time_rate
+msgid "On-time rate (%)"
 msgstr ""
 
 #. module: rider_erp
@@ -2111,9 +2453,29 @@ msgid "Opening balance"
 msgstr ""
 
 #. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__order_target
+msgid "Order Target"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Order pay (invalid month)"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__order_target
+msgid "Order target for a full month"
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__completed_orders
 #: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
 msgid "Orders"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Orders over target"
 msgstr ""
 
 #. module: rider_erp
@@ -2122,10 +2484,47 @@ msgid "Orders pay"
 msgstr ""
 
 #. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__missing_order_deduction
+msgid "Orders under target"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Orders under target ("
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__type__other
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_loan__type__other
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_vehicle_expense__category__other
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
 msgid "Other"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__other_deductions
+msgid "Other Deductions"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__other_earnings
+msgid "Other Earnings"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__other_deduction
+msgid "Other deduction"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__other_detail
+msgid "Other items"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Other<br/>"
 msgstr ""
 
 #. module: rider_erp
@@ -2165,6 +2564,11 @@ msgid "Paid by a staff member"
 msgstr ""
 
 #. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__extra_order_rate
+msgid "Paid per order over the target"
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields,help:rider_erp.field_rider_vehicle_expense__charge_to_rider
 msgid "Part of this expense recovered from the rider's pay."
 msgstr ""
@@ -2186,6 +2590,11 @@ msgid "Pay"
 msgstr ""
 
 #. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__pay_model
+msgid "Pay Model"
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_statement_wizard__account__current
 #: model_terms:ir.ui.view,arch_db:rider_erp.transaction_view_search
 msgid "Pay account"
@@ -2199,6 +2608,23 @@ msgstr ""
 #. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__balance_current
 msgid "Pay balance now"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+#: code:addons/rider_erp/wizard/payroll_adjust.py:0
+msgid "Pay can only be adjusted on a draft payroll."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__extra_order_pay
+msgid "Pay for orders over target"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.pay_rule_view_form
+msgid "Pay model"
 msgstr ""
 
 #. module: rider_erp
@@ -2285,6 +2711,21 @@ msgid "Pending"
 msgstr ""
 
 #. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_pay_rule__pay_model__per_order
+msgid "Per order and km (HungerStation)"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Performance"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__performance_deduction
+msgid "Performance deductions"
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__period
 msgid "Period"
 msgstr ""
@@ -2361,12 +2802,9 @@ msgid "Rates used to check the app's report"
 msgstr ""
 
 #. module: rider_erp
-#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_import_wizard_view_form
-msgid "Read from the report"
-msgstr ""
-
-#. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_loan__reason
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjust_wizard__reason
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjustment__reason
 #: model:ir.model.fields,field_description:rider_erp.field_rider_reverse_wizard__reason
 msgid "Reason"
 msgstr ""
@@ -2437,6 +2875,22 @@ msgid "Registration (istimara) expiry"
 msgstr ""
 
 #. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Remove"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Remove this adjustment and recalculate the payroll?"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "Removed manual adjustment %(amount)s for %(id)s: %(reason)s"
+msgstr ""
+
+#. module: rider_erp
 #. odoo-python
 #: code:addons/rider_erp/models/document.py:0
 msgid "Renew %s"
@@ -2458,6 +2912,10 @@ msgid "Report File Name"
 msgstr ""
 
 #. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjust_wizard__report_format
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__report_format
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__report_format
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__report_format
 #: model:ir.model.fields,field_description:rider_erp.field_rider_platform__report_format
 msgid "Report Format"
 msgstr ""
@@ -2538,6 +2996,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__rider_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__rider_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_loan__rider_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjust_wizard__rider_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__rider_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__rider_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_statement_wizard__rider_id
@@ -2644,6 +3103,12 @@ msgstr ""
 #. module: rider_erp
 #. odoo-python
 #: code:addons/rider_erp/models/payroll.py:0
+msgid "Riders can only be created from a draft payroll."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
 msgid "Riders can only be linked on a draft payroll."
 msgstr ""
 
@@ -2660,6 +3125,12 @@ msgid "Riders: document expiry reminders"
 msgstr ""
 
 #. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__round_net_up
+msgid "Round net salary up to whole riyals"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_adjustment__run_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__run_id
 #: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__run_id
 msgid "Run"
@@ -2671,9 +3142,20 @@ msgid "SAR"
 msgstr ""
 
 #. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.pay_rule_view_form
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Salary"
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__kind__payment
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__salary_payment
 msgid "Salary payment"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Salary with conditions"
 msgstr ""
 
 #. module: rider_erp
@@ -2704,6 +3186,11 @@ msgstr ""
 #. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__share
 msgid "Share due"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Sheet net"
 msgstr ""
 
 #. module: rider_erp
@@ -2808,8 +3295,26 @@ msgid "Take from rider's balance"
 msgstr ""
 
 #. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__performance_deduction
+msgid "Target and performance deduction"
+msgstr ""
+
+#. module: rider_erp
 #: model:rider.platform,name:rider_erp.platform_thechefz
 msgid "The Chefz"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "The adjustment cannot be zero."
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_adjust_wizard_view_form
+msgid ""
+"The adjustment is kept with its reason and your name, survives Recalculate,\n"
+"                    and is posted to the rider's ledger as its own entry."
 msgstr ""
 
 #. module: rider_erp
@@ -2920,6 +3425,12 @@ msgstr ""
 
 #. module: rider_erp
 #. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "This courier ID is not linked to any rider. Link it before posting."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
 #: code:addons/rider_erp/models/ledger.py:0
 #: model:ir.model.constraint,message:rider_erp.constraint_rider_transaction_reverse_once
 msgid "This entry was already reversed."
@@ -2935,6 +3446,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/rider_erp/models/payroll.py:0
 msgid "This file could not be read as an Excel report: %s"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "This file could not be read as an Excel sheet: %s"
 msgstr ""
 
 #. module: rider_erp
@@ -2969,6 +3486,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:rider_erp.cash_handin_view_list
 #: model_terms:ir.ui.view,arch_db:rider_erp.expense_view_list
 #: model_terms:ir.ui.view,arch_db:rider_erp.loan_view_list
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
 msgid "Total"
 msgstr ""
 
@@ -3065,6 +3583,7 @@ msgid "VAT"
 msgstr ""
 
 #. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__is_valid
 #: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__expiry_state__ok
 msgid "Valid"
 msgstr ""
@@ -3077,6 +3596,11 @@ msgstr ""
 #. module: rider_erp
 #: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__vehicle_type
 msgid "Vehicle Type"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Vehicle rent"
 msgstr ""
 
 #. module: rider_erp
@@ -3144,6 +3668,12 @@ msgid "Working Hours"
 msgstr ""
 
 #. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "Write the reason for the adjustment."
+msgstr ""
+
+#. module: rider_erp
 #: model:ir.model.fields,help:rider_erp.field_rider_loan__first_deduction_period
 #: model:ir.model.fields,help:rider_erp.field_rider_payroll_run__period
 msgid "YYYY-MM"
@@ -3163,12 +3693,34 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
 msgid ""
 "app IDs are not linked to riders.\n"
-"                        Choose the rider on each red line below, then press Recalculate."
+"                        Choose the rider on each red line below and press Recalculate, or press Create missing riders."
 msgstr ""
 
 #. module: rider_erp
 #: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
 msgid "days)"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_adjust_wizard_view_form
+msgid "e.g. Manager kept the sheet's experience deduction"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "experience incentive: %(a).2f"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "of"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "on-time %(r).1f%%: %(a).2f"
 msgstr ""
 
 #. module: rider_erp

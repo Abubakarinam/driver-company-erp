@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="payroll_adjust_wizard_view_form" model="ir.ui.view">
+        <field name="name">rider.payroll.adjust.wizard.form</field>
+        <field name="model">rider.payroll.adjust.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Adjust pay">
+                <group>
+                    <group>
+                        <field name="external_id"/>
+                        <field name="rider_id"/>
+                        <field name="current_net"/>
+                        <field name="sheet_net" invisible="report_format != 'keeta_salary'"/>
+                    </group>
+                    <group>
+                        <field name="amount"/>
+                        <field name="reason" placeholder="e.g. Manager kept the sheet's experience deduction"/>
+                        <field name="new_net" class="fw-bold"/>
+                    </group>
+                    <field name="line_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="report_format" invisible="1"/>
+                </group>
+                <p class="text-muted">The adjustment is kept with its reason and your name, survives Recalculate,
+                    and is posted to the rider's ledger as its own entry.</p>
+                <footer>
+                    <button name="action_apply" type="object" string="Add adjustment" class="btn-primary"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

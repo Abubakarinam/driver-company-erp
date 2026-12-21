@@ -119,6 +119,7 @@ class RiderPayrollRun(models.Model):
     company_totals = fields.Text(readonly=True, help="Company totals from the report, as JSON.")
     line_ids = fields.One2many("rider.payroll.line", "run_id", string="Riders")
     check_ids = fields.One2many("rider.payroll.check", "run_id", string="Reconciliation", readonly=True)
+    adjustment_ids = fields.One2many("rider.payroll.adjustment", "run_id", string="Manual adjustments", readonly=True)
     posted_date = fields.Datetime(readonly=True)
     posted_by_id = fields.Many2one("res.users", readonly=True)
     report_format = fields.Selection(related="platform_id.report_format")
@@ -128,6 +129,7 @@ class RiderPayrollRun(models.Model):
     warning_count = fields.Integer(compute="_compute_totals")
     total_gross = fields.Monetary(compute="_compute_totals")
     total_deductions = fields.Monetary(compute="_compute_totals")
+    total_adjustments = fields.Monetary("Total adjustments", compute="_compute_totals")
     total_net = fields.Monetary(compute="_compute_totals")
 
     @api.depends("platform_id", "period", "company_id")
@@ -135,7 +137,7 @@ class RiderPayrollRun(models.Model):
         for run in self:
             run.name = f"{run.platform_id.name or ''} {run.period or ''} {run.company_id.name or ''}".strip()
 
-    @api.depends("line_ids.net", "line_ids.rider_id", "line_ids.warnings")
+    @api.depends("line_ids.net", "line_ids.manual_adjustment", "line_ids.rider_id", "line_ids.warnings")
     def _compute_totals(self):
         for run in self:
             lines = run.line_ids
@@ -144,6 +146,7 @@ class RiderPayrollRun(models.Model):
             run.warning_count = len(lines.filtered("warnings"))
             run.total_gross = sum(lines.mapped("gross"))
             run.total_deductions = sum(lines.mapped("total_deductions"))
+            run.total_adjustments = sum(lines.mapped("manual_adjustment"))
             run.total_net = sum(lines.mapped("net"))
 
     @api.constrains("period")
@@ -190,6 +193,19 @@ class RiderPayrollRun(models.Model):
         run._apply_report(report)
         return run
 
+    def _adjustments_by_ext(self):
+        """Manual adjustments of this run, summed per app rider ID: {external_id: (amount, reasons)}."""
+        self.ensure_one()
+        out = {}
+        for adj in self.adjustment_ids:
+            amount, reasons = out.get(adj.external_id, (0.0, []))
+            out[adj.external_id] = (amount + adj.amount, reasons + [adj.reason])
+        return {k: (round(a, 2), "; ".join(r)) for k, (a, r) in out.items()}
+
+    def _unmatched_adjustments(self, external_ids):
+        return [self.env._("Manual adjustment for %s is not used: that ID is not in this file.", ext)
+                for ext in self._adjustments_by_ext() if ext not in external_ids]
+
     def _apply_report(self, report):
         self.ensure_one()
         ok, checks = hs.reconcile(report)
@@ -202,6 +218,7 @@ class RiderPayrollRun(models.Model):
         by_ext = {a.external_id: a for a in accounts}
         Assignment = self.env["rider.vehicle.assignment"]
         Loan = self.env["rider.loan"]
+        adjustments = self._adjustments_by_ext()
 
         line_vals = []
         for rider in report.riders:
@@ -217,6 +234,7 @@ class RiderPayrollRun(models.Model):
             elif acc.company_id != self.company_id:
                 warnings.insert(0, self.env._("This app account belongs to a different company."))
             e = res["earnings"]
+            adj, adj_reason = adjustments.get(rider.external_id, (0.0, False))
             line_vals.append({
                 "run_id": self.id,
                 "external_id": rider.external_id,
@@ -245,17 +263,20 @@ class RiderPayrollRun(models.Model):
                 "loan_detail": json.dumps(res["loans"]),
                 "gross": res["gross"],
                 "total_deductions": res["total_deductions"],
-                "net": res["net"],
+                "manual_adjustment": adj,
+                "manual_adjustment_reason": adj_reason,
+                "net": round(res["net"] + adj, 2),
                 "warnings": "\n".join(warnings) or False,
             })
         self.line_ids.unlink()
         self.check_ids.unlink()
         self.env["rider.payroll.line"].create(line_vals)
         self.env["rider.payroll.check"].create([{"run_id": self.id, **c} for c in checks])
+        problems = report.problems + self._unmatched_adjustments({r.external_id for r in report.riders})
         self.write({
             "reconciled": ok,
             "contract_name": report.contract_name,
-            "problems": "\n".join(report.problems) or False,
+            "problems": "\n".join(problems) or False,
             "company_totals": json.dumps(report.company) if report.company else False,
         })
 
@@ -306,11 +327,13 @@ class RiderPayrollRun(models.Model):
         ])
         by_ext = {a.external_id: a for a in accounts}
         Loan = self.env["rider.loan"]
+        adjustments = self._adjustments_by_ext()
         results, line_vals = {}, []
         for r in sheet.riders:
             acc = by_ext.get(r.external_id)
             due = Loan.due_instalments(acc.rider_id, self.period) if acc else []
-            res = keeta.calculate_salary(r, config, [(loan.id, amt) for loan, amt in due])
+            adj, adj_reason = adjustments.get(r.external_id, (0.0, False))
+            res = keeta.calculate_salary(r, config, [(loan.id, amt) for loan, amt in due], adjustment=adj)
             results[r.external_id] = res
             warnings = res["warnings"]
             if not acc:
@@ -349,6 +372,8 @@ class RiderPayrollRun(models.Model):
                 "loan_detail": json.dumps(res["loans"]),
                 "gross": res["gross"],
                 "total_deductions": res["total_deductions"],
+                "manual_adjustment": res["manual_adjustment"],
+                "manual_adjustment_reason": adj_reason,
                 "net": res["net"],
                 "sheet_net": r.sheet_net or 0.0,
                 "warnings": "\n".join(warnings) or False,
@@ -358,7 +383,8 @@ class RiderPayrollRun(models.Model):
         self.check_ids.unlink()
         self.env["rider.payroll.line"].create(line_vals)
         self.env["rider.payroll.check"].create([{"run_id": self.id, **c} for c in checks])
-        self.write({"reconciled": ok, "problems": "\n".join(sheet.problems) or False, "company_totals": False})
+        problems = sheet.problems + self._unmatched_adjustments({r.external_id for r in sheet.riders})
+        self.write({"reconciled": ok, "problems": "\n".join(problems) or False, "company_totals": False})
 
     def action_create_missing_riders(self):
         """Creates a rider and app account for every courier ID in a draft run that is not linked yet."""
@@ -413,6 +439,9 @@ class RiderPayrollRun(models.Model):
                 if line.other_deductions:
                     vals.append({**base, "type": "other_deduction", "amount": -line.other_deductions,
                                  "description": line.other_detail})
+                if line.manual_adjustment:
+                    vals.append({**base, "type": "adjustment", "amount": line.manual_adjustment,
+                                 "description": line.manual_adjustment_reason})
                 Tx.create(vals)
                 for loan_id, amount in json.loads(line.loan_detail or "[]"):
                     Loan.browse(loan_id).repay(amount, end, "deduction", run.period, line)
@@ -504,6 +533,8 @@ class RiderPayrollLine(models.Model):
     loan_detail = fields.Char(readonly=True)
     gross = fields.Monetary("Gross", readonly=True)
     total_deductions = fields.Monetary("Deductions", readonly=True)
+    manual_adjustment = fields.Monetary(readonly=True, help="Approved by hand, with a reason. Added after the calculation.")
+    manual_adjustment_reason = fields.Char("Adjustment reason", readonly=True)
     net = fields.Monetary("Net", readonly=True)
     warnings = fields.Text(readonly=True)
 
@@ -522,6 +553,19 @@ class RiderPayrollLine(models.Model):
         if self.experience_deduction:
             parts.append(self.env._("experience incentive: %(a).2f", a=self.experience_deduction))
         return "; ".join(parts)
+
+    def action_open_adjust(self):
+        self.ensure_one()
+        if self.state != "draft":
+            raise UserError(self.env._("Pay can only be adjusted on a draft payroll."))
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Adjust pay"),
+            "res_model": "rider.payroll.adjust.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_line_id": self.id},
+        }
 
     def write(self, vals):
         """Choosing a rider on an unlinked line creates the app account (one rider per app ID)."""
@@ -556,3 +600,59 @@ class RiderPayrollCheck(models.Model):
     report = fields.Float("In the app's report", digits=(16, 2))
     ours = fields.Float("Sum of rider lines", digits=(16, 2))
     ok = fields.Boolean("Matches")
+
+
+class RiderPayrollAdjustment(models.Model):
+    """A manual change to one rider's pay in a draft payroll, with the reason. Kept apart from the lines so it
+    survives Recalculate, and logged on the payroll's chatter."""
+    _name = "rider.payroll.adjustment"
+    _description = "Manual payroll adjustment"
+    _order = "id"
+
+    run_id = fields.Many2one("rider.payroll.run", required=True, ondelete="cascade", index=True)
+    company_id = fields.Many2one(related="run_id.company_id", store=True)
+    currency_id = fields.Many2one(related="run_id.currency_id")
+    external_id = fields.Char("App rider ID", required=True)
+    amount = fields.Monetary(required=True, help="More than zero pays the rider more. Less than zero takes from the pay.")
+    reason = fields.Char(required=True)
+
+    @api.constrains("amount", "reason")
+    def _check_amount(self):
+        for adj in self:
+            if not adj.amount:
+                raise ValidationError(self.env._("The adjustment cannot be zero."))
+            if not (adj.reason or "").strip():
+                raise ValidationError(self.env._("Write the reason for the adjustment."))
+
+    def _check_draft(self):
+        if any(adj.run_id.state != "draft" for adj in self):
+            raise UserError(self.env._("Pay can only be adjusted on a draft payroll."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        records._check_draft()
+        for adj in records:
+            adj.run_id.message_post(body=self.env._(
+                "Manual adjustment %(amount)s for %(id)s: %(reason)s",
+                amount=f"{adj.amount:+,.2f}", id=adj.external_id, reason=adj.reason))
+        records.run_id.action_recalculate()
+        return records
+
+    def write(self, vals):
+        raise UserError(self.env._("An adjustment cannot be changed. Remove it and add a new one."))
+
+    def action_remove(self):
+        self.unlink()
+        return True
+
+    def unlink(self):
+        self._check_draft()
+        runs = self.run_id
+        for adj in self:
+            adj.run_id.message_post(body=self.env._(
+                "Removed manual adjustment %(amount)s for %(id)s: %(reason)s",
+                amount=f"{adj.amount:+,.2f}", id=adj.external_id, reason=adj.reason))
+        res = super().unlink()
+        runs.action_recalculate()
+        return res

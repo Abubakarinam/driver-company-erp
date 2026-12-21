@@ -21,6 +21,8 @@ access_rider_pay_rule_manager,rider.pay.rule manager,rider.pay.rule,rider_erp.gr
 access_rider_payroll_run_accountant,rider.payroll.run accountant,rider.payroll.run,rider_erp.group_rider_accountant,crud,
 access_rider_payroll_line_accountant,rider.payroll.line accountant,rider.payroll.line,rider_erp.group_rider_accountant,crud,
 access_rider_payroll_check_accountant,rider.payroll.check accountant,rider.payroll.check,rider_erp.group_rider_accountant,crud,
+access_rider_payroll_adjustment_accountant,rider.payroll.adjustment accountant,rider.payroll.adjustment,rider_erp.group_rider_accountant,crd,
+access_rider_payroll_adjust_wizard_accountant,rider.payroll.adjust.wizard accountant,rider.payroll.adjust.wizard,rider_erp.group_rider_accountant,crud,
 access_rider_cash_handin_supervisor,rider.cash.handin supervisor,rider.cash.handin,rider_erp.group_rider_supervisor,cru,"[('supervisor_id', '=', user.id)]"
 access_rider_cash_handin_accountant,rider.cash.handin accountant,rider.cash.handin,rider_erp.group_rider_accountant,crud,
 access_rider_ledger_entry_wizard_user,rider.ledger.entry.wizard user,rider.ledger.entry.wizard,rider_erp.group_rider_user,crud,
@@ -38,4 +40,5 @@ rule_rider_loan_company,rider.loan multi-company,rider.loan,,crud,"[('company_id
 rule_rider_pay_rule_company,rider.pay.rule multi-company,rider.pay.rule,,crud,"[('company_id', 'in', company_ids)]"
 rule_rider_payroll_run_company,rider.payroll.run multi-company,rider.payroll.run,,crud,"[('company_id', 'in', company_ids)]"
 rule_rider_payroll_line_company,rider.payroll.line multi-company,rider.payroll.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_rider_payroll_adjustment_company,rider.payroll.adjustment multi-company,rider.payroll.adjustment,,crud,"[('company_id', 'in', company_ids)]"
 rule_rider_cash_handin_company,rider.cash.handin multi-company,rider.cash.handin,,crud,"[('company_id', 'in', company_ids)]"
