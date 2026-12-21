@@ -1,0 +1,3189 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* rider_erp
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 03:59+0000\n"
+"PO-Revision-Date: 2026-12-21 03:59+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: rider_erp
+#: model:ir.module.module,description:base.module_rider_erp
+msgid ""
+"\n"
+"Rider Company ERP\n"
+"=================\n"
+"For licensed companies in Saudi Arabia that employ riders and supply them to delivery apps\n"
+"(HungerStation, Keeta, Jahez, ToYou, The Chefz, Mrsool, Noon).\n"
+"\n"
+"* Rider profiles with iqama, licence, TGA driver card and other documents, with expiry reminders\n"
+"* One verified rider per app account (no \"actual user\" sharing)\n"
+"* Cars (Fleet) with daily rent and rider assignments\n"
+"* Rider ledger: pay account and loan account, entries are never edited or deleted, only reversed\n"
+"* Advances and loans with monthly instalments taken from pay\n"
+"* HungerStation monthly report import, pay calculation, reconciliation and posting\n"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/wizard/eos_wizard.py:0
+msgid "%(years).2f years, %(reason)s"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "%s app IDs are not linked to riders. Link them first."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "%s days"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "%s earnings"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/vehicle.py:0
+msgid "%s is already given to another rider in these dates."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.actions.report,print_report_name:rider_erp.action_report_payslip
+msgid ""
+"'Payslip %s %s' % (object.run_id.period, (object.rider_id.name or "
+"object.external_id))"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.actions.report,print_report_name:rider_erp.action_report_payslip_run
+msgid "'Payslips %s' % object.period"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.actions.report,print_report_name:rider_erp.action_report_rider_statement
+msgid "'Statement %s' % object.rider_id.name"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "<small class=\"float-end\" dir=\"rtl\">قسيمة الراتب</small>"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
+msgid "<span class=\"o_stat_text\">Loans</span>"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
+msgid "<span class=\"o_stat_text\">Pay balance</span>"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "<strong>App ID</strong>"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "<strong>Distance (km)</strong>"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "<strong>Iqama / الإقامة</strong>"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "<strong>Orders / الطلبات</strong>"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "<strong>Rider / المندوب</strong>"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "<strong>Working days</strong>"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid ""
+"A %(period)s HungerStation payroll already exists for %(company)s. Cancel it"
+" first to re-import."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/rider.py:0
+msgid "A Saudi IBAN starts with SA followed by 22 digits."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/ledger.py:0
+msgid "A confirmed loan cannot be changed. Cancel it and give a new one."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "A posted payroll cannot be deleted. Cancel it instead."
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "A posted payroll is undone with reversal entries. Continue?"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/cash.py:0
+msgid "A received hand-in cannot be changed. Cancel it and record a new one."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/ledger.py:0
+msgid "A reversal cannot be reversed."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.constraint,message:rider_erp.constraint_rider_payroll_line_run_external_unique
+msgid "A rider appears twice in this payroll."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__state__abroad
+msgid "Abroad"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_vehicle_expense__category__accident
+msgid "Accident"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_statement_wizard__account
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__account
+#: model_terms:ir.ui.view,arch_db:rider_erp.transaction_view_search
+msgid "Account"
+msgstr ""
+
+#. module: rider_erp
+#: model:res.groups,name:rider_erp.group_rider_accountant
+msgid "Accountant: payroll, salary payments, loans and reversals"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__message_needaction
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__message_needaction
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__message_needaction
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__message_needaction
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__message_needaction
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__is_active
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform__active
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__active
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_payroll_line__is_active__active
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_platform_account__state__active
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__state__active
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_search
+msgid "Active"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__active_km_rate
+msgid "Active rider: per km"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__active_order_rate
+msgid "Active rider: per order"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__activity_plans_ids
+msgid "Activity Plans"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model,name:rider_erp.model_rider_ledger_entry_wizard
+msgid "Add a rider ledger entry"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/rider.py:0
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
+msgid "Add charge or bonus"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.ledger_entry_wizard_view_form
+msgid "Add ledger entry"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__direction__credit
+msgid "Add to rider's balance"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.actions.act_window,help:rider_erp.rider_action
+msgid "Add your first rider"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__type__adjustment
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__adjustment
+msgid "Adjustment"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__advance
+msgid "Advance"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_loan__type__advance
+msgid "Advance (taken from next pay)"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.loan_view_form
+msgid "Advance or loan"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.actions.act_window,name:rider_erp.loan_action
+#: model:ir.ui.menu,name:rider_erp.menu_loans
+#: model_terms:ir.ui.view,arch_db:rider_erp.loan_view_list
+msgid "Advances and loans"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__already_paid
+msgid "Already Paid"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__amount
+#: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__amount
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__principal
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__amount
+#: model_terms:ir.ui.view,arch_db:rider_erp.report_rider_statement
+msgid "Amount"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__amount
+msgid "Amount excl. VAT"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/wizard/eos_wizard.py:0
+msgid ""
+"An end-of-service award is already in this rider's ledger. Reverse it first."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/rider.py:0
+msgid "An iqama or national ID number has 10 digits and starts with 1 or 2."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.constraint,message:rider_erp.constraint_rider_rider_iqama_unique
+msgid "Another rider in this company already has this iqama number."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__platform_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__platform_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__platform_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__platform_id
+#: model_terms:ir.ui.view,arch_db:rider_erp.platform_account_view_search
+msgid "App"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_search
+msgid "App ID"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid ""
+"App ID %s is already linked to %s. Change it on the rider's app accounts."
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_list
+msgid "App IDs"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.actions.act_window,name:rider_erp.platform_account_action
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__platform_account_ids
+#: model:ir.ui.menu,name:rider_erp.menu_platform_accounts
+#: model_terms:ir.ui.view,arch_db:rider_erp.platform_account_view_list
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
+msgid "App accounts"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__penalty_total
+msgid "App penalties"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "App penalties<br/>"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__platform_penalty
+msgid "App penalty"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__external_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__external_id
+msgid "App rider ID"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_search
+msgid "Archived"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__message_attachment_count
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__message_attachment_count
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__message_attachment_count
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__message_attachment_count
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__message_attachment_count
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.eos_wizard_view_form
+msgid "Award (Saudi Labour Law)"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__amount
+msgid "Award due"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.report_rider_statement
+#: model_terms:ir.ui.view,arch_db:rider_erp.transaction_view_list
+msgid "Balance"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
+msgid "Bank"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__bank_name
+msgid "Bank Name"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__method__bank_transfer
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_loan__method__bank_transfer
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__method__bank_transfer
+msgid "Bank transfer"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_cash_handin__method__bank_transfer
+msgid "Bank transfer by rider"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Basic"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__basic_payment
+msgid "Basic Payment"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_loan__state__active
+#: model_terms:ir.ui.view,arch_db:rider_erp.loan_view_search
+msgid "Being repaid"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__type__bonus
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__bonus
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Bonus"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__bonus_wallet
+msgid "Bonus Wallet"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_statement_wizard__account__all
+msgid "Both"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_vehicle_expense__category__breakdown
+msgid "Breakdown"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.cash_handin_view_form
+msgid "Cancel"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.loan_view_form
+msgid "Cancel loan"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Cancel payroll"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_cash_handin__state__cancelled
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_loan__state__written_off
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_payroll_run__state__cancelled
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__nafath_status__cancelled
+msgid "Cancelled"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_assignment__vehicle_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__vehicle_id
+#: model_terms:ir.ui.view,arch_db:rider_erp.expense_view_search
+msgid "Car"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__car_rent
+msgid "Car Rent"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__car_rent_days
+msgid "Car Rent Days"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__car_rent_source
+msgid "Car Rent Source"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_payroll_line__car_rent_source__vehicle_assignment
+msgid "Car assignment"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.actions.act_window,name:rider_erp.assignment_action
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__assignment_ids
+#: model:ir.ui.menu,name:rider_erp.menu_assignments
+#: model_terms:ir.ui.view,arch_db:rider_erp.assignment_view_list
+msgid "Car assignments"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__type__vehicle_damage
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__vehicle_damage
+msgid "Car damage"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model,name:rider_erp.model_rider_vehicle_expense
+#: model_terms:ir.ui.view,arch_db:rider_erp.expense_view_form
+msgid "Car expense"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.actions.act_window,name:rider_erp.expense_action
+#: model:ir.model.fields,field_description:rider_erp.field_fleet_vehicle__rider_expense_ids
+#: model:ir.ui.menu,name:rider_erp.menu_expenses
+#: model_terms:ir.ui.view,arch_db:rider_erp.expense_view_list
+msgid "Car expenses"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model,name:rider_erp.model_rider_vehicle_assignment
+msgid "Car given to a rider"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__type__car_rent
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__car_rent
+msgid "Car rent"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Car rent ("
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__car_rent_per_day
+msgid "Car rent per day"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.actions.act_window,name:rider_erp.vehicle_action
+#: model:ir.ui.menu,name:rider_erp.menu_car_list
+#: model:ir.ui.menu,name:rider_erp.menu_cars
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
+msgid "Cars"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_cash_handin__method__cash
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__method__cash
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_loan__method__cash
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__method__cash
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Cash"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model,name:rider_erp.model_rider_cash_handin
+#: model_terms:ir.ui.view,arch_db:rider_erp.cash_handin_view_form
+msgid "Cash hand-in"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/cash.py:0
+msgid "Cash hand-in %s cancelled"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.actions.act_window,name:rider_erp.cash_handin_action
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__cash_handin_ids
+#: model:ir.ui.menu,name:rider_erp.menu_cash
+#: model_terms:ir.ui.view,arch_db:rider_erp.cash_handin_view_list
+msgid "Cash hand-ins"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__type__cash_handed_in
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__cash_handed_in
+msgid "Cash handed in"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__cash_held
+msgid "Cash held (Rider Balance)"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__type__cash_collected
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__cash_collected
+msgid "Cash held by rider"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/cash.py:0
+msgid "Cash received by %s"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Cash you hold (Rider Balance)"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__category
+#: model_terms:ir.ui.view,arch_db:rider_erp.expense_view_search
+msgid "Category"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__charge_to_rider
+msgid "Charge To Rider"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__kind__charge
+msgid "Charge or bonus"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.expense_view_form
+msgid "Charge rider"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.expense_view_list
+msgid "Charged"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/wizard/ledger_entry.py:0
+msgid "Choose how the salary was paid."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/vehicle.py:0
+msgid "Choose the rider and the amount to charge first."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/wizard/ledger_entry.py:0
+msgid "Choose the type."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__city
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__city
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__city
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_search
+msgid "City"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_vehicle_expense__category__cleaning
+msgid "Cleaning"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.eos_wizard_view_form
+msgid "Close"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_platform_account__state__closed
+msgid "Closed"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.report_rider_statement
+msgid "Closing balance"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform__code
+msgid "Code"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__company_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__company_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__company_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__company_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__company_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__company_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__company_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__company_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__company_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__company_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_assignment__company_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__company_id
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_search
+msgid "Company"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__company_totals
+msgid "Company Totals"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__type__company_fine
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__company_fine
+msgid "Company fine"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_payroll_run__company_totals
+msgid "Company totals from the report, as JSON."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.ui.menu,name:rider_erp.menu_config
+msgid "Configuration"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.loan_view_form
+msgid "Confirm and record"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.cash_handin_view_form
+msgid "Confirm received"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.actions.act_window,help:rider_erp.cash_handin_action
+msgid ""
+"Confirming it adds the amount to the rider's pay balance. Cash not yet "
+"deposited shows per supervisor."
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
+msgid "Contact"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.eos_wizard_view_form
+msgid "Contract"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__contract_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__contract_name
+msgid "Contract Name"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_eos_wizard__exit_reason__contract_end
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__exit_reason__contract_end
+msgid "Contract ended or employer terminated (art. 84)"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "Could not read the report month. Please choose the month."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__courier_basic_payment
+msgid "Courier Basic Payment"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Courier basic pay"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__create_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__create_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__create_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__create_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__create_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__create_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__create_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__create_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__create_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__create_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform__create_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__create_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_reverse_wizard__create_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__create_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_statement_wizard__create_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__create_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_assignment__create_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__create_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__create_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__create_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__create_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__create_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__create_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__create_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__create_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__create_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__create_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform__create_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__create_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_reverse_wizard__create_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__create_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_statement_wizard__create_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__create_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_assignment__create_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__currency_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__currency_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__currency_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__currency_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__currency_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__currency_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__currency_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__currency_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__currency_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_assignment__currency_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__currency_id
+msgid "Currency"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.assignment_view_search
+msgid "Current"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__current_vehicle_id
+msgid "Current car"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_fleet_vehicle__current_rider_id
+msgid "Current rider"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_assignment__daily_rent
+msgid "Daily Rent"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_fleet_vehicle__rider_daily_rent
+msgid "Daily rent charged to rider"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__date
+#: model_terms:ir.ui.view,arch_db:rider_erp.report_rider_statement
+#: model_terms:ir.ui.view,arch_db:rider_erp.transaction_view_search
+msgid "Date"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_statement_wizard__date_from
+msgid "Date From"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__date_of_birth
+msgid "Date Of Birth"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_statement_wizard__date_to
+msgid "Date To"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.cash_handin_view_search
+msgid "Day"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__days_left
+msgid "Days Left"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__method__deduction
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_loan__method__deduction
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__method__deduction
+msgid "Deducted from pay"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__total_deductions
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Deductions"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Deductions / الخصومات"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_fleet_vehicle__rider_daily_rent
+msgid "Default car rent per day taken from the rider's pay."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model,name:rider_erp.model_rider_platform
+msgid "Delivery app"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.actions.act_window,name:rider_erp.platform_action
+#: model:ir.ui.menu,name:rider_erp.menu_platforms
+#: model_terms:ir.ui.view,arch_db:rider_erp.platform_view_list
+msgid "Delivery apps"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__deposit_date
+msgid "Deposit Date"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__deposit_reference
+msgid "Deposit Reference"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_cash_handin__state__deposited
+msgid "Deposited"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/cash.py:0
+msgid "Deposited cash cannot be cancelled."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__description
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__description
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__description
+#: model_terms:ir.ui.view,arch_db:rider_erp.report_rider_statement
+msgid "Description"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__direction
+msgid "Direction"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.ledger_entry_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_import_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_reverse_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:rider_erp.statement_wizard_view_form
+msgid "Discard"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_eos_wizard__exit_reason__dismissed_art80
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__exit_reason__dismissed_art80
+msgid "Dismissed for misconduct under art. 80 (no award)"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_fleet_vehicle__display_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__display_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__display_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__display_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__display_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__display_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__display_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__display_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__display_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__display_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__display_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform__display_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__display_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_reverse_wizard__display_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__display_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_statement_wizard__display_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__display_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_assignment__display_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Distance"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__distance_km
+msgid "Distance (km)"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__distance_payment
+msgid "Distance Payment"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Distance pay"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__document_ids
+#: model_terms:ir.ui.view,arch_db:rider_erp.document_view_form
+msgid "Document"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__document_count
+msgid "Document Count"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_search
+msgid "Document expired or expiring"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.actions.act_window,name:rider_erp.document_action
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__document_alert
+#: model:ir.ui.menu,name:rider_erp.menu_documents
+#: model_terms:ir.ui.view,arch_db:rider_erp.document_view_list
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
+msgid "Documents"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/rider.py:0
+msgid "Documents of %s"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__nafath_status__done
+msgid "Done"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_cash_handin__state__draft
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_loan__state__draft
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_payroll_run__state__draft
+msgid "Draft"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__type__license_unclassified
+msgid "Driving licence (type unknown)"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__earning
+msgid "Earning"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Earnings / المستحقات"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__date_from
+msgid "Effective from"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__date_to
+msgid "Effective to"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__email
+msgid "Email"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__emergency_contact_name
+msgid "Emergency Contact Name"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__emergency_contact_phone
+msgid "Emergency Contact Phone"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__end_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_assignment__end_date
+msgid "End Date"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/rider.py:0
+#: model_terms:ir.ui.view,arch_db:rider_erp.eos_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
+msgid "End of service"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__end_of_service
+msgid "End-of-service award"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model,name:rider_erp.model_rider_eos_wizard
+msgid "End-of-service calculation"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__exit_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__exit_date
+msgid "Exit Date"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__exit_reason
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__exit_reason
+msgid "Exit Reason"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__state__exited
+msgid "Exited"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__expiry_state__expired
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__document_alert__expired
+#: model_terms:ir.ui.view,arch_db:rider_erp.document_view_search
+msgid "Expired"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/document.py:0
+msgid "Expires on %s."
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.document_view_search
+msgid "Expiring in 30 days"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__expiry_state__expiring
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__document_alert__expiring
+msgid "Expiring soon"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__expiry_date
+msgid "Expiry Date"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__gender__female
+msgid "Female"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__file
+msgid "File"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__file_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__file_name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__file_name
+msgid "File Name"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__first_deduction_period
+msgid "First month to deduct"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_rider__monthly_wage
+msgid "Fixed monthly wage on the contract, used for end of service."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__message_follower_ids
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__message_follower_ids
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__message_follower_ids
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__message_follower_ids
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__message_follower_ids
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__message_partner_ids
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__message_partner_ids
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__message_partner_ids
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__message_partner_ids
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__message_partner_ids
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_vehicle_expense__category__fuel
+msgid "Fuel"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_rider__iqama_number
+msgid "Full 10-digit iqama number."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__full_award
+msgid "Full award (art. 84)"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__name_ar
+msgid "Full name (Arabic)"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__name
+msgid "Full name (English)"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
+msgid "Full name in English"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__gender
+msgid "Gender"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/rider.py:0
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
+msgid "Give advance or loan"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__gross
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_list
+msgid "Gross"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.eos_wizard_view_form
+msgid ""
+"Half a month's wage for each of the first 5 years, a full month for each year after.\n"
+"                    Resignation: nothing under 2 years, one third from 2 years, two thirds from 5, all from 10.\n"
+"                    Posting marks the rider as exited and adds the award to the pay account."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__has_message
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__has_message
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__has_message
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__has_message
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__has_message
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__home_address
+msgid "Home Address"
+msgstr ""
+
+#. module: rider_erp
+#: model:rider.platform,name:rider_erp.platform_hungerstation
+msgid "HungerStation"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_platform__report_format__hungerstation
+msgid "HungerStation monthly report"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__iban
+msgid "IBAN"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_fleet_vehicle__id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform__id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_reverse_wizard__id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_statement_wizard__id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_assignment__id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__id
+msgid "ID"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_rider__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
+msgid "Identity"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_cash_handin__message_needaction
+#: model:ir.model.fields,help:rider_erp.field_rider_document__message_needaction
+#: model:ir.model.fields,help:rider_erp.field_rider_loan__message_needaction
+#: model:ir.model.fields,help:rider_erp.field_rider_payroll_run__message_needaction
+#: model:ir.model.fields,help:rider_erp.field_rider_rider__message_needaction
+#: model:ir.model.fields,help:rider_erp.field_rider_vehicle_expense__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_cash_handin__message_has_error
+#: model:ir.model.fields,help:rider_erp.field_rider_document__message_has_error
+#: model:ir.model.fields,help:rider_erp.field_rider_loan__message_has_error
+#: model:ir.model.fields,help:rider_erp.field_rider_payroll_run__message_has_error
+#: model:ir.model.fields,help:rider_erp.field_rider_rider__message_has_error
+#: model:ir.model.fields,help:rider_erp.field_rider_vehicle_expense__message_has_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_import_wizard_view_form
+msgid "Import"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model,name:rider_erp.model_rider_payroll_import_wizard
+msgid "Import an app's monthly report"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.actions.act_window,name:rider_erp.payroll_import_wizard_action
+#: model:ir.ui.menu,name:rider_erp.menu_payroll_import
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_import_wizard_view_form
+msgid "Import app report"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__report
+msgid "In the app's report"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_payroll_line__is_active__inactive
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_platform_account__state__inactive
+msgid "Inactive"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__inactive_km_rate
+msgid "Inactive rider: per km"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__inactive_order_rate
+msgid "Inactive rider: per order"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__type__insurance
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_vehicle_expense__category__insurance
+msgid "Insurance"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_fleet_vehicle__insurance_company
+msgid "Insurance Company"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_fleet_vehicle__insurance_expiry
+msgid "Insurance Expiry"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__type__iqama
+msgid "Iqama"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__iqama_last4
+msgid "Iqama last 4"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__iqama_number
+msgid "Iqama number"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__message_is_follower
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__message_is_follower
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__message_is_follower
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__message_is_follower
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__message_is_follower
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__is_reversed
+msgid "Is Reversed"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__issue_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__issue_date
+msgid "Issue Date"
+msgstr ""
+
+#. module: rider_erp
+#: model:rider.platform,name:rider_erp.platform_jahez
+msgid "Jahez"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__join_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__join_date
+msgid "Join Date"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.actions.act_window,help:rider_erp.rider_action
+msgid ""
+"Keep each rider's iqama, licences, app accounts, car and money in one place."
+msgstr ""
+
+#. module: rider_erp
+#: model:rider.platform,name:rider_erp.platform_keeta
+msgid "Keeta"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_rider__iqama_last4
+msgid ""
+"Kept when only the last four digits are known (for example from folder "
+"names)."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__kind
+msgid "Kind"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__write_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__write_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__write_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__write_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__write_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__write_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__write_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__write_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__write_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__write_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform__write_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__write_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_reverse_wizard__write_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__write_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_statement_wizard__write_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__write_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_assignment__write_uid
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__write_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__write_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__write_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__write_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__write_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__write_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__write_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__write_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__write_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__write_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform__write_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__write_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_reverse_wizard__write_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__write_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_statement_wizard__write_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__write_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_assignment__write_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_payroll_import_wizard__period
+msgid "Leave empty to read it from the report. Format YYYY-MM."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_vehicle_assignment__daily_rent
+msgid "Leave empty to use the car's daily rent."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__transaction_ids
+msgid "Ledger"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Ledger entries"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/ledger.py:0
+msgid "Ledger entries cannot be changed. Reverse the entry and add a new one."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/ledger.py:0
+msgid "Ledger entries cannot be deleted. Reverse the entry instead."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__transaction_id
+#: model_terms:ir.ui.view,arch_db:rider_erp.transaction_view_form
+msgid "Ledger entry"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/rider.py:0
+msgid "Ledger of %s"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_eos_wizard__exit_reason__full_award
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__exit_reason__full_award
+msgid "Left for a reason under art. 87 (force majeure and the other cases)"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__type__license_fee
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_loan__type__license_fee
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__license_fee
+msgid "Licence fee"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__type__light_transport_license
+msgid "Light transport licence"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__line_count
+msgid "Line Count"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Lines with warnings"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__loan_id
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_loan__type__loan
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__account__loan
+msgid "Loan"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__loan_detail
+msgid "Loan Detail"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_statement_wizard__account__loan
+#: model_terms:ir.ui.view,arch_db:rider_erp.transaction_view_search
+msgid "Loan account"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/ledger.py:0
+msgid "Loan cancelled"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__loan_disbursement
+msgid "Loan given"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Loan instalment"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__loan_deduction
+msgid "Loan instalments"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__loan_repayment
+msgid "Loan repayment"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__loan_ids
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
+msgid "Loans"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_rider__balance_loan
+msgid "Loans not yet repaid, as a negative number."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__balance_loan
+msgid "Loans outstanding"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_vehicle_expense__category__maintenance
+msgid "Maintenance"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__gender__male
+msgid "Male"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.cash_handin_view_form
+msgid "Mark deposited"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__ok
+msgid "Matches"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_rider__activity_type_icon
+msgid "Material Symbols icon e.g. checklist"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__type__medical
+msgid "Medical"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__message_has_error
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__message_has_error
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__message_has_error
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__message_has_error
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__message_has_error
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__message_ids
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__message_ids
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__message_ids
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__message_ids
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__message_ids
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__method
+#: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__method
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__method
+msgid "Method"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__expiry_state__missing
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__document_alert__missing
+msgid "Missing expiry"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.document_view_search
+msgid "Missing expiry date"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.ui.menu,name:rider_erp.menu_money
+msgid "Money"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__period
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__period
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__period
+#: model_terms:ir.ui.view,arch_db:rider_erp.expense_view_search
+#: model_terms:ir.ui.view,arch_db:rider_erp.report_rider_statement
+#: model_terms:ir.ui.view,arch_db:rider_erp.transaction_view_search
+msgid "Month"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_transaction__period
+msgid "Month the entry relates to, YYYY-MM."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__monthly_instalment
+msgid "Monthly Instalment"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__monthly_wage
+msgid "Monthly Wage"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__monthly_wage
+msgid "Monthly wage (basic + housing)"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_transaction__amount
+msgid "More than zero: the company owes the rider more."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_ledger_entry_wizard__balance_current
+#: model:ir.model.fields,help:rider_erp.field_rider_rider__balance_current
+#: model_terms:ir.ui.view,arch_db:rider_erp.report_rider_statement
+msgid ""
+"More than zero: the company owes the rider. Less than zero: the rider owes "
+"the company."
+msgstr ""
+
+#. module: rider_erp
+#: model:rider.platform,name:rider_erp.platform_mrsool
+msgid "Mrsool"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_search
+msgid "My riders"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__nafath_status
+msgid "Nafath Status"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__name
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform__name
+msgid "Name"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__nationality_id
+msgid "Nationality"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__needs_direction
+msgid "Needs Direction"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__needs_review
+msgid "Needs Review"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.document_view_search
+msgid "Needs attention"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_search
+msgid "Needs review"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__net
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_list
+msgid "Net"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Net pay / صافي الراتب:"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid ""
+"Net pay is negative. This amount is carried forward as money you owe the "
+"company."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__balance_net
+msgid "Net position"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: rider_erp
+#: model:res.groups.privilege,placeholder:rider_erp.res_groups_privilege_riders
+msgid "No"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__expiry_state__na
+msgid "No expiry"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_search
+msgid "No full iqama number"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_platform__report_format__none
+msgid "No importer yet"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.actions.act_window,help:rider_erp.pay_rule_action
+msgid "No pay rules yet"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.actions.act_window,help:rider_erp.payroll_run_action
+msgid "No payroll yet"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_payroll_line__car_rent_source__none
+msgid "None"
+msgstr ""
+
+#. module: rider_erp
+#: model:rider.platform,name:rider_erp.platform_noon
+msgid "Noon"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_search
+msgid "Not cancelled"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.cash_handin_view_search
+msgid "Not deposited yet"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_search
+msgid "Not exited"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__nafath_status__not_started
+msgid "Not started"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.document_view_search
+msgid "Not verified"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__note
+msgid "Note"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__notes
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__notes
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_assignment__notes
+#: model_terms:ir.ui.view,arch_db:rider_erp.document_view_form
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
+msgid "Notes"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__number
+msgid "Number"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__message_needaction_counter
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__message_needaction_counter
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__message_needaction_counter
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__message_needaction_counter
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__message_needaction_counter
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__message_has_error_counter
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__message_has_error_counter
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__message_has_error_counter
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__message_has_error_counter
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__message_has_error_counter
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_cash_handin__message_needaction_counter
+#: model:ir.model.fields,help:rider_erp.field_rider_document__message_needaction_counter
+#: model:ir.model.fields,help:rider_erp.field_rider_loan__message_needaction_counter
+#: model:ir.model.fields,help:rider_erp.field_rider_payroll_run__message_needaction_counter
+#: model:ir.model.fields,help:rider_erp.field_rider_rider__message_needaction_counter
+#: model:ir.model.fields,help:rider_erp.field_rider_vehicle_expense__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_cash_handin__message_has_error_counter
+#: model:ir.model.fields,help:rider_erp.field_rider_document__message_has_error_counter
+#: model:ir.model.fields,help:rider_erp.field_rider_loan__message_has_error_counter
+#: model:ir.model.fields,help:rider_erp.field_rider_payroll_run__message_has_error_counter
+#: model:ir.model.fields,help:rider_erp.field_rider_rider__message_has_error_counter
+#: model:ir.model.fields,help:rider_erp.field_rider_vehicle_expense__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__document_alert__ok
+msgid "OK"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__occupation_on_iqama
+msgid "Occupation On Iqama"
+msgstr ""
+
+#. module: rider_erp
+#: model:res.groups,name:rider_erp.group_rider_user
+msgid "Officer: all riders, documents, cars and charges"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__state__on_leave
+msgid "On leave"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__state__onboarding
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_search
+msgid "Onboarding"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
+msgid ""
+"One app account belongs to exactly one rider. Sharing accounts (\"actual "
+"user\") is not supported."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "Only a draft payroll can be recalculated."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/cash.py:0
+msgid "Only an accountant can cancel received cash."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/cash.py:0
+msgid "Only an accountant can mark cash as deposited."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__type__opening_balance
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__opening_balance
+#: model_terms:ir.ui.view,arch_db:rider_erp.report_rider_statement
+msgid "Opening balance"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__completed_orders
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Orders"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Orders pay"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__type__other
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_loan__type__other
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_vehicle_expense__category__other
+msgid "Other"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid ""
+"Our rider totals do not match the app's company totals. See the "
+"Reconciliation tab before posting."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__outstanding
+msgid "Outstanding"
+msgstr ""
+
+#. module: rider_erp
+#: model:res.groups,name:rider_erp.group_rider_manager
+msgid "Owner: everything, including pay rules and settings"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__paid_by_staff
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__paid_by_staff
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__paid_by_staff
+msgid "Paid By Staff"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__method
+msgid "Paid by"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__method__staff_paid
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_loan__method__staff_paid
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__method__staff_paid
+msgid "Paid by a staff member"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_vehicle_expense__charge_to_rider
+msgid "Part of this expense recovered from the rider's pay."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__type__passport
+msgid "Passport"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__passport_number
+msgid "Passport Number"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__account__current
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Pay"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_statement_wizard__account__current
+#: model_terms:ir.ui.view,arch_db:rider_erp.transaction_view_search
+msgid "Pay account"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__balance_current
+msgid "Pay balance"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__balance_current
+msgid "Pay balance now"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.pay_rule_view_form
+msgid "Pay rule"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.actions.act_window,name:rider_erp.pay_rule_action
+#: model:ir.ui.menu,name:rider_erp.menu_pay_rules
+#: model_terms:ir.ui.view,arch_db:rider_erp.pay_rule_view_list
+msgid "Pay rules"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_pay_rule__include_bonus_wallet
+msgid "Pay the app's bonus wallet to riders"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.actions.act_window,name:rider_erp.payroll_run_action
+#: model:ir.ui.menu,name:rider_erp.menu_payroll
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_list
+msgid "Payroll"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "Payroll %s cancelled"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__payroll_line_id
+msgid "Payroll Line"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/ledger.py:0
+msgid "Payroll entries are reversed by cancelling the payroll run."
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Payroll line"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model,name:rider_erp.model_rider_payroll_check
+msgid "Payroll reconciliation check"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.ui.menu,name:rider_erp.menu_payroll_runs
+msgid "Payroll runs"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.actions.report,name:rider_erp.action_report_payslip
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Payslip"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.actions.report,name:rider_erp.action_report_payslip_run
+msgid "Payslips (all riders)"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Penalties"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__penalty_detail
+msgid "Penalty Detail"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__nafath_status__pending
+msgid "Pending"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__period
+msgid "Period"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__phone
+msgid "Phone"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__image_128
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__type__photo
+msgid "Photo"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__platform_account_id
+msgid "Platform Account"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.eos_wizard_view_form
+msgid "Post award and mark exited"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Post to rider balances"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_payroll_run__state__posted
+msgid "Posted"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__posted_by_id
+msgid "Posted By"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__posted_date
+msgid "Posted Date"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.statement_wizard_view_form
+msgid "Print"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Print payslips"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__type__private_license
+msgid "Private driving licence"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__problems
+msgid "Problems"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__basic_rate
+msgid "Rate per order"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.pay_rule_view_form
+msgid "Rates used to check the app's report"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_import_wizard_view_form
+msgid "Read from the report"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__reason
+#: model:ir.model.fields,field_description:rider_erp.field_rider_reverse_wizard__reason
+msgid "Reason"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Recalculate"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__file
+msgid "Receipt"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_cash_handin__state__confirmed
+msgid "Received"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__supervisor_id
+msgid "Received by"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.cash_handin_view_search
+msgid "Received by me"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__reconciled
+msgid "Reconciled"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__check_ids
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Reconciliation"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.actions.act_window,help:rider_erp.cash_handin_action
+msgid "Record cash a rider hands in"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/rider.py:0
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
+msgid "Record salary payment"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__reference
+#: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__reference
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__reference
+msgid "Reference"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_vehicle_expense__category__registration
+msgid "Registration"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_fleet_vehicle__registration_expiry
+msgid "Registration (istimara) expiry"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/document.py:0
+msgid "Renew %s"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "Rent"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__report_file
+msgid "Report File"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__report_file_name
+msgid "Report File Name"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform__report_format
+msgid "Report Format"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_import_wizard__file
+msgid "Report file (.xlsx)"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_payroll_line__car_rent_source__report_rent_days
+msgid "Report rent days"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_eos_wizard__exit_reason__resignation
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__exit_reason__resignation
+msgid "Resigned (art. 85)"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__reversal
+msgid "Reversal"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/ledger.py:0
+msgid "Reversal: %s"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_reverse_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:rider_erp.transaction_view_form
+msgid "Reverse"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model,name:rider_erp.model_rider_reverse_wizard
+msgid "Reverse a rider ledger entry"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.actions.act_window,name:rider_erp.rider_reverse_wizard_action
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_reverse_wizard_view_form
+msgid "Reverse entry"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.transaction_view_form
+msgid "Reversed"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__reversed_by_ids
+msgid "Reversed By"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__reverses_id
+msgid "Reverses"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__review_reason
+msgid "Review Reason"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model,name:rider_erp.model_rider_rider
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__rider_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__rider_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__rider_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__rider_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__rider_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__rider_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__rider_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_statement_wizard__rider_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__rider_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_assignment__rider_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__rider_id
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_search
+#: model_terms:ir.ui.view,arch_db:rider_erp.transaction_view_search
+msgid "Rider"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.module.module,shortdesc:base.module_rider_erp
+msgid "Rider Company ERP"
+msgstr ""
+
+#. module: rider_erp
+#: model:res.groups.privilege,name:rider_erp.res_groups_privilege_riders
+msgid "Rider ERP"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model,name:rider_erp.model_rider_loan
+msgid "Rider advance or loan"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model,name:rider_erp.model_rider_platform_account
+msgid "Rider app account"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_fleet_vehicle__rider_assignment_ids
+msgid "Rider assignments"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "Rider balance deducted by %s"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model,name:rider_erp.model_rider_document
+msgid "Rider document"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.actions.act_window,name:rider_erp.transaction_action
+#: model:ir.ui.menu,name:rider_erp.menu_ledger
+#: model_terms:ir.ui.view,arch_db:rider_erp.transaction_view_list
+msgid "Rider ledger"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model,name:rider_erp.model_rider_transaction
+msgid "Rider ledger entry"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model,name:rider_erp.model_rider_pay_rule
+msgid "Rider pay rule"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model,name:rider_erp.model_rider_payroll_line
+msgid "Rider payroll line"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model,name:rider_erp.model_rider_payroll_run
+msgid "Rider payroll run"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/rider.py:0
+#: model:ir.actions.report,name:rider_erp.action_report_rider_statement
+#: model:ir.model,name:rider_erp.model_rider_statement_wizard
+#: model_terms:ir.ui.view,arch_db:rider_erp.statement_wizard_view_form
+msgid "Rider statement"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__balance_net
+msgid "Rider's net position now"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.actions.act_window,name:rider_erp.rider_action
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__line_ids
+#: model:ir.ui.menu,name:rider_erp.menu_rider_list
+#: model:ir.ui.menu,name:rider_erp.menu_riders
+#: model:ir.ui.menu,name:rider_erp.menu_root
+#: model_terms:ir.ui.view,arch_db:rider_erp.fleet_vehicle_view_form_rider
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_list
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_list
+msgid "Riders"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "Riders can only be linked on a draft payroll."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.module.module,summary:base.module_rider_erp
+msgid ""
+"Riders, documents, cars, rider ledger and delivery-app payroll for Saudi "
+"rider companies"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.actions.server,name:rider_erp.ir_cron_document_expiry_ir_actions_server
+msgid "Riders: document expiry reminders"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__run_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__run_id
+msgid "Run"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "SAR"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__kind__payment
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__salary_payment
+msgid "Salary payment"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.ledger_entry_wizard_view_form
+msgid "Save"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__segment_payment
+msgid "Segment Payment"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Segment pay"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_loan__state__settled
+msgid "Settled"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__share
+msgid "Share due"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_platform__code
+msgid "Short code, e.g. HUNGERSTATION"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__employee_code
+msgid "Staff number"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__start_date
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_assignment__start_date
+msgid "Start Date"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__state
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__state
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__state
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__state
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__state
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__state
+msgid "State"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
+msgid "Statement"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.report_rider_statement
+msgid "Statement / كشف حساب:"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__expiry_state
+#: model_terms:ir.ui.view,arch_db:rider_erp.document_view_search
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_search
+msgid "Status"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__status_note
+msgid "Status Note"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_rider__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_check__ours
+msgid "Sum of rider lines"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__supervisor_id
+#: model_terms:ir.ui.view,arch_db:rider_erp.cash_handin_view_search
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_search
+msgid "Supervisor"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__supervisor_deduction
+msgid "Supervisor Deduction"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Supervisor deduction"
+msgstr ""
+
+#. module: rider_erp
+#: model:res.groups,name:rider_erp.group_rider_supervisor
+msgid "Supervisor: own riders, documents and cash hand-in"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_rider__state__suspended
+msgid "Suspended"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__type__tga_driver_card
+msgid "TGA driver card"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__direction__debit
+msgid "Take from rider's balance"
+msgstr ""
+
+#. module: rider_erp
+#: model:rider.platform,name:rider_erp.platform_thechefz
+msgid "The Chefz"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/cash.py:0
+#: code:addons/rider_erp/models/ledger.py:0
+#: code:addons/rider_erp/wizard/ledger_entry.py:0
+msgid "The amount must be more than zero."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.constraint,message:rider_erp.constraint_rider_platform_code_unique
+msgid "The app code must be unique."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/platform.py:0
+msgid "The app rider ID must not start or end with spaces."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_platform_account__external_id
+msgid "The app's rider/courier ID, stored as text."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/vehicle.py:0
+msgid "The end date is before the start date."
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_reverse_wizard_view_form
+msgid ""
+"The entry stays in the ledger and a new entry with the opposite amount is "
+"added."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/wizard/eos_wizard.py:0
+msgid "The exit date is before the join date."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/ledger.py:0
+msgid "The instalment cannot be negative."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/ledger.py:0
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "The month must look like 2026-10."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "The original report file is missing."
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_import_wizard_view_form
+msgid ""
+"The report is imported as a draft. Rider balances change only when you post "
+"it."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/wizard/payroll_import.py:0
+msgid "There is no importer for %s yet."
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid "This adds every line to the riders' ledgers. Continue?"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.eos_wizard_view_form
+msgid ""
+"This adds the award to the rider's ledger and marks the rider as exited. "
+"Continue?"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.constraint,message:rider_erp.constraint_rider_platform_account_external_unique
+msgid ""
+"This app ID is already linked to a rider. One app account belongs to exactly"
+" one rider."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "This app ID is not linked to any rider. Link it before posting."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "This app account belongs to a different company."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/ledger.py:0
+#: model:ir.model.constraint,message:rider_erp.constraint_rider_transaction_reverse_once
+msgid "This entry was already reversed."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/vehicle.py:0
+msgid "This expense was already charged to the rider."
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "This file could not be read as an Excel report: %s"
+msgstr ""
+
+#. module: rider_erp
+#. odoo-python
+#: code:addons/rider_erp/models/payroll.py:0
+msgid "This payroll is already posted or cancelled."
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.loan_view_form
+msgid "This reverses the money given. Continue?"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.eos_wizard_view_form
+msgid "This rider already has an end-of-service award in the ledger."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__method__platform
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_loan__method__platform
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__method__platform
+msgid "Through the app"
+msgstr ""
+
+#. module: rider_erp
+#: model:rider.platform,name:rider_erp.platform_toyou
+msgid "ToYou"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.cash_handin_view_list
+#: model_terms:ir.ui.view,arch_db:rider_erp.expense_view_list
+#: model_terms:ir.ui.view,arch_db:rider_erp.loan_view_list
+msgid "Total"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__total_deductions
+msgid "Total Deductions"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__total_gross
+msgid "Total Gross"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__total_net
+msgid "Total Net"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Total deductions"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "Total earnings"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__type__traffic_fine
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__type__traffic_fine
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_vehicle_expense__category__traffic_fine
+msgid "Traffic fine"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_cash_handin__transaction_id
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__transaction_ids
+#: model:ir.model.fields,field_description:rider_erp.field_rider_reverse_wizard__transaction_id
+msgid "Transaction"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__transaction_count
+msgid "Transaction Count"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__type
+#: model:ir.model.fields,field_description:rider_erp.field_rider_ledger_entry_wizard__type
+#: model:ir.model.fields,field_description:rider_erp.field_rider_loan__type
+#: model:ir.model.fields,field_description:rider_erp.field_rider_transaction__type
+#: model_terms:ir.ui.view,arch_db:rider_erp.document_view_search
+#: model_terms:ir.ui.view,arch_db:rider_erp.loan_view_search
+#: model_terms:ir.ui.view,arch_db:rider_erp.report_rider_statement
+#: model_terms:ir.ui.view,arch_db:rider_erp.transaction_view_search
+msgid "Type"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_rider__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_vehicle_expense__category__tyres
+msgid "Tyres"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_payroll_line__is_active__unknown
+msgid "Unknown"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__unlinked_count
+msgid "Unlinked Count"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.actions.act_window,help:rider_erp.payroll_run_action
+msgid "Use Payroll › Import app report to load a HungerStation monthly file."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_pay_rule__car_rent_per_day
+msgid "Used only when the rider has no car assignment in the system."
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__vat_amount
+#: model_terms:ir.ui.view,arch_db:rider_erp.expense_view_list
+msgid "VAT"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__expiry_state__ok
+msgid "Valid"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model,name:rider_erp.model_fleet_vehicle
+msgid "Vehicle"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_platform_account__vehicle_type
+msgid "Vehicle Type"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_vehicle_expense__vendor
+msgid "Vendor"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_document__verified
+msgid "Verified"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_loan__type__visa_fee
+msgid "Visa fee"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_ledger_entry_wizard__method__wps
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_loan__method__wps
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_transaction__method__wps
+msgid "WPS"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_run__warning_count
+msgid "Warning Count"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__warnings
+msgid "Warnings"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_rider__whatsapp
+msgid "WhatsApp"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.actions.act_window,help:rider_erp.pay_rule_action
+msgid ""
+"Without a rule, HungerStation defaults are used: 8 SAR per order and 1.15 SAR per km for active riders,\n"
+"                6 SAR and 0.90 SAR for inactive riders, and 26.67 SAR car rent per day."
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
+msgid "Work"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields.selection,name:rider_erp.selection__rider_document__type__work_contract
+msgid "Work contract"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__working_days
+msgid "Working Days"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_payroll_line__working_hours
+msgid "Working Hours"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_loan__first_deduction_period
+#: model:ir.model.fields,help:rider_erp.field_rider_payroll_run__period
+msgid "YYYY-MM"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,help:rider_erp.field_rider_ledger_entry_wizard__period
+msgid "YYYY-MM the entry relates to"
+msgstr ""
+
+#. module: rider_erp
+#: model:ir.model.fields,field_description:rider_erp.field_rider_eos_wizard__years
+msgid "Years of service"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payroll_run_view_form
+msgid ""
+"app IDs are not linked to riders.\n"
+"                        Choose the rider on each red line below, then press Recalculate."
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.payslip_body
+msgid "days)"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.report_rider_statement
+msgid "to"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.report_rider_statement
+msgid ""
+"·\n"
+"                            Iqama"
+msgstr ""
+
+#. module: rider_erp
+#: model_terms:ir.ui.view,arch_db:rider_erp.rider_view_form
+msgid "الاسم الكامل"
+msgstr ""
