@@ -57,7 +57,14 @@
                 <div class="col-6">
                     <table class="table table-sm">
                         <thead><tr><th>Earnings / المستحقات</th><th class="text-end">SAR</th></tr></thead>
-                        <tbody>
+                        <tbody t-if="line.report_format == 'keeta_salary'">
+                            <tr><td>Basic salary (<span t-out="line.working_days"/> days)</td><td class="text-end" t-out="line.base_salary" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            <tr t-if="line.extra_order_pay"><td>Orders over target</td><td class="text-end" t-out="line.extra_order_pay" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            <tr t-if="line.invalid_order_pay"><td>Order pay (invalid month)</td><td class="text-end" t-out="line.invalid_order_pay" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            <tr t-if="line.other_earnings"><td>Other</td><td class="text-end" t-out="line.other_earnings" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            <tr class="fw-bold"><td>Total earnings</td><td class="text-end" t-out="line.gross" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                        </tbody>
+                        <tbody t-else="">
                             <tr><td>Orders pay</td><td class="text-end" t-out="line.basic_payment" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
                             <tr><td>Distance pay</td><td class="text-end" t-out="line.distance_payment" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
                             <tr t-if="line.segment_payment"><td>Segment pay</td><td class="text-end" t-out="line.segment_payment" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
@@ -70,7 +77,17 @@
                 <div class="col-6">
                     <table class="table table-sm">
                         <thead><tr><th>Deductions / الخصومات</th><th class="text-end">SAR</th></tr></thead>
-                        <tbody>
+                        <tbody t-if="line.report_format == 'keeta_salary'">
+                            <tr t-if="line.missing_order_deduction"><td>Orders under target (<span t-out="line.completed_orders"/> of <span t-out="line.order_target"/>)</td><td class="text-end" t-out="line.missing_order_deduction" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            <tr t-if="line.experience_deduction"><td>Experience incentive</td><td class="text-end" t-out="line.experience_deduction" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            <tr t-if="line.on_time_deduction"><td>On-time rate</td><td class="text-end" t-out="line.on_time_deduction" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            <tr t-if="line.cancellation_deduction"><td>Cancellations over the limit</td><td class="text-end" t-out="line.cancellation_deduction" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            <tr t-if="line.car_rent"><td>Vehicle rent</td><td class="text-end" t-out="line.car_rent" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            <tr t-if="line.other_deductions"><td>Other<br/><small class="text-muted" t-out="line.other_detail"/></td><td class="text-end" t-out="line.other_deductions" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            <tr t-if="line.loan_deduction"><td>Loan instalment</td><td class="text-end" t-out="line.loan_deduction" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                            <tr class="fw-bold"><td>Total deductions</td><td class="text-end" t-out="line.total_deductions" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
+                        </tbody>
+                        <tbody t-else="">
                             <tr t-if="line.penalty_total"><td>App penalties<br/><small class="text-muted" t-out="line.penalty_detail"/></td><td class="text-end" t-out="-line.penalty_total" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
                             <tr t-if="line.cash_held"><td>Cash you hold (Rider Balance)</td><td class="text-end" t-out="line.cash_held" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>
                             <tr t-if="line.car_rent"><td>Car rent (<span t-out="line.car_rent_days"/> days)</td><td class="text-end" t-out="line.car_rent" t-options="{'widget': 'monetary', 'display_currency': cur}"/></tr>

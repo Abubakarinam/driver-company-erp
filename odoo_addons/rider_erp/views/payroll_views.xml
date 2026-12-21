@@ -29,6 +29,9 @@
                             invisible="state != 'draft'"
                             confirm="This adds every line to the riders' ledgers. Continue?"/>
                     <button name="action_recalculate" type="object" string="Recalculate" invisible="state != 'draft'"/>
+                    <button name="action_create_missing_riders" type="object" string="Create missing riders"
+                            invisible="state != 'draft' or unlinked_count == 0"
+                            confirm="Creates a rider, marked for review, for every courier ID that is not linked yet. Continue?"/>
                     <button name="action_cancel" type="object" string="Cancel payroll" invisible="state == 'cancelled'"
                             confirm="A posted payroll is undone with reversal entries. Continue?"/>
                     <button name="action_open_ledger" type="object" string="Ledger entries" invisible="state == 'draft'"/>
@@ -38,7 +41,7 @@
                 <sheet>
                     <div class="alert alert-warning" role="alert" invisible="unlinked_count == 0 or state != 'draft'">
                         <field name="unlinked_count" class="fw-bold"/> app IDs are not linked to riders.
-                        Choose the rider on each red line below, then press Recalculate.
+                        Choose the rider on each red line below and press Recalculate, or press Create missing riders.
                     </div>
                     <div class="alert alert-danger" role="alert" invisible="reconciled">
                         Our rider totals do not match the app's company totals. See the Reconciliation tab before posting.
@@ -54,6 +57,7 @@
                             <field name="contract_name"/>
                             <field name="report_file" filename="report_file_name"/>
                             <field name="report_file_name" invisible="1"/>
+                            <field name="report_format" invisible="1"/>
                         </group>
                         <group>
                             <field name="line_count" string="Riders"/>
@@ -73,20 +77,29 @@
                                       decoration-danger="not rider_id" decoration-warning="rider_id and warnings">
                                     <field name="external_id"/>
                                     <field name="rider_id" options="{'no_create': True}"/>
-                                    <field name="is_active" optional="show"/>
+                                    <field name="sheet_name" optional="hide"/>
+                                    <field name="is_active" optional="show" column_invisible="parent.report_format == 'keeta_salary'"/>
+                                    <field name="is_valid" optional="show" column_invisible="parent.report_format != 'keeta_salary'"/>
+                                    <field name="working_days" string="Days" optional="show" column_invisible="parent.report_format != 'keeta_salary'"/>
                                     <field name="completed_orders" sum="Orders"/>
+                                    <field name="order_target" optional="show" column_invisible="parent.report_format != 'keeta_salary'"/>
+                                    <field name="base_salary" optional="show" sum="Salary" column_invisible="parent.report_format != 'keeta_salary'"/>
+                                    <field name="extra_order_pay" optional="hide" sum="Extra" column_invisible="parent.report_format != 'keeta_salary'"/>
+                                    <field name="performance_deduction" optional="show" sum="Performance" column_invisible="parent.report_format != 'keeta_salary'"/>
+                                    <field name="other_deductions" optional="hide" sum="Other" column_invisible="parent.report_format != 'keeta_salary'"/>
                                     <field name="working_days" optional="hide"/>
                                     <field name="distance_km" optional="hide"/>
                                     <field name="basic_payment" optional="hide" sum="Basic"/>
                                     <field name="distance_payment" optional="hide" sum="Distance"/>
                                     <field name="bonus_wallet" optional="hide" sum="Bonus"/>
                                     <field name="gross" sum="Gross"/>
-                                    <field name="penalty_total" optional="show" sum="Penalties"/>
-                                    <field name="cash_held" optional="show" sum="Cash"/>
+                                    <field name="penalty_total" optional="show" sum="Penalties" column_invisible="parent.report_format == 'keeta_salary'"/>
+                                    <field name="cash_held" optional="show" sum="Cash" column_invisible="parent.report_format == 'keeta_salary'"/>
                                     <field name="car_rent" optional="show" sum="Rent"/>
                                     <field name="loan_deduction" optional="hide" sum="Loans"/>
                                     <field name="total_deductions" sum="Deductions"/>
                                     <field name="net" sum="Net" decoration-danger="net &lt; 0"/>
+                                    <field name="sheet_net" optional="show" sum="Sheet net" column_invisible="parent.report_format != 'keeta_salary'"/>
                                     <field name="warnings" optional="hide"/>
                                     <field name="currency_id" column_invisible="1"/>
                                     <field name="state" column_invisible="1"/>
@@ -124,6 +137,31 @@
                                             <field name="currency_id" invisible="1"/>
                                         </group>
                                     </group>
+                                    <group string="Salary with conditions" invisible="report_format != 'keeta_salary'">
+                                        <group>
+                                            <field name="sheet_name"/>
+                                            <field name="is_valid"/>
+                                            <field name="order_target"/>
+                                            <field name="experience_incentive"/>
+                                            <field name="capacity_incentive"/>
+                                            <field name="on_time_rate"/>
+                                            <field name="cancellations"/>
+                                        </group>
+                                        <group>
+                                            <field name="base_salary"/>
+                                            <field name="extra_order_pay"/>
+                                            <field name="invalid_order_pay"/>
+                                            <field name="missing_order_deduction"/>
+                                            <field name="experience_deduction"/>
+                                            <field name="on_time_deduction"/>
+                                            <field name="cancellation_deduction"/>
+                                            <field name="other_earnings"/>
+                                            <field name="other_deductions"/>
+                                            <field name="other_detail"/>
+                                            <field name="sheet_net"/>
+                                        </group>
+                                    </group>
+                                    <field name="report_format" invisible="1"/>
                                     <field name="warnings"/>
                                 </form>
                             </field>

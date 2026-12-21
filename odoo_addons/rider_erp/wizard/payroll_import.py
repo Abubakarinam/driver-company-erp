@@ -16,14 +16,20 @@ class RiderPayrollImportWizard(models.TransientModel):
     )
     file = fields.Binary("Report file (.xlsx)", required=True)
     file_name = fields.Char()
-    period = fields.Char("Month", help="Leave empty to read it from the report. Format YYYY-MM.")
+    period = fields.Char("Month", help="Format YYYY-MM. The HungerStation report has its own month; "
+                                        "the Keeta salary sheet needs it here.")
+    report_format = fields.Selection(related="platform_id.report_format")
 
     def action_import(self):
         self.ensure_one()
-        if self.platform_id.report_format != "hungerstation":
+        Run = self.env["rider.payroll.run"]
+        data, name = binary_bytes(self.file), self.file_name or "report.xlsx"
+        if self.platform_id.report_format == "hungerstation":
+            run = Run.import_hungerstation(self.company_id, data, name, self.period or None)
+        elif self.platform_id.report_format == "keeta_salary":
+            run = Run.import_keeta_salary(self.company_id, data, name, self.period)
+        else:
             raise UserError(self.env._("There is no importer for %s yet.", self.platform_id.name))
-        run = self.env["rider.payroll.run"].import_hungerstation(
-            self.company_id, binary_bytes(self.file), self.file_name or "report.xlsx", self.period or None)
         return {
             "type": "ir.actions.act_window",
             "res_model": "rider.payroll.run",

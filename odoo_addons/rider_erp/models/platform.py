@@ -13,7 +13,9 @@ class RiderPlatform(models.Model):
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True)
     report_format = fields.Selection(
-        [("hungerstation", "HungerStation monthly report"), ("none", "No importer yet")],
+        [("hungerstation", "HungerStation monthly report"),
+         ("keeta_salary", "Keeta salary sheet (salary with conditions)"),
+         ("none", "No importer yet")],
         default="none", required=True,
     )
 

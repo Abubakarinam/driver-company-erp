@@ -11,7 +11,8 @@
                     <field name="company_id" groups="base.group_multi_company"/>
                     <field name="file" filename="file_name"/>
                     <field name="file_name" invisible="1"/>
-                    <field name="period" placeholder="Read from the report"/>
+                    <field name="period" placeholder="2026-11" required="report_format == 'keeta_salary'"/>
+                    <field name="report_format" invisible="1"/>
                 </group>
                 <footer>
                     <button name="action_import" type="object" string="Import" class="btn-primary"/>

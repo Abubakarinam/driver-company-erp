@@ -17,6 +17,8 @@ TRANSACTION_TYPES = [
     ("loan_repayment", "Loan repayment"),
     ("car_rent", "Car rent"),
     ("platform_penalty", "App penalty"),
+    ("performance_deduction", "Target and performance deduction"),
+    ("other_deduction", "Other deduction"),
     ("company_fine", "Company fine"),
     ("traffic_fine", "Traffic fine"),
     ("cash_collected", "Cash held by rider"),
@@ -33,7 +35,8 @@ TRANSACTION_TYPES = [
 # Types that always increase what the company owes the rider.
 CREDIT_TYPES = {"earning", "bonus", "cash_handed_in", "end_of_service"}
 # Types that always reduce it (money paid out or charged to the rider).
-DEBIT_TYPES = {"salary_payment", "advance", "car_rent", "platform_penalty", "company_fine", "traffic_fine",
+DEBIT_TYPES = {"salary_payment", "advance", "car_rent", "platform_penalty", "performance_deduction",
+               "other_deduction", "company_fine", "traffic_fine",
                "cash_collected", "license_fee", "vehicle_damage"}
 # Types where the user chooses the sign.
 SIGNED_TYPES = {"adjustment", "opening_balance"}

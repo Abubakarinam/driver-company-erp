@@ -68,9 +68,10 @@
                 <field name="company_id" groups="base.group_multi_company"/>
                 <field name="date_from"/>
                 <field name="date_to"/>
-                <field name="active_order_rate"/>
-                <field name="active_km_rate"/>
-                <field name="car_rent_per_day"/>
+                <field name="pay_model"/>
+                <field name="monthly_salary" optional="show"/>
+                <field name="order_target" optional="show"/>
+                <field name="active_order_rate" optional="hide"/>
             </list>
         </field>
     </record>
@@ -89,13 +90,32 @@
                             <field name="date_from"/>
                             <field name="date_to"/>
                         </group>
-                        <group string="Rates used to check the app's report">
+                        <group string="Pay model">
+                            <field name="pay_model" widget="radio"/>
+                        </group>
+                        <group string="Rates used to check the app's report" invisible="pay_model != 'per_order'">
                             <field name="active_order_rate"/>
                             <field name="inactive_order_rate"/>
                             <field name="active_km_rate"/>
                             <field name="inactive_km_rate"/>
                             <field name="car_rent_per_day"/>
                             <field name="include_bonus_wallet"/>
+                        </group>
+                        <group string="Salary" invisible="pay_model != 'salary'">
+                            <field name="monthly_salary"/>
+                            <field name="full_month_days"/>
+                            <field name="order_target"/>
+                            <field name="extra_order_rate"/>
+                            <field name="missing_order_rate"/>
+                            <field name="experience_cap"/>
+                            <field name="invalid_order_rate"/>
+                            <field name="round_net_up"/>
+                        </group>
+                        <group string="On-time and cancellations" invisible="pay_model != 'salary'">
+                            <field name="min_on_time_rate"/>
+                            <field name="on_time_deduction"/>
+                            <field name="max_cancellations"/>
+                            <field name="cancellation_rate"/>
                         </group>
                     </group>
                 </sheet>

@@ -1,6 +1,6 @@
 {
     "name": "Rider Company ERP",
-    "version": "20.0.1.1.0",
+    "version": "20.0.1.2.0",
     "summary": "Riders, documents, cars, rider ledger and delivery-app payroll for Saudi rider companies",
     "description": """
 Rider Company ERP

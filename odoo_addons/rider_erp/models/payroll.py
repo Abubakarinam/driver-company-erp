@@ -8,6 +8,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from . import hungerstation as hs
+from . import keeta
 
 PENALTY_LABELS = {k: k.replace("_", " ").capitalize() for k in hs.PENALTY_COLUMNS}
 
@@ -47,9 +48,42 @@ class RiderPayRule(models.Model):
                                     help="Used only when the rider has no car assignment in the system.")
     include_bonus_wallet = fields.Boolean("Pay the app's bonus wallet to riders", default=True)
 
+    pay_model = fields.Selection(
+        [("per_order", "Per order and km (HungerStation)"), ("salary", "Monthly salary with conditions (Keeta)")],
+        default="per_order", required=True)
+    monthly_salary = fields.Float("Full monthly salary", default=5300.0, digits=(12, 2))
+    full_month_days = fields.Float("Days for a full month", default=26.0)
+    order_target = fields.Float("Order target for a full month", default=450.0)
+    extra_order_rate = fields.Float("Paid per order over the target", default=7.0, digits=(12, 2))
+    missing_order_rate = fields.Float("Deducted per order under the target", default=10.0, digits=(12, 2))
+    experience_cap = fields.Float("Experience incentive for a full month", default=2000.0, digits=(12, 2))
+    invalid_order_rate = fields.Float("Invalid rider: paid per order", default=6.0, digits=(12, 2))
+    min_on_time_rate = fields.Float("Minimum on-time rate (%)", default=0.0,
+                                    help="For example 95. Leave 0 to switch this condition off.")
+    on_time_deduction = fields.Float("Deducted when under the on-time minimum", default=0.0, digits=(12, 2))
+    max_cancellations = fields.Float("Cancellations allowed per month", default=-1.0,
+                                     help="-1 switches this condition off.")
+    cancellation_rate = fields.Float("Deducted per cancellation over the limit", default=0.0, digits=(12, 2))
+    round_net_up = fields.Boolean("Round net salary up to whole riyals", default=True)
+
     def to_config(self):
         self.ensure_one()
         return {k: self[k] for k in hs.DEFAULT_CONFIG}
+
+    def to_salary_config(self):
+        self.ensure_one()
+        cfg = {k: self[k] for k in keeta.DEFAULT_SALARY_CONFIG}
+        cfg["min_on_time_rate"] = (self.min_on_time_rate or 0.0) / 100.0
+        return cfg
+
+    @api.model
+    def salary_config_for(self, company, platform, period):
+        start, _end = period_range(period)
+        rule = self.search([
+            ("company_id", "=", company.id), ("platform_id", "=", platform.id), ("pay_model", "=", "salary"),
+            ("date_from", "<=", start), "|", ("date_to", "=", False), ("date_to", ">=", start),
+        ], order="date_from desc", limit=1)
+        return rule.to_salary_config() if rule else dict(keeta.DEFAULT_SALARY_CONFIG)
 
     @api.model
     def config_for(self, company, platform, period):
@@ -87,6 +121,7 @@ class RiderPayrollRun(models.Model):
     check_ids = fields.One2many("rider.payroll.check", "run_id", string="Reconciliation", readonly=True)
     posted_date = fields.Datetime(readonly=True)
     posted_by_id = fields.Many2one("res.users", readonly=True)
+    report_format = fields.Selection(related="platform_id.report_format")
 
     line_count = fields.Integer(compute="_compute_totals")
     unlinked_count = fields.Integer(compute="_compute_totals")
@@ -231,7 +266,116 @@ class RiderPayrollRun(models.Model):
                 raise UserError(self.env._("Only a draft payroll can be recalculated."))
             if not run.report_file:
                 raise UserError(self.env._("The original report file is missing."))
-            run._apply_report(hs.parse_report(binary_bytes(run.report_file)))
+            data = binary_bytes(run.report_file)
+            if run.platform_id.report_format == "keeta_salary":
+                run._apply_keeta(keeta.parse_sheet(data))
+            else:
+                run._apply_report(hs.parse_report(data))
+
+    # ─── Keeta salary sheet ────────────────────────────────────────────────
+
+    @api.model
+    def import_keeta_salary(self, company, file_bytes, file_name, period):
+        """Imports a Keeta monthly salary sheet as a DRAFT run for one company."""
+        platform = self.env.ref("rider_erp.platform_keeta")
+        if not period:
+            raise UserError(self.env._("Choose the month of this salary sheet."))
+        try:
+            sheet = keeta.parse_sheet(file_bytes)
+        except ValueError as e:
+            raise UserError(str(e)) from e
+        except Exception as e:  # noqa: BLE001 - unreadable file
+            raise UserError(self.env._("This file could not be read as an Excel sheet: %s", e)) from e
+        if self.search_count([("company_id", "=", company.id), ("platform_id", "=", platform.id),
+                              ("period", "=", period), ("state", "!=", "cancelled")]):
+            raise UserError(self.env._(
+                "A %(period)s Keeta payroll already exists for %(company)s. Cancel it first to re-import.",
+                period=period, company=company.name))
+        run = self.create({
+            "company_id": company.id, "platform_id": platform.id, "period": period,
+            "report_file": base64.b64encode(file_bytes).decode(), "report_file_name": file_name,
+        })
+        run._apply_keeta(sheet)
+        return run
+
+    def _apply_keeta(self, sheet):
+        self.ensure_one()
+        config = self.env["rider.pay.rule"].salary_config_for(self.company_id, self.platform_id, self.period)
+        accounts = self.env["rider.platform.account"].search([
+            ("platform_id", "=", self.platform_id.id), ("external_id", "in", [r.external_id for r in sheet.riders]),
+        ])
+        by_ext = {a.external_id: a for a in accounts}
+        Loan = self.env["rider.loan"]
+        results, line_vals = {}, []
+        for r in sheet.riders:
+            acc = by_ext.get(r.external_id)
+            due = Loan.due_instalments(acc.rider_id, self.period) if acc else []
+            res = keeta.calculate_salary(r, config, [(loan.id, amt) for loan, amt in due])
+            results[r.external_id] = res
+            warnings = res["warnings"]
+            if not acc:
+                warnings.insert(0, self.env._("This courier ID is not linked to any rider. Link it before posting."))
+            elif acc.company_id != self.company_id:
+                warnings.insert(0, self.env._("This app account belongs to a different company."))
+            line_vals.append({
+                "run_id": self.id,
+                "external_id": r.external_id,
+                "sheet_name": r.name,
+                "platform_account_id": acc.id if acc else False,
+                "rider_id": acc.rider_id.id if acc else False,
+                "is_valid": r.is_valid,
+                "is_active": "active" if r.is_valid else "inactive",
+                "completed_orders": round(r.orders),
+                "working_days": r.online_days,
+                "experience_incentive": r.experience_incentive,
+                "capacity_incentive": r.capacity_incentive,
+                "on_time_rate": (r.on_time_rate or 0.0) * 100,
+                "cancellations": round(r.cancellations),
+                "base_salary": res["base_salary"],
+                "order_target": res["order_target"],
+                "extra_order_pay": res["extra_order_pay"],
+                "invalid_order_pay": res["invalid_order_pay"],
+                "missing_order_deduction": res["missing_order_deduction"],
+                "experience_deduction": res["experience_deduction"],
+                "on_time_deduction": res["on_time_deduction"],
+                "cancellation_deduction": res["cancellation_deduction"],
+                "performance_deduction": res["performance_deduction"],
+                "car_rent": res["car_rent"],
+                "car_rent_source": "report_rent_days" if res["car_rent"] else "none",
+                "other_earnings": res["other_earnings"],
+                "other_deductions": res["other_deductions"],
+                "other_detail": res["other_detail"],
+                "loan_deduction": res["loan_total"],
+                "loan_detail": json.dumps(res["loans"]),
+                "gross": res["gross"],
+                "total_deductions": res["total_deductions"],
+                "net": res["net"],
+                "sheet_net": r.sheet_net or 0.0,
+                "warnings": "\n".join(warnings) or False,
+            })
+        ok, checks = keeta.reconcile(sheet, results)
+        self.line_ids.unlink()
+        self.check_ids.unlink()
+        self.env["rider.payroll.line"].create(line_vals)
+        self.env["rider.payroll.check"].create([{"run_id": self.id, **c} for c in checks])
+        self.write({"reconciled": ok, "problems": "\n".join(sheet.problems) or False, "company_totals": False})
+
+    def action_create_missing_riders(self):
+        """Creates a rider and app account for every courier ID in a draft run that is not linked yet."""
+        for run in self:
+            if run.state != "draft":
+                raise UserError(self.env._("Riders can only be created from a draft payroll."))
+            for line in run.line_ids.filtered(lambda l: not l.rider_id):
+                rider = self.env["rider.rider"].create({
+                    "name": line.sheet_name or self.env._("Courier %s", line.external_id),
+                    "company_id": run.company_id.id,
+                    "state": "active",
+                    "needs_review": True,
+                    "review_reason": self.env._("Created from the %(app)s %(period)s payroll; add iqama and documents.",
+                                                app=run.platform_id.name, period=run.period),
+                })
+                line.rider_id = rider
+            run.action_recalculate()
 
     # ─── Posting ───────────────────────────────────────────────────────────
 
@@ -263,6 +407,12 @@ class RiderPayrollRun(models.Model):
                 if line.supervisor_deduction:
                     vals.append({**base, "type": "company_fine", "amount": line.supervisor_deduction,
                                  "description": self.env._("Supervisor deduction")})
+                if line.performance_deduction:
+                    vals.append({**base, "type": "performance_deduction", "amount": -line.performance_deduction,
+                                 "description": line._performance_text()})
+                if line.other_deductions:
+                    vals.append({**base, "type": "other_deduction", "amount": -line.other_deductions,
+                                 "description": line.other_detail})
                 Tx.create(vals)
                 for loan_id, amount in json.loads(line.loan_detail or "[]"):
                     Loan.browse(loan_id).repay(amount, end, "deduction", run.period, line)
@@ -301,6 +451,7 @@ class RiderPayrollLine(models.Model):
     company_id = fields.Many2one(related="run_id.company_id", store=True)
     currency_id = fields.Many2one(related="run_id.currency_id")
     state = fields.Selection(related="run_id.state")
+    report_format = fields.Selection(related="run_id.platform_id.report_format")
     external_id = fields.Char("App rider ID", required=True, readonly=True)
     rider_id = fields.Many2one("rider.rider", index=True)
     platform_account_id = fields.Many2one("rider.platform.account", readonly=True)
@@ -325,9 +476,30 @@ class RiderPayrollLine(models.Model):
     car_rent = fields.Monetary(readonly=True)
     car_rent_days = fields.Float(readonly=True)
     car_rent_source = fields.Selection(
-        [("none", "None"), ("vehicle_assignment", "Car assignment"), ("report_rent_days", "Report rent days")],
+        [("none", "None"), ("vehicle_assignment", "Car assignment"), ("report_rent_days", "Report rent days"),
+         ("monthly_rule", "Monthly rent in pay rule")],
         readonly=True)
     supervisor_deduction = fields.Monetary(readonly=True)
+    # Salary with conditions (Keeta)
+    is_valid = fields.Boolean("Valid", readonly=True, default=True)
+    sheet_name = fields.Char("Name in sheet", readonly=True)
+    experience_incentive = fields.Monetary(readonly=True)
+    capacity_incentive = fields.Monetary("DA capacity incentive (not paid)", readonly=True)
+    on_time_rate = fields.Float("On-time rate (%)", readonly=True, digits=(5, 1))
+    cancellations = fields.Integer(readonly=True)
+    base_salary = fields.Monetary(readonly=True)
+    order_target = fields.Float(readonly=True)
+    extra_order_pay = fields.Monetary("Pay for orders over target", readonly=True)
+    invalid_order_pay = fields.Monetary("Invalid rider order pay", readonly=True)
+    missing_order_deduction = fields.Monetary("Orders under target", readonly=True)
+    experience_deduction = fields.Monetary("Experience incentive deduction", readonly=True)
+    on_time_deduction = fields.Monetary("On-time deduction", readonly=True)
+    cancellation_deduction = fields.Monetary(readonly=True)
+    performance_deduction = fields.Monetary("Performance deductions", readonly=True)
+    other_earnings = fields.Monetary(readonly=True)
+    other_deductions = fields.Monetary(readonly=True)
+    other_detail = fields.Char("Other items", readonly=True)
+    sheet_net = fields.Monetary("Net in sheet", readonly=True)
     loan_deduction = fields.Monetary("Loan instalments", readonly=True)
     loan_detail = fields.Char(readonly=True)
     gross = fields.Monetary("Gross", readonly=True)
@@ -336,6 +508,20 @@ class RiderPayrollLine(models.Model):
     warnings = fields.Text(readonly=True)
 
     _run_external_unique = models.Constraint("UNIQUE(run_id, external_id)", "A rider appears twice in this payroll.")
+
+    def _performance_text(self):
+        self.ensure_one()
+        parts = []
+        if self.missing_order_deduction:
+            parts.append(self.env._("%(n)s orders under target: %(a).2f",
+                                    n=f"{self.order_target - self.completed_orders:g}", a=self.missing_order_deduction))
+        if self.on_time_deduction:
+            parts.append(self.env._("on-time %(r).1f%%: %(a).2f", r=self.on_time_rate, a=self.on_time_deduction))
+        if self.cancellation_deduction:
+            parts.append(self.env._("%(n)s cancellations: %(a).2f", n=self.cancellations, a=self.cancellation_deduction))
+        if self.experience_deduction:
+            parts.append(self.env._("experience incentive: %(a).2f", a=self.experience_deduction))
+        return "; ".join(parts)
 
     def write(self, vals):
         """Choosing a rider on an unlinked line creates the app account (one rider per app ID)."""

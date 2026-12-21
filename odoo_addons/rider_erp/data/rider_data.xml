@@ -11,6 +11,7 @@
             <field name="name">Keeta</field>
             <field name="code">KEETA</field>
             <field name="sequence">2</field>
+            <field name="report_format">keeta_salary</field>
         </record>
         <record id="platform_jahez" model="rider.platform">
             <field name="name">Jahez</field>
