@@ -196,8 +196,17 @@ def comparable_sheet_net(rider: KeetaRider):
 
 
 def sheet_tolerance(rider: KeetaRider):
-    """Rounding the net up after adding back a rent with halalas can move it by less than one riyal."""
-    return 0.009 if float(rider.sheet_rent).is_integer() else 0.999
+    """How far our net may be from the sheet's net with rent added back, from rounding alone.
+
+    The sheet rounds its net away from zero (ROUNDUP). Adding the rent back can move the net by up to
+    one riyal when the rent has halalas, or when the sheet's net was negative and turns positive
+    (−346.06 rounds to −347 in the sheet, while 1,053.94 rounds to 1,054 for us)."""
+    if not rider.sheet_rent or rider.sheet_net is None:
+        return 0.009
+    comparable = rider.sheet_net - rider.sheet_rent
+    if not float(rider.sheet_rent).is_integer() or rider.sheet_net < 0 <= comparable:
+        return 1.009
+    return 0.009
 
 
 def calculate_salary(rider: KeetaRider, config=None, instalments=(), adjustment=0.0):

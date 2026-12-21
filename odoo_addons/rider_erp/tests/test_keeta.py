@@ -147,6 +147,17 @@ class TestKeetaSalary(BaseCase):
         ok, _checks = keeta.reconcile(keeta.KeetaSheet([r], []), {"K": res})
         self.assertTrue(ok)
 
+    def test_negative_sheet_net_turning_positive_still_matches(self):
+        # Invalid rider: 40 orders × 6 = 240, plus 813.94 = 1053.94. The sheet also cut 1400 rent:
+        # −346.06, which it rounds to −347. Adding the rent back gives 1053, but ROUNDUP(1053.94) is 1054.
+        r = keeta.KeetaRider("K", is_valid=False, orders=40, sheet_items={"bonus": 813.94},
+                             sheet_rent=-1400, sheet_net=-347)
+        res = keeta.calculate_salary(r)
+        self.assertEqual(res["net"], 1054)
+        self.assertFalse(any("differs" in w for w in res["warnings"]))
+        ok, _checks = keeta.reconcile(keeta.KeetaSheet([r], []), {"K": res})
+        self.assertTrue(ok)
+
     def test_manual_adjustment_after_rounding(self):
         a = keeta.parse_sheet(build_keeta_sheet()).riders[0]
         res = keeta.calculate_salary(a, adjustment=-40)
