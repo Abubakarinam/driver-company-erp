@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_root" name="Riders" sequence="15" groups="group_rider_supervisor"
+              web_icon="rider_erp,static/description/icon.png"/>
+
+    <menuitem id="menu_riders" name="Riders" parent="menu_root" sequence="10"/>
+    <menuitem id="menu_rider_list" name="Riders" parent="menu_riders" action="rider_action" sequence="10"/>
+    <menuitem id="menu_documents" name="Documents" parent="menu_riders" action="document_action" sequence="20"/>
+    <menuitem id="menu_platform_accounts" name="App accounts" parent="menu_riders" action="platform_account_action"
+              sequence="30" groups="group_rider_user"/>
+
+    <menuitem id="menu_cars" name="Cars" parent="menu_root" sequence="20" groups="group_rider_user"/>
+    <menuitem id="menu_car_list" name="Cars" parent="menu_cars" action="vehicle_action" sequence="10"/>
+    <menuitem id="menu_assignments" name="Car assignments" parent="menu_cars" action="assignment_action" sequence="20"/>
+    <menuitem id="menu_expenses" name="Car expenses" parent="menu_cars" action="expense_action" sequence="30"/>
+
+    <menuitem id="menu_money" name="Money" parent="menu_root" sequence="30"/>
+    <menuitem id="menu_cash" name="Cash hand-ins" parent="menu_money" action="cash_handin_action" sequence="5"/>
+    <menuitem id="menu_ledger" name="Rider ledger" parent="menu_money" action="transaction_action" sequence="10"
+              groups="group_rider_user"/>
+    <menuitem id="menu_loans" name="Advances and loans" parent="menu_money" action="loan_action" sequence="20"
+              groups="group_rider_user"/>
+
+    <menuitem id="menu_payroll" name="Payroll" parent="menu_root" sequence="40" groups="group_rider_accountant"/>
+    <menuitem id="menu_payroll_runs" name="Payroll runs" parent="menu_payroll" action="payroll_run_action" sequence="10"/>
+    <menuitem id="menu_payroll_import" name="Import app report" parent="menu_payroll" action="payroll_import_wizard_action"
+              sequence="20"/>
+
+    <menuitem id="menu_config" name="Configuration" parent="menu_root" sequence="90" groups="group_rider_manager"/>
+    <menuitem id="menu_platforms" name="Delivery apps" parent="menu_config" action="platform_action" sequence="10"/>
+    <menuitem id="menu_pay_rules" name="Pay rules" parent="menu_config" action="pay_rule_action" sequence="20"/>
+</odoo>

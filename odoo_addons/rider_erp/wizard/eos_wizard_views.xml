@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="eos_wizard_view_form" model="ir.ui.view">
+        <field name="name">rider.eos.wizard.form</field>
+        <field name="model">rider.eos.wizard</field>
+        <field name="arch" type="xml">
+            <form string="End of service">
+                <div class="alert alert-warning" role="alert" invisible="not already_paid">
+                    This rider already has an end-of-service award in the ledger.
+                </div>
+                <group>
+                    <group string="Contract">
+                        <field name="rider_id" readonly="1"/>
+                        <field name="monthly_wage"/>
+                        <field name="join_date"/>
+                        <field name="exit_date"/>
+                        <field name="exit_reason"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="already_paid" invisible="1"/>
+                    </group>
+                    <group string="Award (Saudi Labour Law)">
+                        <field name="years"/>
+                        <field name="full_award"/>
+                        <field name="share" widget="percentage"/>
+                        <field name="amount" class="fw-bold"/>
+                        <field name="balance_net"/>
+                    </group>
+                </group>
+                <p class="text-muted">Half a month's wage for each of the first 5 years, a full month for each year after.
+                    Resignation: nothing under 2 years, one third from 2 years, two thirds from 5, all from 10.
+                    Posting marks the rider as exited and adds the award to the pay account.</p>
+                <footer>
+                    <button name="action_post" type="object" string="Post award and mark exited" class="btn-primary"
+                            confirm="This adds the award to the rider's ledger and marks the rider as exited. Continue?"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

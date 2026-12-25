@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="payroll_import_wizard_view_form" model="ir.ui.view">
+        <field name="name">rider.payroll.import.wizard.form</field>
+        <field name="model">rider.payroll.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import app report">
+                <p>The report is imported as a draft. Rider balances change only when you post it.</p>
+                <group>
+                    <field name="platform_id" options="{'no_create': True}"/>
+                    <field name="company_id" groups="base.group_multi_company"/>
+                    <field name="file" filename="file_name"/>
+                    <field name="file_name" invisible="1"/>
+                    <field name="period" placeholder="2026-11" required="report_format == 'keeta_salary'"/>
+                    <field name="performance_file" filename="performance_file_name" invisible="report_format != 'keeta_salary'"/>
+                    <field name="performance_file_name" invisible="1"/>
+                    <field name="report_format" invisible="1"/>
+                </group>
+                <footer>
+                    <button name="action_import" type="object" string="Import" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="payroll_performance_wizard_view_form" model="ir.ui.view">
+        <field name="name">rider.payroll.performance.wizard.form</field>
+        <field name="model">rider.payroll.performance.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Add on-time and cancellations report">
+                <p>Upload Keeta's courier performance export for the same month. The on-time rate and the tasks
+                    each rider rejected are matched by courier ID, and the payroll is recalculated.</p>
+                <group>
+                    <field name="file" filename="file_name"/>
+                    <field name="file_name" invisible="1"/>
+                    <field name="run_id" invisible="1"/>
+                </group>
+                <footer>
+                    <button name="action_attach" type="object" string="Add and recalculate" class="btn-primary"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="payroll_import_wizard_action" model="ir.actions.act_window">
+        <field name="name">Import app report</field>
+        <field name="res_model">rider.payroll.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

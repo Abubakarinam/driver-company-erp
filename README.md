@@ -84,3 +84,8 @@ npm run db:migrate  # after changing prisma/schema.prisma
   `private-data/` are ignored; tests use made-up data.
 - Money is stored as exact decimals (`Decimal(14,2)`), never floating point.
 - Every change is written to the audit log.
+
+## Odoo version
+
+`odoo_addons/rider_erp` is the same system rebuilt as an Odoo 20 app (riders, documents, cars, rider ledger,
+loans and HungerStation payroll). See `odoo_addons/rider_erp/README.md` to install it.
