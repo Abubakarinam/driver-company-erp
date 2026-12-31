@@ -16,6 +16,8 @@ export const errors = section(
     describeIt: "Write what was bought.",
     categoryRequired: "Choose what the money was for.",
     fileTooBig: "This file is larger than 15 MB. Choose a smaller one.",
+    tooHeavy: "The files are too big together. In this online copy one form can carry 4 MB. Take fewer photos or a smaller file.",
+    noAnswer: "The system did not answer. Check the internet, then look if it was saved before you try again. What you typed is still here.",
     fileType: "Only photos (JPG, PNG, WebP) and PDF files can be added.",
     fileRequired: "Choose a file first.",
 
@@ -146,6 +148,8 @@ export const errors = section(
     describeIt: "اكتب ما تم شراؤه.",
     categoryRequired: "اختر سبب الصرف.",
     fileTooBig: "حجم الملف أكبر من 15 ميجابايت. اختر ملفًا أصغر.",
+    tooHeavy: "حجم الملفات معًا كبير. في هذه النسخة على الإنترنت يحمل النموذج الواحد 4 ميجابايت. قلل عدد الصور أو اختر ملفًا أصغر.",
+    noAnswer: "لم يرد النظام. تحقق من الإنترنت، ثم تأكد هل تم الحفظ قبل المحاولة مرة أخرى. ما كتبته ما زال موجودًا.",
     fileType: "يمكن إضافة الصور (JPG وPNG وWebP) وملفات PDF فقط.",
     fileRequired: "اختر ملفًا أولًا.",
 

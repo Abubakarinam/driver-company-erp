@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, useTransition } from "react";
 import type { Result } from "@/lib/actions";
 import { fmtNumber, parseAmount } from "@/lib/format";
@@ -22,11 +23,15 @@ interface FormProps {
   footer?: React.ReactNode;
 }
 
+/** An online server refuses a form above about 4.5 MB without any answer, so it is checked before sending. */
+const MAX_SEND = process.env.NEXT_PUBLIC_LIGHT_PHOTOS === "1" ? 4 * 1024 * 1024 : Infinity;
+
 /** Sends a form to the server. What was typed stays in place when something was not accepted. */
 export function ActionForm({ action, onDone, children, className = "", footer }: FormProps) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const toast = useToast();
+  const { t } = useI18n();
   const box = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     if (error) box.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -42,9 +47,16 @@ export function ActionForm({ action, onDone, children, className = "", footer }:
           e.stopPropagation();
           if (pending) return;
           const fd = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter as HTMLElement | null);
+          if ([...fd.values()].reduce((n, v) => n + (v instanceof File ? v.size : 0), 0) > MAX_SEND) return setError(t.errors.tooHeavy);
           setError(null);
           start(async () => {
-            const r = await action(fd);
+            let r: Awaited<ReturnType<Action>>;
+            try {
+              r = await action(fd);
+            } catch (e) {
+              unstable_rethrow(e); // a page change after saving comes through here too
+              return setError(t.errors.noAnswer);
+            }
             if (!r.ok) return setError(r.error);
             if (r.message) toast(r.message);
             onDone?.(r);
@@ -198,16 +210,19 @@ export function Choice<T extends string>({ name, label, options, value, onChange
   name: string; label?: React.ReactNode; options: { value: T; label: React.ReactNode; hint?: React.ReactNode; icon?: Icon; tone?: "good" | "warn" | "bad" }[]; value: T; onChange: (v: T) => void; columns?: number;
 }) {
   const color = { good: "text-good", warn: "text-warn", bad: "text-bad" };
+  const cols = columns ?? options.length;
+  // On a phone three buttons side by side are narrow, so the drawing goes above the word.
+  const tight = cols > 2 ? "max-sm:flex-col max-sm:items-start max-sm:justify-center max-sm:gap-1.5 max-sm:px-2.5 max-sm:text-[14px]" : "";
   return (
     <fieldset className="grid gap-1.5">
       {label ? <legend className="field-label mb-1.5">{label}</legend> : null}
-      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${columns ?? options.length}, minmax(0, 1fr))` }}>
+      <div className="grid grid-cols-[repeat(var(--cols),minmax(0,1fr))] gap-2 max-sm:grid-cols-[repeat(var(--cols-s),minmax(0,1fr))]" style={{ "--cols": cols, "--cols-s": Math.min(cols, 3) } as React.CSSProperties}>
         {options.map((o) => {
           const on = value === o.value;
           return (
             <label
               key={o.value}
-              className={`relative flex min-h-[52px] items-center gap-2.5 rounded-2xl px-3.5 py-2.5 transition-shadow has-focus-visible:outline-[2.5px] has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-text ${on ? "bg-brand-soft shadow-[inset_0_0_0_2px_var(--brand-text)]" : "bg-raised shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_1px_var(--line-strong)]"}`}
+              className={`relative flex min-h-[52px] items-center gap-2.5 rounded-2xl px-3.5 py-2.5 transition-shadow has-focus-visible:outline-[2.5px] has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-text ${tight} ${on ? "bg-brand-soft shadow-[inset_0_0_0_2px_var(--brand-text)]" : "bg-raised shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_1px_var(--line-strong)]"}`}
             >
               <input type="radio" name={name} value={o.value} checked={on} onChange={() => onChange(o.value)} className="sr-only" />
               {o.icon ? <o.icon size={24} weight="duotone" className={`shrink-0 ${o.tone ? color[o.tone] : on ? "text-brand-text" : "text-ink-3"}`} /> : null}
