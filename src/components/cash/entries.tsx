@@ -42,7 +42,7 @@ export function Entries({ entries, open, canUndo, period }: { entries: EntryView
   const name = (e: EntryView) => (e.driver ? (locale === "ar" && e.driver.nameAr ? e.driver.nameAr : e.driver.name) : "");
   const title = (e: EntryView) => (e.kind === "OFFICE" ? (e.description ?? t.labels.cash.OFFICE) : e.kind === "VEHICLE" ? `${t.labels.carCost[(e.category ?? "OTHER") as keyof typeof t.labels.carCost]} ${e.car?.plate ?? ""}` : e.driver ? name(e) : t.labels.cash[e.kind]);
   const sub = (e: EntryView) => [
-    e.kind === "OFFICE" ? t.labels.office[(e.category ?? "OTHER") as keyof typeof t.labels.office] : e.kind === "VEHICLE" ? e.description : t.labels.cash[e.kind],
+    e.kind === "OFFICE" ? e.own ? (locale === "ar" ? e.own.ar : e.own.en) : t.labels.office[(e.category ?? "OTHER") as keyof typeof t.labels.office] : e.kind === "VEHICLE" ? e.description : t.labels.cash[e.kind],
     e.kind === "VEHICLE" && e.driver ? name(e) : e.kind !== "OFFICE" && e.kind !== "VEHICLE" ? e.description : null,
   ].filter(Boolean).join(" · ");
 

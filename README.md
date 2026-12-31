@@ -8,13 +8,24 @@ See [docs/PRODUCT_PROMPT.md](docs/PRODUCT_PROMPT.md) for the product brief and t
 
 ## What it does
 
+- **Driver Number**: every driver, sponsored (kafala) or freelancer, gets one permanent number such as `D1047-3`. The last
+  digit is a check digit, so a typing mistake is caught. Money is matched by this number only, never by name, iqama or courier ID.
 - **Petty cash**: the manager gives money, the receiver confirms it ("I received it"), every riyal lent to a driver or
   spent on the office and cars comes off it, and the month is counted and closed. Money lent also lands on the driver's own account.
+- **Salaries**: the company makes the salary in its own Excel. The system reads it without changing it, finds every driver by
+  Driver Number (the name is a second check), shows what each driver owes and why, and a person with the right chooses how much
+  to take this month. Nothing is added until every row is clear and the totals match the file. The same month can not be added twice.
+- **Driver costs**: transfer to the company, transfer to another company, iqama, work permit, licence, medical, visas and
+  anything else, split between company, driver and others. The driver's part is taken at once or over months.
+- **Joining and leaving**: a checklist for each, with the iqama time left, the other company, papers, things given back and what is still owed.
 - **Drivers**: a badge for each driver and a full file with iqama, driving licence and every other paper (front and back),
-  what the driver borrowed and owes, the car, pay and history.
-- **Cars**: who has which car now, who had it before, photos and condition when it was given and now.
+  what the driver borrowed and owes, the car, things given, pay and history.
+- **Cars**: who has which car now, who had it before, and a step by step handover: named photo places, a drawing to mark
+  damage on, km, fuel, items, terms and signatures, then a side by side comparison of before and now. Service, inspection,
+  rented cars, accidents, fines and breakdowns.
 - **Documents**: everything that expires, month by month, with a renew button.
-- **Payroll**: the HungerStation monthly file, checked against the app's own totals, then added to each driver.
+- **Own lists**: photo places, items, costs, office spending, checklists and extra fields are edited in Settings.
+- **App report**: the HungerStation monthly file can still be checked against the app's own totals.
 - **Accounts**: owner, manager, accountant, supervisor, documents officer and view only, or rights chosen by hand.
 - **Printed pages** in English and Arabic: driver file, driver account, petty cash month, vouchers, car handover.
 - English and Arabic (right to left), light and dark, computer and phone. Amounts are in Saudi riyals.
@@ -23,6 +34,13 @@ See [docs/PRODUCT_PROMPT.md](docs/PRODUCT_PROMPT.md) for the product brief and t
 
 Double-click **start-demo-windows.bat** (or `npm run local -- --demo`). It opens a made-up company in its own database.
 Sign in as `owner@rimal.example`, `manager@…`, `accountant@…`, `supervisor@…` or `documents@…` with the password `demo1234`.
+
+## Backups
+
+The system copies the whole database and every file once a day into `local-data/backups` (or the folder in `BACKUP_DIR`).
+In Settings an owner can choose a second place, for example a USB disk or a OneDrive folder, and press "Make a copy now".
+A copy on the same computer does not help if that computer breaks, so please set the second place.
+To put a copy back, double-click **restore-windows.bat** and choose the folder. The present data is kept under another name first.
 
 ## Run it on Windows (one click)
 

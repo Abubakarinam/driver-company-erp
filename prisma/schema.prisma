@@ -14,11 +14,14 @@ datasource db {
 
 /// A customer of the SaaS. One organization can own several companies.
 model Organization {
-  id         String   @id @default(cuid())
-  name       String
-  brand      String   @default("cobalt") // colour theme, see src/lib/brand.ts
-  logoFileId String?
-  createdAt  DateTime @default(now())
+  id          String   @id @default(cuid())
+  name        String
+  brand       String   @default("cobalt") // colour theme, see src/lib/brand.ts
+  logoFileId  String?
+  iqamaMonths Int      @default(3) // a joining driver should have at least this many months of iqama left
+  feePrices   Json? // the company's own usual prices, by kind of cost
+  backupPath  String? // a second folder for the daily copy, for example a USB disk or OneDrive
+  createdAt   DateTime @default(now())
 
   companies     Company[]
   users         User[]
@@ -28,6 +31,26 @@ model Organization {
   cashBoxes     CashBox[]
   cashHandovers CashHandover[]
   cashEntries   CashEntry[]
+  listItems     ListItem[]
+  salarySheets  SalarySheet[]
+}
+
+/// The company's own lists: photo places, things handed over with a car, kinds of spending and extra fields.
+/// Built-in entries are only stored here when the company switched one off or made it a must.
+model ListItem {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  list           String // PHOTO, ITEM, PART, OFFICE, GEAR, COST, JOIN, LEAVE, DRIVER_FIELD, CAR_FIELD, PLACE
+  key            String // a built-in key, or the id of an own entry
+  label          String? // own entries only
+  labelAr        String?
+  active         Boolean      @default(true)
+  must           Boolean      @default(false)
+  position       Int          @default(0)
+  createdAt      DateTime     @default(now())
+
+  @@unique([organizationId, list, key])
 }
 
 model Company {
@@ -58,6 +81,8 @@ model Company {
   loans            Loan[]
   vehicleExpenses  VehicleExpense[]
   importBatches    ImportBatch[]
+  salarySheets     SalarySheet[]
+  driverCosts      DriverCost[]
 
   @@unique([organizationId, code])
 }
@@ -99,6 +124,7 @@ model User {
   cashReceived CashHandover[]    @relation("CashReceiver")
   cashEntries  CashEntry[]
   carHandovers VehicleHandover[]
+  supervises   Driver[]          @relation("DriverSupervisor")
 }
 
 // ─── Drivers ────────────────────────────────────────────────────────────────
@@ -119,8 +145,19 @@ enum NafathStatus {
   CANCELLED
 }
 
+/// KAFALA = sponsored by the company, so the company holds the iqama. FREELANCER = works for the company
+/// without a transfer, often on another rider's courier ID; the company has no iqama number for them.
+enum DriverKind {
+  KAFALA
+  FREELANCER
+}
+
 model Driver {
   id                    String       @id @default(cuid())
+  /// The permanent Driver Number. Given once by the database, never changed and never used again for anyone else.
+  /// People see it with a check digit, for example D1047-3 (src/lib/driver-number.ts).
+  number                Int          @unique @default(autoincrement())
+  kind                  DriverKind   @default(KAFALA)
   companyId             String
   company               Company      @relation(fields: [companyId], references: [id])
   employeeCode          String? // company's own staff number
@@ -148,6 +185,18 @@ model Driver {
   emergencyContactPhone String?
   homeAddress           String?
   photoFileId           String?
+  workArea              String? // part of the city
+  shift                 String? // MORNING, EVENING, NIGHT, FULL
+  contractEnd           DateTime?    @db.Date
+  payMethod             String? // BANK_TRANSFER, CASH, STC_PAY
+  referredBy            String? // who brought this driver
+  supervisorId          String?
+  supervisor            User?        @relation("DriverSupervisor", fields: [supervisorId], references: [id])
+  languages             String?
+  bloodGroup            String?
+  uniformSize           String?
+  sheetNames            String[]     @default([]) // names a person confirmed for this driver in the salary Excel
+  extra                 Json? // values of the company's own fields, by list entry
   notes                 String?
   needsReview           Boolean      @default(false)
   reviewReason          String?
@@ -163,10 +212,108 @@ model Driver {
   vehicleExpenses    VehicleExpense[]
   statusHistory      DriverStatusChange[]
   cashEntries        CashEntry[]
+  accountUses        AccountUse[]
+  gear               DriverGear[]
+  costs              DriverCost[]
+  moves              DriverMove[]
+  incidents          VehicleIncident[]
+  salaryRows         SalaryRow[]
+  salaryLines        SalaryLine[]
 
   @@unique([companyId, iqamaNumber])
   @@index([companyId, status])
   @@index([iqamaLast4])
+}
+
+/// Something the company gave to a driver: a uniform, a delivery bag, a phone, a SIM card.
+model DriverGear {
+  id          String    @id @default(cuid())
+  driverId    String
+  driver      Driver    @relation(fields: [driverId], references: [id])
+  item        String // key of the list entry
+  label       String // the name at that moment, so the record stays readable for years
+  quantity    Int       @default(1)
+  serial      String? // SIM number, IMEI or asset tag
+  value       Decimal?  @db.Decimal(14, 2)
+  givenAt     DateTime  @db.Date
+  givenBy     String?
+  note        String?
+  returnedAt  DateTime? @db.Date
+  returnedBy  String?
+  returnState String? // GOOD, DAMAGED, LOST
+  returnNote  String?
+  createdAt   DateTime  @default(now())
+
+  @@index([driverId])
+}
+
+/// Something the company or the driver paid so that the driver can work: a transfer, an iqama, a licence, a ticket.
+/// It keeps who carries which part. The driver's part becomes a loan (loanId), so it is taken from the salary
+/// once or over some months, and a person still decides the amount every month.
+model DriverCost {
+  id          String         @id @default(cuid())
+  companyId   String
+  company     Company        @relation(fields: [companyId], references: [id])
+  driverId    String
+  driver      Driver         @relation(fields: [driverId], references: [id])
+  moveId      String? // paid for joining or leaving
+  move        DriverMove?    @relation(fields: [moveId], references: [id])
+  type        String // key from src/lib/costs/kinds.ts or the id of an own entry
+  label       String // the name at that moment, so the record stays readable for years
+  date        DateTime       @db.Date
+  total       Decimal        @db.Decimal(14, 2)
+  companyPart Decimal        @db.Decimal(14, 2)
+  driverPart  Decimal        @default(0) @db.Decimal(14, 2)
+  otherPart   Decimal        @default(0) @db.Decimal(14, 2) // for example the new company at a transfer
+  otherName   String?
+  plan        String? // how the driver's part comes back: ONCE, MONTHS, LATER, PAID (already paid by the driver)
+  months      Int?
+  method      PaymentMethod?
+  reference   String? // SADAD, Qiwa or receipt number
+  coversFrom  DateTime?      @db.Date
+  coversTo    DateTime?      @db.Date
+  fileId      String?
+  file        FileAsset?     @relation("CostReceipt", fields: [fileId], references: [id])
+  agreementId String? // signed agreement about the driver's part
+  agreement   FileAsset?     @relation("CostAgreement", fields: [agreementId], references: [id])
+  note        String?
+  loanId      String?        @unique
+  loan        Loan?          @relation(fields: [loanId], references: [id])
+  cashEntryId String?        @unique
+  cashEntry   CashEntry?     @relation(fields: [cashEntryId], references: [id])
+  voidedAt    DateTime?
+  voidReason  String?
+  voidedBy    String?
+  createdBy   String?
+  createdAt   DateTime       @default(now())
+
+  @@index([driverId, date])
+  @@index([companyId, date])
+}
+
+/// A driver joining or leaving: how, when, from or to which company, and the steps that belong to it.
+model DriverMove {
+  id           String    @id @default(cuid())
+  driverId     String
+  driver       Driver    @relation(fields: [driverId], references: [id])
+  kind         String // JOIN or LEAVE
+  way          String // TRANSFER, VISA, FREELANCE, LOCAL / TRANSFER, FINAL_EXIT, CONTRACT_END, RESIGNED, ENDED
+  date         DateTime  @db.Date
+  otherCompany String? // where the driver came from, or goes to
+  reference    String? // Qiwa request number
+  transferNo   Int? // first, second, third transfer
+  iqamaLeft    Int? // days left on the iqama on the day of joining
+  tasks        Json      @default("[]") // [{ key, label, labelAr, by, at }] done tasks carry a name and a time
+  note         String?
+  closedAt     DateTime?
+  closedBy     String?
+  settlement   Json? // the final account as it was signed
+  createdBy    String?
+  createdAt    DateTime  @default(now())
+
+  costs DriverCost[]
+
+  @@index([driverId])
 }
 
 model DriverStatusChange {
@@ -233,6 +380,10 @@ model FileAsset {
   importBatches       ImportBatch[]
   cashEntries         CashEntry[]
   handoverPhotos      HandoverPhoto[]
+  incidentPhotos      IncidentPhoto[]
+  costReceipts        DriverCost[]     @relation("CostReceipt")
+  costAgreements      DriverCost[]     @relation("CostAgreement")
+  salarySheets        SalarySheet[]
 
   @@index([organizationId, sha256])
 }
@@ -265,7 +416,8 @@ enum PlatformAccountStatus {
   CLOSED
 }
 
-/// One verified driver per app account. There is deliberately no "actual user" field.
+/// A courier ID belongs to one driver. Other drivers may work on it; that is written in AccountUse with dates,
+/// and it never decides who is paid: only the Driver Number does.
 model PlatformAccount {
   id           String                @id @default(cuid())
   companyId    String
@@ -284,8 +436,26 @@ model PlatformAccount {
   createdAt    DateTime              @default(now())
 
   payrollLines PayrollLine[]
+  uses         AccountUse[]
 
   @@unique([platformId, externalId])
+}
+
+/// Who really works on a courier ID, from when to when. Several people may use one ID at the same time.
+model AccountUse {
+  id        String          @id @default(cuid())
+  accountId String
+  account   PlatformAccount @relation(fields: [accountId], references: [id])
+  driverId  String
+  driver    Driver          @relation(fields: [driverId], references: [id])
+  startDate DateTime        @db.Date
+  endDate   DateTime?       @db.Date
+  note      String?
+  createdAt DateTime        @default(now())
+  createdBy String?
+
+  @@index([accountId])
+  @@index([driverId])
 }
 
 // ─── Vehicles ───────────────────────────────────────────────────────────────
@@ -319,6 +489,26 @@ model Vehicle {
   insurancePolicy    String?
   insuranceExpiry    DateTime?     @db.Date
   dailyRent          Decimal?      @db.Decimal(14, 2)
+  fuelType           String? // PETROL91, PETROL95, DIESEL, HYBRID, ELECTRIC
+  gearbox            String? // AUTO, MANUAL
+  ownership          String        @default("OWNED") // OWNED, RENTED, DRIVER
+  rentedFrom         String?
+  rentPerMonth       Decimal?      @db.Decimal(14, 2)
+  rentEnds           DateTime?     @db.Date
+  boughtOn           DateTime?     @db.Date
+  boughtFor          Decimal?      @db.Decimal(14, 2)
+  inspectionExpiry   DateTime?     @db.Date // periodic technical inspection
+  permitExpiry       DateTime?     @db.Date // operating card
+  odometerKm         Int? // the newest reading from a handover, a service or an edit
+  odometerAt         DateTime?
+  serviceEveryKm     Int?
+  serviceAtKm        Int? // next service
+  serviceAtDate      DateTime?     @db.Date
+  trackerId          String?
+  parkedAt           String?
+  keys               Int?
+  photoFileId        String?
+  extra              Json?
   status             VehicleStatus @default(AVAILABLE)
   notes              String?
   createdAt          DateTime      @default(now())
@@ -327,6 +517,7 @@ model Vehicle {
   assignments VehicleAssignment[]
   expenses    VehicleExpense[]
   cashEntries CashEntry[]
+  incidents   VehicleIncident[]
 
   @@unique([companyId, plateNumber])
 }
@@ -340,10 +531,14 @@ model VehicleAssignment {
   startDate DateTime  @db.Date
   endDate   DateTime? @db.Date
   dailyRent Decimal?  @db.Decimal(14, 2)
+  purpose   String? // WORK, REPLACEMENT, TRIAL, OTHER
+  returnBy  DateTime? @db.Date // when the car should come back
+  kmPerDay  Int? // agreed limit
   notes     String?
   createdAt DateTime  @default(now())
 
   handovers VehicleHandover[]
+  incidents VehicleIncident[]
 
   @@index([vehicleId, startDate])
   @@index([driverId, startDate])
@@ -370,6 +565,14 @@ model VehicleHandover {
   at           DateTime          @default(now())
   condition    VehicleCondition  @default(GOOD)
   odometerKm   Int?
+  fuel         Int? // eighths of a tank, 0 to 8
+  clean        String? // CLEAN, NORMAL, DIRTY
+  place        String?
+  parts        Json? // [{ key, label, labelAr, state }] state GOOD, MINOR, DAMAGED
+  items        Json? // [{ key, label, labelAr, ok }] what went with the car, or came back
+  marks        Json? // [{ id, x, y, kind, size, note, since }] damage on the drawing; id stays the same from handover to handover
+  driverSignId String?
+  staffSignId  String?
   note         String?
   createdById  String?
   createdBy    User?             @relation(fields: [createdById], references: [id])
@@ -387,8 +590,60 @@ model HandoverPhoto {
   fileId     String
   file       FileAsset       @relation(fields: [fileId], references: [id])
   position   Int             @default(0)
+  slot       String? // FRONT, BACK, LEFT, ... , mark:<id> for a damage close-up, or the id of an own photo place
+  label      String? // name of an own photo place at that moment
+  labelAr    String?
 
   @@index([handoverId])
+}
+
+enum IncidentKind {
+  ACCIDENT
+  FINE
+  BREAKDOWN
+  DAMAGE
+  THEFT
+}
+
+/// Something that happened with a car: when, where, who drove, the report number, and how it ended.
+model VehicleIncident {
+  id           String             @id @default(cuid())
+  vehicleId    String
+  vehicle      Vehicle            @relation(fields: [vehicleId], references: [id])
+  assignmentId String?
+  assignment   VehicleAssignment? @relation(fields: [assignmentId], references: [id])
+  driverId     String?
+  driver       Driver?            @relation(fields: [driverId], references: [id])
+  kind         IncidentKind
+  at           DateTime
+  place        String?
+  text         String?
+  reportNumber String? // Najm, police or fine number
+  fault        Int? // the driver's share of the fault, 0 to 100
+  claimNumber  String?
+  cost         Decimal?           @db.Decimal(14, 2) // what it cost or the fine itself; for information
+  charged      Decimal            @default(0) @db.Decimal(14, 2) // part put on the driver's account
+  chargeTxId   String?
+  injured      Boolean            @default(false)
+  closedAt     DateTime?
+  closedNote   String?
+  createdById  String?
+  createdAt    DateTime           @default(now())
+
+  photos IncidentPhoto[]
+
+  @@index([vehicleId, at])
+}
+
+model IncidentPhoto {
+  id         String          @id @default(cuid())
+  incidentId String
+  incident   VehicleIncident @relation(fields: [incidentId], references: [id])
+  fileId     String
+  file       FileAsset       @relation(fields: [fileId], references: [id])
+  position   Int             @default(0)
+
+  @@index([incidentId])
 }
 
 enum VehicleExpenseCategory {
@@ -418,6 +673,7 @@ model VehicleExpense {
   vatAmount      Decimal                @default(0) @db.Decimal(14, 2)
   vendor         String?
   description    String?
+  odometerKm     Int?
   chargeToDriver Decimal                @default(0) @db.Decimal(14, 2) // part recovered from the driver
   fileId         String?
   file           FileAsset?             @relation(fields: [fileId], references: [id])
@@ -492,13 +748,16 @@ model DriverTransaction {
   loan          Loan?              @relation(fields: [loanId], references: [id])
   payrollLineId String?
   payrollLine   PayrollLine?       @relation(fields: [payrollLineId], references: [id])
+  salaryLineId  String?
+  salaryLine    SalaryLine?        @relation(fields: [salaryLineId], references: [id])
   reversesId    String?            @unique
   reverses      DriverTransaction? @relation("Reversal", fields: [reversesId], references: [id])
   reversedBy    DriverTransaction? @relation("Reversal")
   createdAt     DateTime           @default(now())
   createdBy     String?
 
-  cashEntry CashEntry?
+  cashEntry   CashEntry?
+  salaryParts SalaryPaid[]
 
   @@index([driverId, date])
   @@index([companyId, type, date])
@@ -510,6 +769,7 @@ enum LoanType {
   LICENSE_FEE
   VISA_FEE
   OTHER
+  COST // the driver's part of a DriverCost
 }
 
 enum LoanStatus {
@@ -537,6 +797,7 @@ model Loan {
   createdBy            String?
 
   transactions DriverTransaction[]
+  cost         DriverCost?
 }
 
 // ─── Petty cash ─────────────────────────────────────────────────────────────
@@ -644,12 +905,139 @@ model CashEntry {
   reversesId       String?            @unique
   reverses         CashEntry?         @relation("CashReversal", fields: [reversesId], references: [id])
   reversedBy       CashEntry?         @relation("CashReversal")
+  driverCost       DriverCost?
   createdById      String?
   createdBy        User?              @relation(fields: [createdById], references: [id])
   createdAt        DateTime           @default(now())
 
   @@index([boxId, date])
   @@index([driverId])
+}
+
+// ─── Salaries from the company's own Excel ──────────────────────────────────
+
+enum SalarySheetStatus {
+  DRAFT // read and being checked; no driver's money has changed
+  POSTED // approved: on the drivers' accounts
+  CANCELLED // closed as a draft, or undone with opposite entries
+}
+
+/// One uploaded salary Excel. The file itself is kept as it was; nothing in it is ever changed here.
+model SalarySheet {
+  id             String            @id @default(cuid())
+  organizationId String
+  organization   Organization      @relation(fields: [organizationId], references: [id])
+  companyId      String
+  company        Company           @relation(fields: [companyId], references: [id])
+  period         String // YYYY-MM
+  status         SalarySheetStatus @default(DRAFT)
+  fileId         String
+  file           FileAsset         @relation(fields: [fileId], references: [id])
+  fileName       String
+  tabName        String
+  headerRow      Int
+  headers        Json // [{ col, text }]
+  columns        Json // which column holds what: { number, name, name2, courier, net, advance }
+  rowsTotal      Decimal           @db.Decimal(14, 2) // our own sum of the Net column
+  fileTotal      Decimal?          @db.Decimal(14, 2) // the total written in the Excel, when it has one
+  typedTotal     Decimal?          @db.Decimal(14, 2) // the total a person read from the Excel and typed
+  totalReason    String? // why a different total was accepted
+  note           String?
+  createdById    String
+  createdByName  String
+  createdAt      DateTime          @default(now())
+  postedById     String?
+  postedByName   String?
+  postedAt       DateTime?
+  cancelledBy    String?
+  cancelledAt    DateTime?
+  cancelReason   String?
+
+  rows  SalaryRow[]
+  lines SalaryLine[]
+
+  @@index([organizationId, period])
+  @@index([companyId, period])
+}
+
+/// One row of the Excel, exactly as it was read.
+model SalaryRow {
+  id         String      @id @default(cuid())
+  sheetId    String
+  sheet      SalarySheet @relation(fields: [sheetId], references: [id])
+  rowNo      Int // the row number in the Excel
+  numberText String? // what was written in the Driver Number column
+  name       String?
+  name2      String? // the courier account name, when somebody else worked on it
+  courierId  String?
+  net        Decimal?    @db.Decimal(14, 2) // empty when the amount could not be read
+  netText    String?
+  advance    Decimal?    @db.Decimal(14, 2) // already cut in the Excel
+  cells      Json // every filled cell: [{ h: heading, v: text }]
+  notes      Json // what the reader noticed: [{ code, ... }]
+  driverId   String?
+  driver     Driver?     @relation(fields: [driverId], references: [id])
+  matchedHow String? // NUMBER or PERSON
+  matchedBy  String?
+  skip       Boolean     @default(false) // a person said this is not a salary row
+  accepted   Json        @default("[]") // [{ code, by, at }] checks a person looked at and accepted
+
+  @@unique([sheetId, rowNo])
+  @@index([driverId])
+}
+
+/// The result for one driver in one sheet: what the Excel gives, what a person chose to take, what is paid.
+model SalaryLine {
+  id         String      @id @default(cuid())
+  sheetId    String
+  sheet      SalarySheet @relation(fields: [sheetId], references: [id])
+  driverId   String
+  driver     Driver      @relation(fields: [driverId], references: [id])
+  net        Decimal     @default(0) @db.Decimal(14, 2) // sum of this driver's rows
+  already    Decimal?    @db.Decimal(14, 2) // paid back inside the Excel (Advance column); empty = not answered yet
+  take       Decimal     @default(0) @db.Decimal(14, 2) // taken from this salary for what the driver owes
+  pay        Decimal     @default(0) @db.Decimal(14, 2) // to be paid, never below zero
+  owedBefore Decimal?    @db.Decimal(14, 2)
+  owedAfter  Decimal?    @db.Decimal(14, 2)
+  parts      Json        @default("[]") // [{ loanId | null, amount, text }] what the taken money pays back
+  decided    Boolean     @default(false) // a person chose the amount (also when it is zero)
+  decidedBy  String?
+  decidedAt  DateTime?
+  note       String?
+
+  transactions DriverTransaction[]
+  paid         SalaryPaid[]
+
+  @@unique([sheetId, driverId])
+  @@index([driverId])
+}
+
+/// Which payment paid which salary. A payment that is undone no longer counts.
+model SalaryPaid {
+  id            String            @id @default(cuid())
+  lineId        String
+  line          SalaryLine        @relation(fields: [lineId], references: [id])
+  transactionId String
+  transaction   DriverTransaction @relation(fields: [transactionId], references: [id])
+  amount        Decimal           @db.Decimal(14, 2)
+
+  @@index([lineId])
+  @@index([transactionId])
+}
+
+/// Every automatic copy of the whole system, and whether it could be read back.
+model BackupRun {
+  id        String   @id @default(cuid())
+  at        DateTime @default(now())
+  folder    String
+  second    String? // the second place, when one is set
+  secondOk  Boolean?
+  ok        Boolean
+  rows      Int      @default(0)
+  files     Int      @default(0)
+  sizeBytes BigInt   @default(0)
+  message   String?
+  byHand    Boolean  @default(false)
 }
 
 // ─── Payroll from app reports ───────────────────────────────────────────────

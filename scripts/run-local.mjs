@@ -5,6 +5,9 @@
  *   Windows: double-click start-windows.bat
  *   Any OS:  npm run local
  *   Sample company with made-up data: start-demo-windows.bat, or npm run local -- --demo
+ *   Put a daily copy back: restore-windows.bat, or npm run local -- --restore <folder of one day>
+ *
+ * Every day a full copy goes to local-data/backups. A second folder can be chosen in Settings.
  *
  * First run: creates .env, starts a private PostgreSQL database inside ./local-data (no install, no admin
  * rights), creates the tables and the owner login, asks for the rider documents folder to import, builds the
@@ -100,6 +103,21 @@ async function ensureDatabase(pg, name) {
   }
 }
 
+/** Before a copy is put back, today's data is only renamed. Nothing is deleted. */
+async function setAside(pg) {
+  const admin = pg.getPgClient();
+  await admin.connect();
+  try {
+    const old = `erp_before_${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}`;
+    await admin.query("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'erp'");
+    await admin.query(`ALTER DATABASE erp RENAME TO ${old}`);
+    say(`The data of now is kept in the database ${old}.`);
+  } finally {
+    await admin.end();
+  }
+  await ensureDatabase(pg, "erp");
+}
+
 async function startDatabase() {
   const { default: EmbeddedPostgres } = await import("embedded-postgres");
   const dir = path.join(DATA, "postgres");
@@ -139,10 +157,14 @@ async function main() {
     if (env.LOCAL_DB !== "embedded") throw new Error("The sample company needs the private database. Remove .env and start again.");
     Object.assign(env, { DATABASE_URL: `postgresql://erp:erp@localhost:${DB_PORT}/erp_demo?schema=public`, STORAGE_DIR: "./storage-demo", DEMO_MODE: "1", SEED_OWNER_EMAIL: "manager@rimal.example", SEED_OWNER_PASSWORD: "demo1234" });
   }
+  env.BACKUP_DIR ??= path.join(DATA, DEMO ? "backups-demo" : "backups");
+  const restore = DEMO ? undefined : argValue("restore");
+  if (process.argv.includes("--restore") && !(restore && existsSync(path.join(unquote(restore), "summary.json")))) throw new Error("This is not the folder of one day. It has summary.json and data.ndjson.gz inside.");
   let pg = null;
   if (env.LOCAL_DB === "embedded") {
     step("Starting the database");
     pg = await startDatabase();
+    if (restore) await setAside(pg);
   }
   const stop = async () => {
     if (pg) await pg.stop().catch(() => {});
@@ -153,8 +175,17 @@ async function main() {
 
   step("Preparing the tables");
   run("npx", ["prisma", "migrate", "deploy"], env);
-  // Some computers skip the install scripts of packages, so the database client is made here when it is missing.
-  if (!existsSync(path.join(ROOT, "node_modules", ".prisma", "client", "schema.prisma"))) run("npx", ["prisma", "generate"], env);
+  // The database client is made again after an update, and when a computer skipped the install scripts of packages.
+  const client = path.join(ROOT, "node_modules", ".prisma", "client", "schema.prisma");
+  const plain = (f) => readFileSync(f, "utf8").replace(/\s+/g, " ");
+  if (!existsSync(client) || plain(client) !== plain(path.join(ROOT, "prisma", "schema.prisma"))) run("npx", ["prisma", "generate"], env);
+
+  if (restore) {
+    step("Putting the copy back");
+    run("node", ["scripts/restore-backup.mjs", isWin ? `"${unquote(restore)}"` : unquote(restore)], env);
+    markDone("seed");
+    markDone("import");
+  }
 
   if (DEMO) {
     if (!done("demo")) {

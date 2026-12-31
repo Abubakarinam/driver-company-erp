@@ -8,24 +8,31 @@ import { loadDriver, type CarTime, type DriverFile } from "@/lib/drivers/view";
 import { fill, fmtDate, fmtMoment, fmtNumber, fmtPeriod, fmtPhone, plural, sar, type Locale } from "@/lib/format";
 import { getI18n } from "@/lib/i18n";
 import type { Dict } from "@/i18n";
+import { loadLists } from "@/lib/lists-db";
 import { Avatar } from "@/components/avatar";
 import { CarPicture } from "@/components/car-picture";
 import { CarButtons } from "@/components/cars/buttons";
+import { CompareButton } from "@/components/cars/compare";
+import { Incidents } from "@/components/cars/incidents";
+import { Terms } from "@/components/cars/detail";
 import { ConditionCard, CONDITION_TONE, PhotoStack } from "@/components/cars/condition";
+import { Costs } from "@/components/costs/list";
 import { InkFilter } from "@/components/cash/stamp";
 import { Copy } from "@/components/copy";
 import { ChargeButton, Statement, StatementLinks } from "@/components/drivers/account";
 import { STATUS_TONE } from "@/components/drivers/badge";
 import { Details } from "@/components/drivers/details";
 import { Apps, DriverButtons, ReviewNote } from "@/components/drivers/head";
+import { Gear } from "@/components/drivers/gear";
+import { MoveCard, StartMove } from "@/components/drivers/moves";
 import { Wallet } from "@/components/drivers/wallet";
-import { BankIcon, CaretDownIcon, CarProfileIcon, ClockCounterClockwiseIcon, HandArrowDownIcon, HandCoinsIcon, KeyIcon, MoneyWavyIcon } from "@/components/icons";
+import { BankIcon, CaretDownIcon, CarProfileIcon, ClockCounterClockwiseIcon, HandArrowDownIcon, HandCoinsIcon, KeyIcon, ListChecksIcon, MoneyWavyIcon, PlusIcon, PrinterIcon } from "@/components/icons";
 import { Plate } from "@/components/plate";
 import { QuickButton } from "@/components/quick/provider";
 import { BigMoney, Money } from "@/components/riyal";
 import { Chip, Empty, LinkTabs, Section } from "@/components/ui";
 
-const TABS = ["file", "money", "car", "pay", "history"] as const;
+const TABS = ["file", "money", "costs", "car", "work", "pay", "history"] as const;
 type Tab = (typeof TABS)[number];
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> };
 type Words = { d: DriverFile; t: Dict; locale: Locale };
@@ -41,8 +48,9 @@ export default async function DriverPage({ params, searchParams }: Props) {
   const [{ id }, { tab: asked }, { t, locale }] = await Promise.all([params, searchParams, getI18n()]);
   const d = await driverOf(id);
   if (!d) notFound();
-  const tabs = TABS.filter((x) => d.money || (x !== "money" && x !== "pay"));
+  const tabs = TABS.filter((x) => d.money || (x !== "money" && x !== "pay" && x !== "costs"));
   const tab: Tab = tabs.find((x) => x === asked) ?? "file";
+  const moving = d.moves.find((m) => !m.closedAt);
   const papers = d.slots.filter((s) => s.paper?.state === "expired" || (s.required && !s.paper)).length;
 
   return (
@@ -54,14 +62,38 @@ export default async function DriverPage({ params, searchParams }: Props) {
         label={d.name} className="mt-6 mb-5"
         items={tabs.map((x) => ({ href: x === "file" ? `/drivers/${d.id}` : `/drivers/${d.id}?tab=${x}`, on: x === tab, label: t.drivers.tabs[x], count: x === "file" && papers ? papers : undefined }))}
       />
+      {moving && tab !== "work" ? (
+        <Link href={`/drivers/${d.id}?tab=work`} className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-card bg-brand-soft px-5 py-4 font-[620] text-brand-text">
+          <ListChecksIcon size={25} weight="duotone" className="shrink-0" />
+          <span className="flex-1">{fill(t.drivers.moveOpen, { what: moving.kind === "JOIN" ? t.costs.join : t.costs.leave, done: moving.tasks.filter((x) => x.at).length, all: moving.tasks.length })}</span>
+          <span className="underline underline-offset-4">{t.drivers.moveShow}</span>
+        </Link>
+      ) : null}
       {tab === "file" ? (
         <div className="grid gap-8">
           <Wallet driverId={d.id} name={d.name} slots={d.slots} others={d.otherPapers} older={d.olderPapers} canEdit={user.can("documents.edit")} />
-          <Details d={d} t={t} locale={locale} />
-          <Apps driverId={d.id} apps={d.apps} canEdit={user.can("drivers.edit")} />
+          <Details d={d} t={t} locale={locale} own={(await loadLists(user.organizationId)).DRIVER_FIELD.filter((x) => x.on)} />
+          <Apps driverId={d.id} apps={d.apps} worksOn={d.worksOn} canEdit={user.can("drivers.edit")} />
         </div>
       ) : tab === "money" ? <MoneyTab d={d} t={t} locale={locale} canEdit={user.can("money.edit")} />
-      : tab === "car" ? <CarTab d={d} t={t} locale={locale} />
+      : tab === "costs" ? (
+        <>
+          <div className="mb-4 flex justify-end"><QuickButton q={{ kind: "cost", driverId: d.id }}><PlusIcon size={18} weight="bold" />{t.costs.add}</QuickButton></div>
+          <Costs list={d.costs ?? []} driverId={d.id} canEdit={user.can("money.edit")} />
+        </>
+      ) : tab === "work" ? (
+        <div className="grid gap-5">
+          {moving ? null : (
+            <section className="card flex flex-wrap items-center gap-x-6 gap-y-4 p-6 max-md:p-5">
+              <div className="min-w-[230px] flex-1"><h2 className="head text-[19px]">{t.drivers.moveNone}</h2><p className="max-w-[62ch] text-ink-2">{t.drivers.moveNoneText}</p></div>
+              {user.can("drivers.edit") ? (["JOIN", "LEAVE"] as const).filter((k) => (k === "JOIN" ? d.status === "ONBOARDING" || d.status === "EXITED" || !d.moves.length : d.status !== "EXITED")).map((k) => <StartMove key={k} kind={k} driverId={d.id} name={d.name} freelancer={d.kind === "FREELANCER"} iqamaEnds={d.slots.find((s) => s.type === "IQAMA")?.paper?.expires ?? null} className={k === "JOIN" ? "btn btn-ink" : "btn btn-plain"} />) : null}
+            </section>
+          )}
+          {d.moves.filter((m) => !m.closedAt).map((m) => <MoveCard key={m.id} m={m} driverId={d.id} name={d.name} car={d.carNow?.car.plate ?? null} canEdit={user.can("drivers.edit")} canMoney={user.can("money.edit")} minMonths={user.organization.iqamaMonths} />)}
+          <Gear driverId={d.id} name={d.name} gear={d.gear} canEdit={user.can("drivers.edit")} canMoney={user.can("money.edit")} />
+          {d.moves.filter((m) => m.closedAt).map((m) => <MoveCard key={m.id} m={m} driverId={d.id} name={d.name} car={null} canEdit={false} canMoney={false} minMonths={0} />)}
+        </div>
+      ) : tab === "car" ? <CarTab d={d} t={t} locale={locale} />
       : tab === "pay" ? <PayTab d={d} t={t} locale={locale} />
       : <HistoryTab d={d} t={t} locale={locale} />}
     </>
@@ -92,7 +124,7 @@ function Head({ d, t, locale, canEdit }: Words & { canEdit: boolean }) {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={`/files/${d.photoId}?w=480`} alt={d.name} className="aspect-[0.9] w-full rounded-[17px] bg-sunken object-cover object-top" />
             ) : <Avatar name={d.name} size={152} square className="mx-auto" />}
-            <p className="num mt-2.5 truncate text-[15px] font-[680]">{v.employeeCode ?? d.company.code}</p>
+            <p className="num tnum mt-2.5 truncate text-[17px] font-[700]">{d.number}</p>
             <p className="truncate pb-1 text-[13px] text-ink-2">{locale === "ar" && d.company.nameAr ? d.company.nameAr : d.company.name}</p>
           </div>
         </div>
@@ -104,6 +136,7 @@ function Head({ d, t, locale, canEdit }: Words & { canEdit: boolean }) {
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-2 max-md:justify-center">
             <Chip tone={STATUS_TONE[d.status]}>{t.labels.status[d.status]}</Chip>
+            <Chip tone="brand">{t.drivers.kinds[d.kind]}</Chip>
             {[v.city, v.nationality, v.occupationOnIqama].filter(Boolean).map((x) => <Chip key={x}>{x}</Chip>)}
           </div>
           <dl className="my-5 grid grid-cols-2 gap-x-6 gap-y-3 lg:grid-cols-3">
@@ -168,6 +201,7 @@ function MoneyTab({ d, t, locale, canEdit }: Words & { canEdit: boolean }) {
         <section className="card px-5 py-2.5">
           <dl>
             {line(t.money.pay, t.money.payHint, m.pay)}
+            {m.borrowedOpen > 0 ? line(t.money.borrowedOpen, t.money.borrowedHint, -m.borrowedOpen) : null}
             {m.loan || m.loans.some((l) => l.left) ? line(t.money.loans, t.money.loansHint, m.loan) : null}
             {line(fill(t.money.borrowedMonth, { period }), null, m.borrowed)}
             {line(fill(t.money.paidMonth, { period }), null, m.paid)}
@@ -197,7 +231,7 @@ function CarTab({ d, t, locale }: Words) {
   const latest = c?.checks.at(-1) ?? null;
   return (
     <div className="grid gap-5">
-      <Section title={t.drivers.carNow} action={c ? <CarButtons plate={c.car.plate} driver={d.name} assignmentId={c.id} /> : null}>
+      <Section title={t.drivers.carNow} action={c ? <CarButtons vehicleId={c.car.id} plate={c.car.plate} driver={d.name} assignmentId={c.id} /> : null}>
         {c ? (
           <>
             <div className="mb-6 flex flex-wrap items-center gap-x-7 gap-y-4 rounded-[20px] bg-raised px-6 py-5">
@@ -209,11 +243,13 @@ function CarTab({ d, t, locale }: Words) {
               <ConditionCard title={t.cars.whenGiven} c={c.given} plate={c.car.plate} />
               <ConditionCard title={t.cars.nowCondition} c={latest} plate={c.car.plate} empty={t.cars.noNewPhotos} />
             </div>
+            <div className="mt-6 flex flex-wrap items-center gap-2.5"><CompareButton c={c} className="btn btn-ink" /><Terms c={c} /></div>
           </>
         ) : (
           <Empty icon={CarProfileIcon} title={t.drivers.carNone} text={t.drivers.carNoneText} className="py-8">{d.status !== "EXITED" ? <CarButtons driverId={d.id} /> : null}</Empty>
         )}
       </Section>
+      <Section title={t.carMore.incidents}><Incidents list={d.incidents} by="driver" /></Section>
       <Section title={t.drivers.carBefore}>
         {d.carsBefore.length ? <ul className="divide-y divide-line">{d.carsBefore.map((x) => <Before key={x.id} c={x} t={t} locale={locale} />)}</ul> : <p className="text-ink-2">{t.drivers.carNever}</p>}
       </Section>
@@ -227,6 +263,7 @@ function Before({ c, t, locale }: { c: CarTime; t: Dict; locale: Locale }) {
       <CarPicture id={c.id} body={c.car.body} color={c.car.color} width={78} />
       <Link href={`/cars?car=${c.car.id}`} className="min-w-[190px] flex-1 leading-snug hover:underline"><span className="num block font-[640]">{c.car.plate}</span><span className="text-[14px] text-ink-2">{fmtDate(c.from, locale)} – {fmtDate(c.to, locale)} · {plural(t.common.days, c.days, locale)}</span></Link>
       {c.returned ? <Chip tone={CONDITION_TONE[c.returned.condition]}>{t.labels.condition[c.returned.condition]}</Chip> : null}
+      <CompareButton c={c} className="btn btn-quiet btn-sm" />
       <PhotoStack photos={[...(c.given?.photos ?? []), ...(c.returned?.photos ?? [])]} title={c.car.plate} />
     </li>
   );
@@ -234,11 +271,25 @@ function Before({ c, t, locale }: { c: CarTime; t: Dict; locale: Locale }) {
 
 function PayTab({ d, t, locale }: Words) {
   const p = t.payroll;
-  if (!d.pay?.length) return <div className="card"><Empty icon={MoneyWavyIcon} title={t.drivers.payEmpty} text={t.drivers.payEmptyText} /></div>;
+  if (!d.pay?.length && !d.salaries?.length) return <div className="card"><Empty icon={MoneyWavyIcon} title={t.drivers.payEmpty} text={t.drivers.payEmptyText} /></div>;
   const n = (v: unknown) => Number(v ?? 0);
   return (
     <div className="grid gap-3">
-      {d.pay.map((x) => {
+      {d.salaries?.length ? (
+        <ul className="card divide-y divide-line overflow-hidden">
+          {d.salaries.map((x) => (
+            <li key={x.id} className="grid grid-cols-[minmax(130px,1.3fr)_repeat(3,minmax(0,1fr))_auto_auto] items-center gap-4 px-6 py-3.5 max-md:grid-cols-[minmax(0,1fr)_auto_auto]">
+              <Link href={`/payroll/sheet/${x.sheetId}`} className="head text-[17px] hover:underline">{fmtPeriod(x.period, locale)}</Link>
+              <span className="max-md:hidden"><span className="block text-[13px] text-ink-3">{t.salary.salaryNet}</span><Money value={x.net} className={`font-[600] ${x.net < 0 ? "text-bad" : ""}`} /></span>
+              <span className="max-md:hidden"><span className="block text-[13px] text-ink-3">{t.salary.take}</span><Money value={x.take} className="font-[600]" /></span>
+              <span><span className="block text-[13px] text-ink-3">{t.salary.getsPaid}</span><Money value={x.pay} className="text-[18px] font-[700]" /></span>
+              <Chip tone={x.paid >= x.pay ? "good" : "warn"} className="max-md:hidden">{x.paid >= x.pay ? t.salary.allPaid : t.payroll.toPay}</Chip>
+              <a href={`/print/slip/${x.id}`} target="_blank" rel="noreferrer" aria-label={t.salary.slip} title={t.salary.slip} className="btn btn-quiet btn-icon btn-sm"><PrinterIcon size={19} weight="duotone" /></a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {(d.pay ?? []).map((x) => {
         const loans = Array.isArray(x.deductions.loans) ? (x.deductions.loans as { amount: number }[]).reduce((a, l) => a + n(l.amount), 0) : 0;
         const off: [string, number][] = [[p.penalties, n(x.deductions.penalties)], [p.cashHeld, n(x.deductions.cashHeld)], [p.carRent, n(x.deductions.carRent)], [p.loans, loans]];
         return (

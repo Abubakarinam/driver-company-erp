@@ -13,13 +13,18 @@ import { askForCash, cashInHand, closeBox, confirmCash, countBox, giveCash, NOTE
 import { addMonths, currentPeriod, isoDay, todayUTC } from "../../src/lib/dates";
 import { db } from "../../src/lib/db";
 import { fmtDate } from "../../src/lib/format";
-import { getBalances, giveLoan, recordSalaryPayment } from "../../src/lib/ledger";
+import { dueFor, getBalancesFor, giveLoan, recordCharge, recordSalaryPayment } from "../../src/lib/ledger";
 import { D } from "../../src/lib/money";
-import { importHungerStationReport, postPayrollRun } from "../../src/lib/payroll/service";
+import type { Mark } from "../../src/lib/cars/marks";
+import { addCost } from "../../src/lib/costs";
+import { startMove, tickTask } from "../../src/lib/costs/moves";
+import { BUILT_IN } from "../../src/lib/lists";
+import { owedTotal } from "../../src/lib/salary/check";
+import { acceptPoint, approveSheet, decide, owedNow, uploadSalarySheet } from "../../src/lib/salary/service";
 import { storeFile } from "../../src/lib/storage";
 import { card, carPhoto, portrait, receipt } from "./draw";
 import { DRIVERS, TEAM, type TeamKey } from "./people";
-import { demoReport, type DemoRider } from "./report";
+import { demoSheet, type SheetLine } from "./report";
 
 const ORG = "Rimal Riders";
 const PASSWORD = "demo1234";
@@ -29,6 +34,7 @@ const P = currentPeriod();
 const P1 = addMonths(P, -1);
 const P2 = addMonths(P, -2);
 const started = Date.now();
+const pair = (list: "PHOTO" | "ITEM" | "PART" | "GEAR", key: string) => { const [, label, labelAr] = BUILT_IN[list].find(([k]) => k === key)!; return { key, label, labelAr }; };
 const day = (n: number) => new Date(today.getTime() + n * DAY);
 /** Day `d` of a month, never after today. In a young month the days are pressed together. */
 const on = (period: string, d: number) => {
@@ -137,6 +143,8 @@ async function main() {
         bankName: "Sample Bank", iban: ibanOf(i), status: d.status ?? "ACTIVE", statusNote: d.status === "ON_LEAVE" ? "Yearly leave, back next month" : d.status === "EXITED" ? "Moved to another company" : null,
         nafathStatus: d.status === "ONBOARDING" ? "PENDING" : "DONE", joinDate: joined, exitDate: d.status === "EXITED" ? day(-94) : null, createdAt: new Date(joined.getTime() + 8 * 3_600_000),
         photoFileId: face ? await save(`${d.key}.jpg`, face) : null, emergencyContactName: i % 3 ? null : "Brother", emergencyContactPhone: i % 3 ? null : `+96652000${2200 + i}`,
+        languages: d.nationality === "Pakistan" ? "Urdu, English" : d.nationality === "Bangladesh" ? "Bengali, Arabic" : "Arabic, English", bloodGroup: ["O+", "A+", "B+", "AB+"][i % 4], uniformSize: ["M", "L", "XL"][i % 3], shift: ["Evening", "Full day"][i % 2], workArea: d.city === "Riyadh" ? ["Olaya", "Malaz", "Yasmin"][i % 3] : "Centre",
+        payMethod: i % 5 === 4 ? "CASH" : "BANK_TRANSFER", supervisorId: staff.supervisor.userId, contractEnd: d.contract ? day(d.contract) : null,
         needsReview: d.key === "tariq", reviewReason: d.key === "tariq" ? "The iqama photo is not clear. Take it again." : null,
         statusHistory: { create: [{ toStatus: "ONBOARDING", changedAt: new Date(joined.getTime() - 6 * DAY) }, ...(d.status === "ONBOARDING" ? [] : [{ fromStatus: "ONBOARDING" as const, toStatus: "ACTIVE" as const, changedAt: joined }]),
           ...(d.status === "ON_LEAVE" ? [{ fromStatus: "ACTIVE" as const, toStatus: "ON_LEAVE" as const, note: "Yearly leave, back next month", changedAt: day(-24) }] : []), ...(d.status === "EXITED" ? [{ fromStatus: "ACTIVE" as const, toStatus: "EXITED" as const, note: "Moved to another company", changedAt: day(-94) }] : [])] },
@@ -177,6 +185,9 @@ async function main() {
       data: {
         companyId: companies[company].id, plateNumber: plate, make, model, year, color, bodyType: body, registrationType: body === "PICKUP" || body === "VAN" ? "Transport" : "Private", seats: body === "MOTORCYCLE" ? 2 : 5,
         chassisNumber: `SAMPLE${String(100_000 + i * 311)}`, registrationExpiry: day(reg), insuranceExpiry: day(ins), insuranceCompany: "Sample Insurance", insurancePolicy: `P-${88_000 + i}`, dailyRent: body === "MOTORCYCLE" ? 12 : 26.67, createdAt: day(-390 + i),
+        fuelType: body === "PICKUP" ? "DIESEL" : "PETROL91", gearbox: body === "MOTORCYCLE" || body === "PICKUP" ? "MANUAL" : "AUTO", serviceEveryKm: 10_000, trackerId: `SMP-TRK-${2000 + i * 7}`, keys: 2, parkedAt: "Office",
+        inspectionExpiry: year < 2023 ? day(60 + i * 23) : null, permitExpiry: body === "VAN" || body === "PICKUP" ? day(140 + i) : null,
+        ...(i % 4 === 2 ? { ownership: "RENTED", rentedFrom: "Sample Car Rental", rentPerMonth: 1450, rentEnds: day(75 + i * 11) } : { ownership: "OWNED", boughtOn: day(-600 - i * 40), boughtFor: body === "MOTORCYCLE" ? 7900 : 41_000 + i * 900 }),
       },
     });
     cars.set(key, { id: c.id, plate, color, body });
@@ -190,24 +201,37 @@ async function main() {
   };
   const who = (k: string) => drivers.get(k)!.id;
 
-  const photos = async (key: CarKey, when: Date, damage: number, km: number, views: readonly ("side" | "other" | "front" | "rear" | "km")[] = ["side", "front", "rear", "km"]) => {
+  const photos = async (key: CarKey, when: Date, damage: number, km: number, views: readonly ("side" | "other" | "front" | "rear" | "km")[] = ["front", "rear", "other", "side", "km"]) => {
     const c = cars.get(key)!;
     const stamp = new Date(when.getTime() + 3 * 3_600_000).toISOString().slice(0, 16).replace("T", " ");
     const warm = when.getUTCHours() > 11;
-    return Promise.all(views.map(async (view) => save(`${c.plate}-${view}.jpg`, await jpeg(carPhoto({ body: c.body, color: c.color, plate: c.plate, view, damage, km, stamp, warm }), 960))));
+    const PLACE = { side: "RIGHT", other: "LEFT", front: "FRONT", rear: "BACK", km: "DASH" } as const;
+    return Promise.all(views.map(async (view) => {
+      const { key: slot, label, labelAr } = pair("PHOTO", PLACE[view]);
+      return { slot, label, labelAr, fileId: await save(`${c.plate}-${view}.jpg`, await jpeg(carPhoto({ body: c.body, color: c.color, plate: c.plate, view, damage, km, stamp, warm }), 960)) };
+    }));
   };
   type State = readonly [condition: "GOOD" | "MINOR" | "DAMAGED", km: number, note?: string];
-  const drive = (key: CarKey, driver: string, from: number, given: State, opts: { checks?: (readonly [day: number, ...State])[]; back?: readonly [day: number, ...State]; workshop?: boolean; charge?: number } = {}) => {
+  /** The same mark keeps its id, so the system knows since when it is there. */
+  const marksOf = (key: CarKey, s: State): Mark[] => {
+    const one = (id: string, zone: Mark["zone"], x: number, y: number, kind: Mark["kind"], size: Mark["size"], note: string | null = null): Mark => ({ id: `${key}-${id}`, zone, x, y, kind, size, note, since: null });
+    if (s[0] === "GOOD") return [];
+    const old = [one("door", "RIGHT", 0.56, 0.52, "SCRATCH", "S", s[0] === "MINOR" ? (s[2] ?? null) : null)];
+    return s[0] === "MINOR" ? old : [...old, one("bumper", "FRONT", 0.5, 0.74, "BROKEN", "L", "Bumper"), one("lamp", "FRONT", 0.2, 0.56, "CRACK", "M", "Right lamp")];
+  };
+  const drive = (key: CarKey, driver: string, from: number, given: State, opts: { terms?: { purpose?: string; returnBy?: Date; kmPerDay?: number }; checks?: (readonly [day: number, ...State])[]; back?: readonly [day: number, ...State]; workshop?: boolean; charge?: number } = {}) => {
     let assignmentId = "";
     const mark = { GOOD: 0, MINOR: 1, DAMAGED: 2 } as const;
-    const state = async (t: Date, s: State, views?: readonly ("side" | "other" | "front" | "rear" | "km")[]) => ({ at: t, condition: s[0], odometerKm: s[1], note: s[2], photoIds: await photos(key, t, mark[s[0]], s[1], views) });
+    const state = async (t: Date, s: State, views?: readonly ("side" | "other" | "front" | "rear" | "km")[]) => ({ at: t, condition: s[0], odometerKm: s[1], note: s[2], photos: await photos(key, t, mark[s[0]], s[1], views), marks: marksOf(key, s), fuel: 2 + ((s[1] + key.length) % 7), clean: s[0] === "GOOD" ? "CLEAN" : "NORMAL", place: "Office",
+      parts: ["TYRES", "BRAKES", "LIGHTS", "AC", "ENGINE", "GLASS", "SEATS", "BATTERY"].map((k, i) => ({ ...pair("PART", k), state: s[0] === "DAMAGED" && k === "LIGHTS" ? ("DAMAGED" as const) : s[1] > 60_000 && i === s[1] % 8 ? ("MINOR" as const) : ("GOOD" as const) })),
+      items: ["KEY", "KEY2", "REG", "INS", "SPARE", "JACK", "TRIANGLE", "EXT", "MATS", "HOLDER"].map((k) => ({ ...pair("ITEM", k), ok: !(k === "KEY2" && s[0] !== "GOOD") && !(k === "TRIANGLE" && s[0] === "DAMAGED") })) });
     at(day(from), 6 + (Math.abs(from) % 9), async (t) => {
-      assignmentId = (await giveCar(staff.supervisor, { vehicleId: cars.get(key)!.id, driverId: who(driver), ...(await state(t, given)) })).id;
+      assignmentId = (await giveCar(staff.supervisor, { vehicleId: cars.get(key)!.id, driverId: who(driver), ...opts.terms, ...(await state(t, given)) })).id;
     });
-    for (const [d, ...s] of opts.checks ?? []) at(day(d), 8, async (t) => checkCar(staff.supervisor, { assignmentId, ...(await state(t, s, ["side", "front", "km"])) }));
+    for (const [d, ...s] of opts.checks ?? []) at(day(d), 8, async (t) => checkCar(staff.supervisor, { assignmentId, ...(await state(t, s, ["front", "side", "km"])) }));
     if (opts.back) {
       const [d, ...s] = opts.back;
-      at(day(d), 13, async (t) => takeBackCar(staff.supervisor, { assignmentId, toWorkshop: opts.workshop ?? false, charge: opts.charge ? D(opts.charge) : null, ...(await state(t, s, ["side", "other", "front", "km"])) }));
+      at(day(d), 13, async (t) => takeBackCar(staff.supervisor, { assignmentId, toWorkshop: opts.workshop ?? false, charge: opts.charge ? D(opts.charge) : null, ...(await state(t, s, ["front", "rear", "other", "side", "km"])) }));
     }
   };
   drive("accent", "karim", -300, ["GOOD", 18_240], { back: [-95, "GOOD", 31_870] });
@@ -217,9 +241,9 @@ async function main() {
   drive("pegas", "mahmoud", -22, ["GOOD", 19_672]);
   drive("dzire", "biniam", -128, ["GOOD", 24_900], { checks: [[-11, "GOOD", 37_020]] });
   drive("sunny", "arjun", -141, ["MINOR", 71_300, "Scratch on the driver's door"]);
-  drive("rush", "yahya", -88, ["GOOD", 40_020], { checks: [[-3, "GOOD", 49_770]] });
+  drive("rush", "yahya", -88, ["GOOD", 40_020], { terms: { kmPerDay: 90 }, checks: [[-3, "GOOD", 49_770]] });
   drive("picanto", "hamza", -60, ["GOOD", 12_450]);
-  drive("i10", "bishal", -49, ["GOOD", 33_080]);
+  drive("i10", "bishal", -49, ["GOOD", 33_080], { terms: { purpose: "REPLACEMENT", returnBy: day(-2) } });
   drive("h1", "eltayeb", -210, ["GOOD", 88_000], { back: [-61, "MINOR", 97_350, "Mark on the back door"] });
   drive("hilux", "eltayeb", -60, ["MINOR", 104_220, "Old scratches on the side"]);
   drive("corolla", "bishal", -260, ["GOOD", 60_100], { back: [-120, "GOOD", 71_940] });
@@ -235,34 +259,91 @@ async function main() {
   loan("arjun", on(P2, 17), 2400, 400, P1, "Flight home in summer");
   loan("hamza", on(P1, 12), 1200, 300, P1, "Heavy licence course", "LICENSE_FEE");
 
-  // Payroll of the two months before this one
-  const riders = (company: "RML" | "WHA", seed: number): DemoRider[] => DRIVERS.filter((d) => d.app && d.company === company && d.status !== "ONBOARDING").map((d, i) => {
-    const k = (i * 37 + seed * 53) % 100;
-    const active = k > 12;
-    return { id: d.app!, name: d.en, iqama: drivers.get(d.key)!.iqama, orders: active ? 372 + k * 2 : 148 + k, km: active ? 1080 + k * 6.5 : 420 + k * 3, days: active ? 24 + (k % 6) : 12 + (k % 5), active, cash: (k * 7) % 620, declined: k % 4 === 0 ? 25 : 0, noShow: k % 9 === 0 ? 10 : 0, bonus: k % 5 === 0 ? 120 : 0 };
-  });
-  const payMonth = (codes: ("RML" | "WHA")[], period: string, postDay: Date, payDay: Date, skip: string[]) => {
-    at(postDay, 9, async () => {
-      for (const code of codes) {
-        const bytes = await demoReport(period, `${code.toLowerCase()}_riders`, riders(code, Number(period.slice(5))));
-        const run = await importHungerStationReport(staff.accountant, { companyId: companies[code].id, fileName: `hungerstation-${code.toLowerCase()}-${period}.xlsx`, bytes });
-        await postPayrollRun(staff.accountant, run.id);
-      }
+  // ─── Freelancers: no iqama, and they ride on the courier ID of somebody else ──
+  const free = [["bilal", "Bilal Shafiq", "بلال شفيق", "Pakistan", "sunil", "+966520007101"], ["moses", "Moses Kiptoo", "موسى كيبتو", "Kenya", "rafiq", "+966520007102"], ["adnan", "Adnan Haidar", null, "Syria", "mahmoud", null]] as const;
+  for (const [key, en, ar, nationality, owner, phone] of free) {
+    const f = await db.driver.create({ data: { companyId: companies.RML.id, kind: "FREELANCER", fullNameEn: en, fullNameAr: ar, nationality, phone, city: "Riyadh", status: "ACTIVE", joinDate: day(-70), createdAt: day(-70), payMethod: "CASH", referredBy: drivers.get(owner)!.name, supervisorId: staff.supervisor.userId, statusHistory: { create: { toStatus: "ACTIVE", changedAt: day(-70) } } } });
+    drivers.set(key, { id: f.id, name: en, iqama: "", app: drivers.get(owner)!.app });
+    const account = await db.platformAccount.findFirstOrThrow({ where: { driverId: who(owner) } });
+    await db.accountUse.create({ data: { accountId: account.id, driverId: f.id, startDate: day(-68), createdBy: staff.supervisor.name } });
+  }
+
+  // ─── The company's own salary Excel of the two months before this one ─────
+  const linesOf = async (company: "RML" | "WHA", seed: number, forget?: string): Promise<SheetLine[]> => {
+    const number = new Map((await db.driver.findMany({ select: { id: true, number: true } })).map((d) => [d.id, d.number]));
+    const own = DRIVERS.filter((d) => d.app && d.company === company && !["ONBOARDING", "EXITED", "ON_LEAVE"].includes(d.status ?? "ACTIVE")).map((d, i): SheetLine => {
+      const k = (i * 37 + seed * 53) % 100;
+      return { number: d.key === forget ? null : number.get(who(d.key))!, courier: d.app!, name: d.en, ...(free.some(([, , , , owner]) => owner === d.key) ? { days: 13, orders: 305 + (k % 20) } : { days: 22 + (k % 5), orders: 392 + k * 2 }), foodCut: k % 4 === 0 ? 40 : 0, ruleCut: k % 3 === 0 ? 150 : 0, fine: k % 7 === 0 ? 150 : 0, bonus: k % 5 === 0 ? 200 : 0 };
     });
-    at(payDay, 11, async (t) => {
-      for (const d of DRIVERS.filter((x) => codes.includes(x.company) && x.app && !skip.includes(x.key))) {
-        const { current } = await getBalances(who(d.key));
-        if (current.gt(0)) await db.$transaction((tx) => recordSalaryPayment(tx, staff.accountant, { driverId: who(d.key), amount: current, date: new Date(isoDay(t)), method: "BANK_TRANSFER", period, reference: `TRF-${period.replace("-", "")}` }));
+    const others = company === "RML" ? free.map(([key, en, , , owner], i): SheetLine => ({ number: number.get(who(key))!, courier: `${drivers.get(owner)!.app}-2`, name: drivers.get(owner)!.name, user: en, days: 12 + i * 2, orders: 170 + i * 45, bonus: 0 })) : [];
+    return [...own, ...others];
+  };
+  const payMonth = (company: "RML" | "WHA", period: string, when: Date, payDay: Date | null, skip: string[] = []) => {
+    at(when, 9, async (t) => {
+      const lines = await linesOf(company, Number(period.slice(5)), payDay ? undefined : "waqas");
+      const sheet = await uploadSalarySheet(staff.accountant, { companyId: companies[company].id, period, fileName: `salary-${company.toLowerCase()}-${period}.xlsx`, bytes: await demoSheet(fmtDate(`${period}-01`, "en", "medium").slice(3), lines) });
+      if (!payDay) return; // this one still waits for the choices of a person
+      const rows = await db.salaryRow.findMany({ where: { sheetId: sheet.id } });
+      for (const x of rows) for (const code of ["NAME_DIFFERENT", "ZERO", "NEGATIVE", "BIG", "SMALL", "TWICE", "LEFT", "PARTS_DIFFER"]) await acceptPoint(staff.accountant, x.id, code, true);
+      const seen = { drivers: 0, net: D(0), take: D(0), pay: D(0) };
+      for (const x of rows) {
+        const owed = await owedNow(db, x.driverId!);
+        const plan = owed.loans.reduce((a, l) => a.plus(l.monthly ? (l.monthly.lt(l.left) ? l.monthly : l.left) : 0), owed.current);
+        const max = x.net!.times(0.4).toDecimalPlaces(0);
+        const take = owedTotal(owed).lte(0) ? D(0) : plan.lt(max) ? plan : max;
+        await decide(staff.manager, sheet.id, [{ driverId: x.driverId!, already: null, take, note: take.lt(plan) ? "The rest next month" : null }]);
+        seen.drivers += 1; seen.net = seen.net.plus(x.net!); seen.take = seen.take.plus(take); seen.pay = seen.pay.plus(x.net!.minus(take));
       }
+      await approveSheet(staff.manager, sheet.id, seen);
+      await db.salarySheet.update({ where: { id: sheet.id }, data: { postedAt: new Date(t.getTime() + 5_400_000) } });
+    });
+    if (payDay) at(payDay, 11, async (t) => {
+      const ids = (await db.salaryLine.findMany({ where: { sheet: { period, companyId: companies[company].id, status: "POSTED" } }, select: { driverId: true } })).map((x) => x.driverId).filter((id) => !skip.some((k) => who(k) === id));
+      const due = await dueFor(ids, await getBalancesFor(ids));
+      for (const id of ids) if (due.get(id)!.salary.gt(0)) await db.$transaction((tx) => recordSalaryPayment(tx, staff.accountant, { driverId: id, amount: due.get(id)!.salary, date: new Date(isoDay(t)), method: "BANK_TRANSFER", period, reference: `TRF-${period.replace("-", "")}` }));
     });
   };
-  payMonth(["RML", "WHA"], P2, on(P1, 4), on(P1, 6), ["jamal"]);
-  payMonth(["RML"], P1, on(P, 4), on(P, 6), ["eltayeb", "yahya", "bishal", "hamza"]);
-  at(on(P, 8), 10, async () => {
-    const list = riders("WHA", 4);
-    const bytes = await demoReport(P1, "wha_riders", [...list, { ...list[0], id: "4400399", name: "Unknown rider", iqama: "2000009999", orders: 96, km: 260, days: 8, active: false, cash: 0, bonus: 0 }]);
-    await importHungerStationReport(staff.accountant, { companyId: companies.WHA.id, fileName: `hungerstation-wha-${P1}.xlsx`, bytes });
+  payMonth("RML", P2, on(P1, 4), on(P1, 6));
+  payMonth("WHA", P2, on(P1, 4), on(P1, 6), ["jamal"]);
+  payMonth("RML", P1, on(P, 4), on(P, 6), ["eltayeb", "yahya", "bishal", "hamza"]);
+  payMonth("WHA", P1, on(P, 28), null);
+
+  // ─── Costs for drivers, who pays them, joining and leaving ────────────────
+  const cost = (d: Date, key: string, type: string, label: string, total: number, driver = 0, plan: "ONCE" | "MONTHS" = "ONCE", months = 1, extra: Record<string, unknown> = {}) =>
+    at(d, 10, () => db.$transaction((tx) => addCost(tx, staff.manager, { driverId: who(key), type, label, date: new Date(isoDay(d)), total: D(total), driverPart: D(driver), otherPart: D(0), plan, months, firstPeriod: addMonths(isoDay(d).slice(0, 7), 1), from: "BANK_TRANSFER", ...extra })));
+  for (const [i, k] of ["imran", "mahmoud", "biniam", "arjun", "nabil", "waqas"].entries()) cost(day(-110 + i * 9), k, "TRANSFER_IN", "Transfer to our company", i === 3 ? 4000 : 2000);
+  cost(on(P2, 11), "rafiq", "IQAMA", "Iqama renewal", 163, 0, "ONCE", 1, { coversFrom: day(-68), coversTo: day(23) });
+  cost(on(P1, 7), "yahya", "WORK_PERMIT", "Work permit", 100);
+  cost(on(P1, 19), "bishal", "DRIVING_SCHOOL", "Driving school", 2500, 1250, "MONTHS", 5);
+  cost(on(P, 6), "jamal", "LICENSE", "Driving licence fee", 400, 200, "MONTHS", 2);
+  cost(on(P, 10), "sajid", "IQAMA", "Iqama renewal", 650);
+  cost(on(P, 15), "eltayeb", "PHONE", "Phone or SIM card", 450, 450, "MONTHS", 3);
+  at(day(-3), 9, async () => {
+    const m = await startMove(staff.supervisor, { driverId: who("tariq"), kind: "JOIN", way: "TRANSFER", date: day(-3), otherCompany: "Sample Transport Est.", transferNo: 1, iqamaExpiry: day(52) });
+    for (const k of ["IQAMA", "PASSPORT", "LICENSE"]) await tickTask(staff.supervisor, m.id, k, true);
+    await db.$transaction((tx) => addCost(tx, staff.manager, { driverId: who("tariq"), type: "TRANSFER_IN", label: "Transfer to our company", date: day(-2), total: D(2000), driverPart: D(0), otherPart: D(0), plan: "ONCE", from: "BANK_TRANSFER", moveId: m.id }));
   });
+  at(day(-6), 9, async () => {
+    const m = await startMove(staff.supervisor, { driverId: who("arjun"), kind: "LEAVE", way: "TRANSFER", date: day(24), otherCompany: "Sample Logistics Co.", transferNo: 2, note: "Moves closer to his brother" });
+    for (const k of ["NOTICE", "FINES"]) await tickTask(staff.supervisor, m.id, k, true);
+    await db.$transaction((tx) => addCost(tx, staff.manager, { driverId: who("arjun"), type: "TRANSFER_OUT", label: "Transfer to another company", date: day(-5), total: D(4000), driverPart: D(2000), otherPart: D(0), plan: "MONTHS", months: 2, firstPeriod: P, from: "BANK_TRANSFER", moveId: m.id, note: "Agreed: half and half" }));
+  });
+  for (const [i, d] of DRIVERS.filter((x) => !["ONBOARDING", "EXITED"].includes(x.status ?? "ACTIVE")).entries()) {
+    for (const [k, value] of [["UNIFORM", 120], ["BAG", 180], ...(i % 3 === 0 ? [["SIM", null], ["PHONE", 650]] : []), ...(i % 4 === 1 ? [["FUELCARD", null]] : [])] as [string, number | null][]) {
+      await db.driverGear.create({ data: { driverId: who(d.key), item: k, label: pair("GEAR", k).label, value, serial: k === "SIM" ? `0550000${100 + i}` : k === "PHONE" ? `SMP-IMEI-${7000 + i}` : null, givenAt: day(-100 + i), givenBy: staff.supervisor.name } });
+    }
+  }
+
+  // ─── Things that happened with cars ───────────────────────────────────────
+  const happened = (d: Date, key: CarKey, driver: string, data: Omit<Prisma.VehicleIncidentUncheckedCreateInput, "vehicleId" | "driverId" | "at">, charge = 0) => at(d, 15, async (t) => {
+    const c = cars.get(key)!;
+    const x = charge ? await db.$transaction((tx) => recordCharge(tx, staff.manager, { driverId: who(driver), type: data.kind === "FINE" ? "TRAFFIC_FINE" : "VEHICLE_DAMAGE", amount: charge, date: new Date(isoDay(d)), description: `${c.plate}: ${data.text}` })) : null;
+    const photo = data.kind === "ACCIDENT" ? await photos(key, t, 2, 83_000, ["front"]) : [];
+    await db.vehicleIncident.create({ data: { ...data, vehicleId: c.id, driverId: who(driver), at: t, charged: charge, chargeTxId: x?.id ?? null, createdById: staff.supervisor.userId, photos: { create: photo.map((p) => ({ fileId: p.fileId })) } } });
+  });
+  happened(day(-9), "corolla", "sajid", { kind: "ACCIDENT", place: "Exit 9, Riyadh", text: "Hit a wall while parking. Nobody else was there.", reportNumber: "NJM-SAMPLE-118", fault: 100, claimNumber: "CL-SAMPLE-41", cost: 1850 });
+  happened(day(-31), "sunny", "arjun", { kind: "BREAKDOWN", place: "Northern Ring Road", text: "Battery was empty. Jump start and a new battery.", cost: 340, closedAt: day(-30), closedNote: "New battery, works again" });
+  happened(day(-13), "yaris", "rafiq", { kind: "FINE", place: "King Fahd Road", text: "Speeding, camera", reportNumber: "SAMPLE-90071", cost: 150 }, 150);
 
   // ─── Petty cash ───────────────────────────────────────────────────────────
   const give = (to: TeamKey, period: string, d: Date, hour: number, amount: number, note: string, confirm = true) => {
@@ -382,14 +463,15 @@ async function main() {
 
   // Run everything in the right order, then give each row the time it is meant to have.
   events.sort((a, b) => a.at.getTime() - b.at.getTime());
-  const tables = ["AuditLog", "CashBox", "CashEntry", "CashHandover", "DriverTransaction", "Loan", "VehicleAssignment", "VehicleHandover", "VehicleExpense", "PayrollRun", "ImportBatch"];
+  const tables = ["AuditLog", "CashBox", "CashEntry", "CashHandover", "DriverTransaction", "Loan", "VehicleAssignment", "VehicleHandover", "VehicleExpense", "DriverCost", "DriverMove", "SalarySheet", "VehicleIncident"];
   for (const [i, e] of events.entries()) {
     const t0 = new Date();
     await e.run();
     const t = new Date(e.at.getTime() + i);
     await db.$transaction(tables.map((name) => db.$executeRawUnsafe(`UPDATE "${name}" SET "createdAt" = $1 WHERE "createdAt" >= $2`, t, t0)));
-    await db.payrollRun.updateMany({ where: { postedAt: { gte: t0 } }, data: { postedAt: t, approvedAt: t } });
   }
+  // A service that is close, one that is late, and the others somewhere in between.
+  for (const [i, v] of (await db.vehicle.findMany({ orderBy: { createdAt: "asc" } })).entries()) if (v.odometerKm) await db.vehicle.update({ where: { id: v.id }, data: { serviceAtKm: v.odometerKm + [6200, -340, 8100, 900, 4300][i % 5] } });
   await audit(db, { ...staff.owner, action: "update", entity: "Organization", data: { name: ORG } });
   console.log(`The sample company is ready: ${drivers.size} drivers, ${cars.size} cars, ${events.length} events.`);
   console.log(`Sign in as ${TEAM.map((t) => t.email).join(", ")} with the password ${PASSWORD}`);

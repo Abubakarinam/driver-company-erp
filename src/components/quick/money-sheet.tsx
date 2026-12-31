@@ -4,11 +4,12 @@ import { useState } from "react";
 import { spendAction } from "@/actions/cash";
 import { dayInRiyadh } from "@/lib/dates";
 import { fill, fmtPeriod, parseAmount, sar } from "@/lib/format";
+import { wordOf } from "@/lib/lists";
 import { AmountField, Check, Choice, Field, NoteField, SelectField, SheetForm, TextField } from "../form";
 import { useI18n } from "../i18n";
 import {
   BankIcon, CalendarBlankIcon, CarSimpleIcon, CaretDownIcon, DotsThreeIcon, DropIcon, GasPumpIcon, LightbulbIcon, LightningIcon, PackageIcon, ProhibitIcon, ScrollIcon,
-  ShieldCheckIcon, ShowerIcon, StampIcon, StorefrontIcon, TireIcon, VaultIcon, WarningIcon, WrenchIcon, type Icon,
+  ShieldCheckIcon, ShowerIcon, StampIcon, StorefrontIcon, TireIcon, VaultIcon, WarningIcon, WrenchIcon, type Icon, TagIcon,
 } from "../icons";
 import { FileField } from "../photos";
 import { Picker } from "../picker";
@@ -88,7 +89,7 @@ export function MoneySheet({ kind, open, onClose, driverId: presetDriver, vehicl
       {kind === "office" ? (
         <>
           <TextField label={f.what} name="description" placeholder={f.whatPlaceholder} autoComplete="off" />
-          <Choice name="category" label={f.category} columns={3} value={category} onChange={setCategory} options={OFFICE.map(([k, icon]) => ({ value: k, icon, label: t.labels.office[k as keyof typeof t.labels.office] }))} />
+          <Choice name="category" label={f.category} columns={3} value={category} onChange={setCategory} options={(o?.lists.OFFICE.filter((x) => x.on) ?? OFFICE.map(([key]) => ({ key, own: false, en: "", ar: "" }))).map((x) => ({ value: x.key, icon: OFFICE.find(([k]) => k === x.key)?.[1] ?? TagIcon, label: x.own ? wordOf(x, locale) : t.labels.office[x.key as keyof typeof t.labels.office] }))} />
         </>
       ) : null}
 

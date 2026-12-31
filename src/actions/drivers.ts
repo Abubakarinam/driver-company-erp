@@ -1,6 +1,6 @@
 "use server";
 
-import type { DriverStatus, NafathStatus } from "@prisma/client";
+import type { DriverStatus, NafathStatus, Prisma } from "@prisma/client";
 import { audit } from "@/lib/audit";
 import { flag, oneOf, opt, optDay, run, str, type Result } from "@/lib/actions";
 import { normalisePhone } from "@/lib/auth";
@@ -41,6 +41,16 @@ export async function saveDriverAction(fd: FormData): Promise<Result<{ id: strin
       const taken = await db.driver.findFirst({ where: { iqamaNumber, company: { organizationId }, NOT: { id: id ?? "" } } });
       if (taken) throw new UserError("iqamaTaken", { name: taken.fullNameEn });
     }
+    const mobile = phone(fd, "phone");
+    if (mobile && !flag(fd, "phoneOk") && mobile !== before?.phone) {
+      const twin = await db.driver.findFirst({ where: { phone: mobile, status: { not: "EXITED" }, company: { organizationId }, NOT: { id: id ?? "" } } });
+      if (twin) throw new UserError("phoneUsed", { name: twin.fullNameEn });
+    }
+    const supervisorId = opt(fd, "supervisorId");
+    if (supervisorId && !(await db.user.count({ where: { id: supervisorId, organizationId } }))) throw new UserError("generic");
+    // Fields the company added itself. A field that was switched off later keeps its old value.
+    const extra: Record<string, string> = { ...((before?.extra ?? {}) as Record<string, string>) };
+    for (const [k, v] of fd.entries()) if (k.startsWith("x:") && typeof v === "string") { if (v.trim()) extra[k.slice(2)] = v.trim().slice(0, 500); else delete extra[k.slice(2)]; }
     const iban = str(fd, "iban") ? cleanIban(str(fd, "iban")) : null;
     if (str(fd, "iban") && !iban) throw new UserError("ibanFormat");
     const photo = await saveUpload(organizationId, fd.get("photo"));
@@ -57,7 +67,18 @@ export async function saveDriverAction(fd: FormData): Promise<Result<{ id: strin
       gender: opt(fd, "gender"),
       occupationOnIqama: opt(fd, "occupationOnIqama"),
       passportNumber: opt(fd, "passportNumber")?.toUpperCase() ?? null,
-      phone: phone(fd, "phone"),
+      phone: mobile,
+      kind: oneOf(fd, "kind", ["KAFALA", "FREELANCER"] as const, before?.kind ?? "KAFALA"),
+      workArea: opt(fd, "workArea"),
+      shift: opt(fd, "shift"),
+      contractEnd: optDay(fd, "contractEnd"),
+      payMethod: opt(fd, "payMethod"),
+      referredBy: opt(fd, "referredBy"),
+      supervisorId,
+      languages: opt(fd, "languages"),
+      bloodGroup: opt(fd, "bloodGroup"),
+      uniformSize: opt(fd, "uniformSize"),
+      extra: extra as Prisma.InputJsonValue,
       whatsapp: phone(fd, "whatsapp"),
       email: opt(fd, "email"),
       city: opt(fd, "city"),
@@ -114,7 +135,7 @@ export async function markCheckedAction(driverId: string): Promise<Result> {
   });
 }
 
-/** One app account belongs to one driver. The same ID can never be put on a second driver. */
+/** One courier ID is written on the driver who owns it. Who else works on it is kept beside it (AccountUse). */
 export async function addAppAccountAction(fd: FormData): Promise<Result> {
   return run("drivers.edit", async (c) => {
     const organizationId = c.actor.organizationId;

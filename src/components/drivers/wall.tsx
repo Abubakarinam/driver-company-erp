@@ -11,7 +11,7 @@ import { Money } from "../riyal";
 import { Chip, Empty } from "../ui";
 import { Badge, PaperBar, paperText, STATUS_TONE } from "./badge";
 
-export const SHOWS = ["working", "owing", "papers", "review", "noCar", "left", "all"] as const;
+export const SHOWS = ["working", "owing", "papers", "review", "noCar", "kafala", "freelance", "left", "all"] as const;
 export type Show = (typeof SHOWS)[number];
 const SORTS = ["name", "owes", "papers", "newest"] as const;
 type Sort = (typeof SORTS)[number];
@@ -22,6 +22,8 @@ const TEST: Record<Show, (d: DriverRow) => boolean> = {
   papers: (d) => d.status !== "EXITED" && d.expired + d.soon + d.missing > 0,
   review: (d) => d.review,
   noCar: (d) => d.status !== "EXITED" && !d.car,
+  kafala: (d) => d.status !== "EXITED" && d.kind === "KAFALA",
+  freelance: (d) => d.status !== "EXITED" && d.kind === "FREELANCER",
   left: (d) => d.status === "EXITED",
   all: () => true,
 };
@@ -47,7 +49,7 @@ export function DriverWall({ drivers, first, view: firstView, companies }: { dri
   const count = (s: Show) => inCompany.filter(TEST[s]).length;
   const list = useMemo(
     () => inCompany
-      .filter((d) => (q ? true : TEST[show](d)) && (!q || matches([d.name, d.nameAr, d.iqama, d.phone, d.phone?.replace(/^\+966/, "0"), d.code, d.city, d.car?.plate, d.car?.plate.replace(/\s/g, ""), ...d.apps].filter(Boolean).join(" "), q)))
+      .filter((d) => (q ? true : TEST[show](d)) && (!q || matches([d.number, d.number.replace(/\D/g, ""), d.name, d.nameAr, d.iqama, d.phone, d.phone?.replace(/^\+966/, "0"), d.code, d.city, d.car?.plate, d.car?.plate.replace(/\s/g, ""), ...d.apps].filter(Boolean).join(" "), q)))
       .sort(ORDER[sort]),
     [inCompany, q, show, sort],
   );
@@ -127,10 +129,10 @@ function Table({ list }: { list: DriverRow[] }) {
                 <td>
                   <span className="flex items-center gap-3">
                     <Avatar name={d.name} photoId={d.photoId} size={40} />
-                    <span className="min-w-0"><a href={`/drivers/${d.id}`} onClick={(e) => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); router.push(`/drivers/${d.id}`); } }} className="block font-[610] hover:underline">{name}</a><span className="block text-[13px] text-ink-3">{[d.company, d.city].filter(Boolean).join(" · ")}</span></span>
+                    <span className="min-w-0"><a href={`/drivers/${d.id}`} onClick={(e) => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); router.push(`/drivers/${d.id}`); } }} className="block font-[610] hover:underline">{name}</a><span className="block text-[13px] text-ink-3">{[d.number, d.city].filter(Boolean).join(" · ")}</span></span>
                   </span>
                 </td>
-                <td><span className="num tnum">{d.iqama ?? "—"}</span></td>
+                <td>{d.iqama ? <span className="num tnum">{d.iqama}</span> : <span className="text-ink-3">{t.drivers.kinds[d.kind]}</span>}</td>
                 <td><span className="num tnum">{d.phone ? fmtPhone(d.phone) : "—"}</span></td>
                 <td>{d.car ? <span className="num font-[590]">{d.car.plate}</span> : <span className="text-ink-3">{t.drivers.noCar}</span>}</td>
                 <td><span className="grid w-[124px] gap-1.5"><PaperBar papers={d.papers} t={t} /><span className={`text-[13px] ${p.tone === "bad" ? "text-bad" : p.tone === "warn" ? "text-warn" : "text-ink-2"}`}>{p.text}</span></span></td>

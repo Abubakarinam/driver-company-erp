@@ -156,8 +156,48 @@ export async function recordSalaryPayment(
       createdBy: actor.userId,
     },
   });
+  await markSalaryPaid(tx, d.id, t.id, amount);
   await audit(tx, { ...actor, action: "salary", entity: "Driver", entityId: d.id, data: { name: d.fullNameEn, amount: amount.toFixed(2) } });
   return t;
+}
+
+/** Approved salaries that are not fully paid yet, oldest month first. Payments that were undone do not count. */
+export async function unpaidSalaries(driverIds: string[], client: Tx | typeof db = db) {
+  const lines = await client.salaryLine.findMany({
+    where: { driverId: { in: driverIds }, pay: { gt: 0 }, sheet: { status: "POSTED" } },
+    select: { id: true, driverId: true, pay: true, sheet: { select: { id: true, period: true, postedAt: true } }, paid: { where: { transaction: { reversedBy: null } }, select: { amount: true } } },
+    orderBy: [{ sheet: { period: "asc" } }, { sheet: { postedAt: "asc" } }],
+  });
+  return lines.map((l) => ({ id: l.id, driverId: l.driverId, period: l.sheet.period, sheetId: l.sheet.id, left: l.paid.reduce((a, p) => a.minus(p.amount), D(l.pay)) })).filter((l) => l.left.gt(0));
+}
+
+/** A payment pays the oldest open salary first. What is more than all salaries stays on the driver's account. */
+async function markSalaryPaid(tx: Tx, driverId: string, transactionId: string, amount: Prisma.Decimal) {
+  let rest = amount;
+  for (const l of await unpaidSalaries([driverId], tx)) {
+    const v = Prisma.Decimal.min(rest, l.left);
+    if (v.lte(0)) break;
+    await tx.salaryPaid.create({ data: { lineId: l.id, transactionId, amount: v } });
+    rest = rest.minus(v);
+  }
+}
+
+export interface Due {
+  /** Approved salary that was not paid yet. */
+  salary: Prisma.Decimal;
+  /** What to pay the driver now. An approved salary is paid as it was decided, also when the driver still owes money. */
+  pay: Prisma.Decimal;
+}
+
+/** What the company has to pay now. Money that a driver still owes is only taken when a person decided it. */
+export async function dueFor(driverIds: string[], balances?: Map<string, Balances>, client: Tx | typeof db = db): Promise<Map<string, Due>> {
+  const [b, open] = await Promise.all([balances ?? getBalancesFor(driverIds), unpaidSalaries(driverIds, client)]);
+  const map = new Map<string, Due>();
+  for (const id of driverIds) {
+    const salary = open.filter((l) => l.driverId === id).reduce((a, l) => a.plus(l.left), D(0));
+    map.set(id, { salary, pay: Prisma.Decimal.max(salary, b.get(id)?.current ?? 0, 0) });
+  }
+  return map;
 }
 
 export interface LoanInput {
@@ -224,7 +264,7 @@ export async function loanOutstanding(loanId: string, client: Tx | typeof db = d
 export async function repayLoan(
   tx: Tx,
   actor: Actor,
-  input: { loanId: string; amount: Prisma.Decimal.Value; date: Date; method: "DEDUCTION" | "CASH" | "BANK_TRANSFER"; period?: string; payrollLineId?: string; description?: string },
+  input: { loanId: string; amount: Prisma.Decimal.Value; date: Date; method: "DEDUCTION" | "CASH" | "BANK_TRANSFER"; period?: string; payrollLineId?: string; salaryLineId?: string; description?: string },
 ) {
   const loan = await tx.loan.findFirst({ where: { id: input.loanId, company: { organizationId: actor.organizationId } } });
   if (!loan) throw new UserError("loanNotFound");
@@ -241,6 +281,7 @@ export async function repayLoan(
     description: input.description || null,
     loanId: loan.id,
     payrollLineId: input.payrollLineId ?? null,
+    salaryLineId: input.salaryLineId ?? null,
     createdBy: actor.userId,
   };
   const transaction = await tx.driverTransaction.create({ data: { ...common, account: "LOAN", amount } });
@@ -281,7 +322,7 @@ export async function reverseTransaction(tx: Tx, actor: Actor, transactionId: st
   if (!t) throw new UserError("entryNotFound");
   if (t.type === "REVERSAL") throw new UserError("cannotReverse");
   if (t.reversedBy) throw new UserError("alreadyReversed");
-  if (t.payrollLineId) throw new UserError("payrollReverse");
+  if (t.payrollLineId || t.salaryLineId) throw new UserError("payrollReverse");
   if (t.type === "LOAN_DISBURSEMENT" && t.loanId) {
     const repaid = await tx.driverTransaction.count({ where: { loanId: t.loanId, type: "LOAN_REPAYMENT", reversedBy: null } });
     if (repaid) throw new UserError("loanPartlyRepaid");

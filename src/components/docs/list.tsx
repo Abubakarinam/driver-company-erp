@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
 import { fill, fmtDate, fmtHijri, fmtPeriod, ltr, matches, plural } from "@/lib/format";
 import { paperName, timeLeft } from "@/lib/paper-words";
-import type { PaperRow } from "@/lib/papers";
+import type { CarPaperKey, PaperRow } from "@/lib/papers";
 import { Avatar } from "../avatar";
 import { CarPicture } from "../car-picture";
 import { useI18n } from "../i18n";
@@ -95,7 +95,7 @@ export function PaperList({ papers, first, months }: { papers: PaperRow[]; first
 
       {o ? (
         <div key={open.n} className="contents">
-          {o.owner === "car" ? <CarPaperSheet open={open.on} onClose={close} vehicleId={o.ownerId} plate={o.name} paper={o.paper as "registration" | "insurance"} />
+          {o.owner === "car" ? <CarPaperSheet open={open.on} onClose={close} vehicleId={o.ownerId} plate={o.name} paper={o.paper as CarPaperKey} />
           : <DocumentSheet
               open={open.on} onClose={close} driverId={o.ownerId} type={o.doc ? undefined : (o.paper as DocKey)} renew={Boolean(o.doc && o.expires)}
               doc={o.doc ? { id: o.doc.id, type: o.paper as DocKey, number: o.number, issueDate: o.issued ?? "", expiryDate: o.expires ?? "", notes: o.doc.notes, verified: o.verified, fileId: o.doc.front?.id ?? null, backFileId: o.doc.back?.id ?? null } : undefined}

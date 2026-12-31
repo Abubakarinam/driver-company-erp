@@ -17,7 +17,7 @@ export interface ActivityItem {
 /** Entries that name an amount. Accounts that see no money do not see them. */
 const MONEY: Prisma.AuditLogWhereInput = {
   OR: [
-    { entity: "Cash" }, { entity: "PayrollRun" }, { entity: "Vehicle", action: "cost" }, { entity: "Driver", action: { in: ["lend", "salary", "charge", "undo", "repay"] } },
+    { entity: "Cash" }, { entity: "PayrollRun" }, { entity: "SalarySheet" }, { entity: "Vehicle", action: "cost" }, { entity: "Driver", action: { in: ["lend", "salary", "charge", "undo", "repay", "cost", "costUndo"] } },
   ],
 };
 
@@ -41,7 +41,7 @@ export function activityText(key: string, data: Prisma.JsonValue, t: Dict, local
 }
 
 const HREF: Record<string, (id: string) => string> = {
-  Driver: (id) => `/drivers/${id}`, Document: (id) => `/drivers/${id}`, AppAccount: (id) => `/drivers/${id}`, Vehicle: (id) => `/cars?car=${id}`, PayrollRun: (id) => `/payroll/${id}`,
+  Driver: (id) => `/drivers/${id}`, Document: (id) => `/drivers/${id}`, AppAccount: (id) => `/drivers/${id}`, Vehicle: (id) => `/cars?car=${id}`, PayrollRun: (id) => `/payroll/${id}`, SalarySheet: (id) => `/payroll/sheet/${id}`,
 };
 
 export async function loadActivity(user: CurrentUser, t: Dict, locale: Locale, o: { where?: Prisma.AuditLogWhereInput; take?: number; before?: string } = {}): Promise<ActivityItem[]> {

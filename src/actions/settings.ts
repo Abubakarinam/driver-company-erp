@@ -8,6 +8,8 @@ import { db } from "@/lib/db";
 import { UserError } from "@/lib/errors";
 import { cleanIban } from "@/lib/iban";
 import { DEFAULT_HS_CONFIG, type HsPayConfig } from "@/lib/payroll/hungerstation";
+import { BUILT_IN, LISTS } from "@/lib/lists";
+import { backupNow, tryFolder } from "@/lib/backup";
 import { saveUpload } from "@/lib/storage";
 
 export async function saveLookAction(fd: FormData): Promise<Result> {
@@ -77,5 +79,52 @@ export async function addAppAction(fd: FormData): Promise<Result> {
     await db.platform.create({ data: { organizationId: c.actor.organizationId, code, name } });
     await audit(db, { ...c.actor, action: "update", entity: "Organization", entityId: c.actor.organizationId, data: { name } });
     return { message: c.t.settings.done.app };
+  });
+}
+
+/** One of the company's own lists: what is on, what is a must, and own entries. Entries are switched off, never deleted, because old records use them. */
+export async function saveListAction(fd: FormData): Promise<Result> {
+  return run("settings.manage", async (c) => {
+    const list = oneOf(fd, "list", LISTS);
+    const organizationId = c.actor.organizationId;
+    const built = new Set(BUILT_IN[list].map(([k]) => k));
+    const stored = new Set((await db.listItem.findMany({ where: { organizationId, list }, select: { key: true } })).map((x) => x.key));
+    const [on, must] = [new Set(fd.getAll("on").map(String)), new Set(fd.getAll("must").map(String))];
+    await db.$transaction(async (tx) => {
+      for (const [position, key] of fd.getAll("key").map(String).slice(0, 200).entries()) {
+        const own = !built.has(key);
+        if (own && !stored.has(key)) continue; // only entries that belong to this company
+        const label = own ? str(fd, `en:${key}`) || str(fd, `ar:${key}`) : null;
+        if (own && !label) throw new UserError("nameRequired");
+        const data = { active: on.has(key), must: must.has(key), position, label, labelAr: own ? opt(fd, `ar:${key}`) : null };
+        await tx.listItem.upsert({ where: { organizationId_list_key: { organizationId, list, key } }, create: { organizationId, list, key, ...data }, update: data });
+      }
+      const [ens, ars] = [fd.getAll("newEn").map((x) => String(x).trim()), fd.getAll("newAr").map((x) => String(x).trim())];
+      for (const [i, en] of ens.slice(0, 40).entries()) {
+        const label = en || ars[i];
+        if (label) await tx.listItem.create({ data: { organizationId, list, key: `own_${crypto.randomUUID().slice(0, 12)}`, label: label.slice(0, 80), labelAr: ars[i]?.slice(0, 80) || null, position: 500 + i } });
+      }
+      await audit(tx, { ...c.actor, action: "save", entity: "List", entityId: list, data: { list } });
+    });
+    return { message: c.t.settings.done.saved };
+  });
+}
+
+export async function backupNowAction(): Promise<Result> {
+  return run("settings.manage", async (c) => {
+    const r = await backupNow(true);
+    if (!r.ok) throw new UserError("backupFailed", { why: r.message ?? "" });
+    return { message: c.t.settings.copy.done };
+  });
+}
+
+export async function saveBackupPathAction(fd: FormData): Promise<Result> {
+  return run("settings.manage", async (c) => {
+    const path = opt(fd, "path");
+    if (path && !/^([A-Za-z]:[\\/]|\/|\\\\)/.test(path)) throw new UserError("backupWhole");
+    if (path) await tryFolder(path).catch((e: Error) => { throw new UserError("backupPath", { why: e.message }); });
+    await db.organization.update({ where: { id: c.actor.organizationId }, data: { backupPath: path } });
+    await audit(db, { ...c.actor, action: "update", entity: "Organization", entityId: c.actor.organizationId, data: { backupPath: path ?? "" } });
+    return { message: c.t.settings.done.saved };
   });
 }

@@ -5,7 +5,7 @@ import { isValidPeriod } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { UserError } from "@/lib/errors";
 import { fill, fmtPeriod, plural } from "@/lib/format";
-import { getBalancesFor, recordSalaryPayment } from "@/lib/ledger";
+import { dueFor, recordSalaryPayment } from "@/lib/ledger";
 import { cancelPayrollRun, importHungerStationReport, linkRiderAndRecalculate, postPayrollRun, recalculatePayrollRun } from "@/lib/payroll/service";
 
 export async function importPayrollAction(fd: FormData): Promise<Result<{ id: string }>> {
@@ -55,8 +55,8 @@ export async function paySalariesAction(fd: FormData): Promise<Result> {
     const date = day(fd, "date");
     const method = oneOf(fd, "method", ["BANK_TRANSFER", "WPS", "CASH"] as const);
     const known = await db.driver.findMany({ where: { id: { in: ids }, company: { organizationId: c.actor.organizationId } }, select: { id: true } });
-    const balances = await getBalancesFor(known.map((d) => d.id));
-    const due = known.map((d) => ({ id: d.id, pay: balances.get(d.id)!.current })).filter((d) => d.pay.gt(0));
+    const balances = await dueFor(known.map((d) => d.id));
+    const due = known.map((d) => ({ id: d.id, pay: balances.get(d.id)!.pay })).filter((d) => d.pay.gt(0));
     if (!due.length) throw new UserError("nothingToPay");
     const total = due.reduce((a, d) => a.plus(d.pay), due[0].pay.minus(due[0].pay));
     if (!total.equals(shown)) throw new UserError("payChanged");

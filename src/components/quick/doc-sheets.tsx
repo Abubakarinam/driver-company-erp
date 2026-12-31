@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { addDocumentAction, addManyDocumentsAction, renewCarPaperAction, updateDocumentAction } from "@/actions/docs";
 import { fill, fmtHijri, plural } from "@/lib/format";
 import { classifyDocumentFile } from "@/lib/importers/classify";
+import { paperName } from "@/lib/paper-words";
+import type { CarPaperKey } from "@/lib/papers";
 import { Check, NoteField, SelectField, SheetForm, TextField } from "../form";
 import { useI18n } from "../i18n";
 import { FilePdfIcon, UploadSimpleIcon } from "../icons";
@@ -125,15 +127,15 @@ export function ManyDocumentsSheet({ open, onClose, driverId, files: first }: { 
   );
 }
 
-export function CarPaperSheet({ open, onClose, vehicleId, plate, paper }: { open: boolean; onClose: () => void; vehicleId: string; plate: string; paper: "registration" | "insurance" }) {
+export function CarPaperSheet({ open, onClose, vehicleId, plate, paper }: { open: boolean; onClose: () => void; vehicleId: string; plate: string; paper: CarPaperKey }) {
   const { t } = useI18n();
-  const name = paper === "registration" ? t.docs.registration : t.docs.insurance;
+  const name = paperName(paper, t);
   return (
     <SheetForm open={open} onClose={onClose} box title={fill(t.docs.renewTitle, { name })} sub={plate} action={renewCarPaperAction} submit={t.common.save}>
       <input type="hidden" name="vehicleId" value={vehicleId} />
       <input type="hidden" name="paper" value={paper} />
       <TextField label={t.docs.expires} name="expiryDate" type="date" />
-      <TextField label={t.docs.number} name="number" ltr optional />
+      {paper === "registration" || paper === "insurance" ? <TextField label={t.docs.number} name="number" ltr optional /> : null}
     </SheetForm>
   );
 }

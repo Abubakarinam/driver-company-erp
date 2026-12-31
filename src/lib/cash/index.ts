@@ -187,123 +187,131 @@ export type SpendInput = { amount: Prisma.Decimal; date: Date; description?: str
   | { kind: "DRIVER_BORROWED"; driverId: string; monthlyInstalment?: Prisma.Decimal | null; firstMonth?: string }
   | { kind: "DRIVER_SALARY"; driverId: string; period?: string }
   | { kind: "DRIVER_REPAID"; driverId: string; loanId?: string | null }
-  | { kind: "OFFICE"; category: string }
+  | { kind: "OFFICE"; category: string; driverId?: string }
   | { kind: "VEHICLE"; vehicleId: string; category: VehicleExpenseCategory; chargeDriverId?: string | null; chargeAmount?: Prisma.Decimal | null }
 );
 
 /** Records one thing the box was used for, together with its matching entry on the driver or the car. */
-export async function spend(actor: CashActor, input: SpendInput) {
+export const spend = (actor: CashActor, input: SpendInput) => db.$transaction((tx) => spendIn(tx, actor, input));
+
+/** The same inside a larger change, for example a driver's licence fee paid from the box. */
+export async function spendIn(tx: Tx, actor: CashActor, input: SpendInput) {
   if (input.date > todayUTC()) throw new UserError("dateInFuture");
-  return db.$transaction(async (tx) => {
-    await lockHolder(tx, actor.userId);
-    const period = isoDay(input.date).slice(0, 7);
-    const first = await tx.cashBox.findFirst({ where: { holderId: actor.userId }, orderBy: { period: "asc" }, select: { period: true } });
-    const start = first?.period ?? isoDay(todayUTC()).slice(0, 7);
-    if (period < start) throw new UserError("dateBeforeFirst", { period: start });
-    const box = await ensureBox(tx, actor.organizationId, actor.userId, period);
-    assertOpen(box);
+  await lockHolder(tx, actor.userId);
+  const period = isoDay(input.date).slice(0, 7);
+  const first = await tx.cashBox.findFirst({ where: { holderId: actor.userId }, orderBy: { period: "asc" }, select: { period: true } });
+  const start = first?.period ?? isoDay(todayUTC()).slice(0, 7);
+  if (period < start) throw new UserError("dateBeforeFirst", { period: start });
+  const box = await ensureBox(tx, actor.organizationId, actor.userId, period);
+  assertOpen(box);
 
-    const into = input.kind === "DRIVER_REPAID";
-    if (!into) {
-      const left = await cashInHand(actor.userId, tx);
-      if (input.amount.gt(left)) throw new UserError(left.lte(0) ? "noCash" : "notEnoughCash", { left: left.toFixed(2) });
-    }
+  const into = input.kind === "DRIVER_REPAID";
+  if (!into) {
+    const left = await cashInHand(actor.userId, tx);
+    if (input.amount.gt(left)) throw new UserError(left.lte(0) ? "noCash" : "notEnoughCash", { left: left.toFixed(2) });
+  }
 
-    const link: Pick<Prisma.CashEntryUncheckedCreateInput, "driverId" | "vehicleId" | "transactionId" | "vehicleExpenseId" | "category"> = {};
-    const common = { date: input.date, method: "CASH" as const, amount: input.amount };
-    let what: string;
+  const link: Pick<Prisma.CashEntryUncheckedCreateInput, "driverId" | "vehicleId" | "transactionId" | "vehicleExpenseId" | "category"> = {};
+  const common = { date: input.date, method: "CASH" as const, amount: input.amount };
+  let what: string;
 
-    if (input.kind === "OFFICE") {
-      if (!(OFFICE_CATEGORIES as readonly string[]).includes(input.category)) throw new UserError("categoryRequired");
-      if (!input.description) throw new UserError("describeIt");
-      link.category = input.category;
-      what = input.description;
-    } else if (input.kind === "VEHICLE") {
-      const v = await tx.vehicle.findFirst({ where: { id: input.vehicleId, company: { organizationId: actor.organizationId } } });
-      if (!v) throw new UserError("carRequired");
-      const charge = input.chargeAmount ?? D(0);
-      if (charge.gt(input.amount)) throw new UserError("chargeTooMuch");
-      const driver = charge.gt(0) ? await driverIn(tx, input.chargeDriverId ?? "", actor.organizationId) : null;
-      const expense = await tx.vehicleExpense.create({
-        data: {
-          companyId: v.companyId, vehicleId: v.id, driverId: driver?.id ?? null, date: input.date, category: input.category,
-          amount: input.amount, description: input.description || null, chargeToDriver: charge, fileId: input.fileId ?? null, createdBy: actor.userId,
-        },
-      });
-      if (driver) {
-        const t = await recordCharge(tx, actor, {
-          driverId: driver.id, type: input.category === "TRAFFIC_FINE" ? "TRAFFIC_FINE" : "VEHICLE_DAMAGE", amount: charge, date: input.date,
-          description: [v.plateNumber, input.description].filter(Boolean).join(": "), reference: `vehicle-expense:${expense.id}`,
-        });
-        link.transactionId = t.id;
-        link.driverId = driver.id;
-      }
-      link.vehicleId = v.id;
-      link.vehicleExpenseId = expense.id;
-      link.category = input.category;
-      what = v.plateNumber;
-    } else {
-      const driver = await driverIn(tx, input.driverId, actor.organizationId);
-      link.driverId = driver.id;
-      what = driver.fullNameEn;
-      if (input.kind === "DRIVER_BORROWED") {
-        const { transaction } = await giveLoan(tx, actor, {
-          ...common, driverId: driver.id, reason: input.description,
-          type: input.monthlyInstalment ? "LOAN" : "ADVANCE",
-          monthlyInstalment: input.monthlyInstalment ?? undefined,
-          firstDeductionPeriod: input.firstMonth || box.period,
-        });
-        link.transactionId = transaction.id;
-      } else if (input.kind === "DRIVER_SALARY") {
-        link.transactionId = (await recordSalaryPayment(tx, actor, { ...common, driverId: driver.id, period: input.period, description: input.description })).id;
-      } else if (input.loanId) {
-        const loan = await tx.loan.findFirst({ where: { id: input.loanId, driverId: driver.id, status: "ACTIVE" } });
-        if (!loan) throw new UserError("loanNotFound");
-        const owed = await loanOutstanding(loan.id, tx);
-        if (input.amount.gt(owed)) throw new UserError("repayTooMuch", { owed: owed.toFixed(2) });
-        const r = await repayLoan(tx, actor, { loanId: loan.id, amount: input.amount, date: input.date, method: "CASH", description: input.description });
-        link.transactionId = r!.transaction.id;
-      } else {
-        link.transactionId = (await recordCharge(tx, actor, { ...common, driverId: driver.id, type: "CASH_HANDED_IN", description: input.description })).id;
-      }
-    }
-
-    const entry = await tx.cashEntry.create({
+  if (input.kind === "OFFICE") {
+    if (!input.category) throw new UserError("categoryRequired");
+    if (!(OFFICE_CATEGORIES as readonly string[]).includes(input.category) && !(await tx.listItem.count({ where: { organizationId: actor.organizationId, list: "OFFICE", key: input.category } }))) throw new UserError("categoryRequired");
+    if (!input.description) throw new UserError("describeIt");
+    link.category = input.category;
+    if (input.driverId) link.driverId = (await driverIn(tx, input.driverId, actor.organizationId)).id;
+    what = input.description;
+  } else if (input.kind === "VEHICLE") {
+    const v = await tx.vehicle.findFirst({ where: { id: input.vehicleId, company: { organizationId: actor.organizationId } } });
+    if (!v) throw new UserError("carRequired");
+    const charge = input.chargeAmount ?? D(0);
+    if (charge.gt(input.amount)) throw new UserError("chargeTooMuch");
+    const driver = charge.gt(0) ? await driverIn(tx, input.chargeDriverId ?? "", actor.organizationId) : null;
+    const expense = await tx.vehicleExpense.create({
       data: {
-        organizationId: actor.organizationId, boxId: box.id, kind: input.kind, amount: into ? input.amount : input.amount.neg(),
-        date: input.date, description: input.description || null, fileId: input.fileId ?? null, createdById: actor.userId, ...link,
+        companyId: v.companyId, vehicleId: v.id, driverId: driver?.id ?? null, date: input.date, category: input.category,
+        amount: input.amount, description: input.description || null, chargeToDriver: charge, fileId: input.fileId ?? null, createdBy: actor.userId,
       },
     });
-    await audit(tx, { ...actor, action: into ? "cashIn" : "spend", entity: "Cash", entityId: box.id, data: { kind: input.kind, amount: input.amount.toFixed(2), what } });
-    return { entry, left: await cashInHand(actor.userId, tx), who: what };
+    if (driver) {
+      const t = await recordCharge(tx, actor, {
+        driverId: driver.id, type: input.category === "TRAFFIC_FINE" ? "TRAFFIC_FINE" : "VEHICLE_DAMAGE", amount: charge, date: input.date,
+        description: [v.plateNumber, input.description].filter(Boolean).join(": "), reference: `vehicle-expense:${expense.id}`,
+      });
+      link.transactionId = t.id;
+      link.driverId = driver.id;
+    }
+    link.vehicleId = v.id;
+    link.vehicleExpenseId = expense.id;
+    link.category = input.category;
+    what = v.plateNumber;
+  } else {
+    const driver = await driverIn(tx, input.driverId, actor.organizationId);
+    link.driverId = driver.id;
+    what = driver.fullNameEn;
+    if (input.kind === "DRIVER_BORROWED") {
+      const { transaction } = await giveLoan(tx, actor, {
+        ...common, driverId: driver.id, reason: input.description,
+        type: input.monthlyInstalment ? "LOAN" : "ADVANCE",
+        monthlyInstalment: input.monthlyInstalment ?? undefined,
+        firstDeductionPeriod: input.firstMonth || box.period,
+      });
+      link.transactionId = transaction.id;
+    } else if (input.kind === "DRIVER_SALARY") {
+      link.transactionId = (await recordSalaryPayment(tx, actor, { ...common, driverId: driver.id, period: input.period, description: input.description })).id;
+    } else if (input.loanId) {
+      const loan = await tx.loan.findFirst({ where: { id: input.loanId, driverId: driver.id, status: "ACTIVE" } });
+      if (!loan) throw new UserError("loanNotFound");
+      const owed = await loanOutstanding(loan.id, tx);
+      if (input.amount.gt(owed)) throw new UserError("repayTooMuch", { owed: owed.toFixed(2) });
+      const r = await repayLoan(tx, actor, { loanId: loan.id, amount: input.amount, date: input.date, method: "CASH", description: input.description });
+      link.transactionId = r!.transaction.id;
+    } else {
+      link.transactionId = (await recordCharge(tx, actor, { ...common, driverId: driver.id, type: "CASH_HANDED_IN", description: input.description })).id;
+    }
+  }
+
+  const entry = await tx.cashEntry.create({
+    data: {
+      organizationId: actor.organizationId, boxId: box.id, kind: input.kind, amount: into ? input.amount : input.amount.neg(),
+      date: input.date, description: input.description || null, fileId: input.fileId ?? null, createdById: actor.userId, ...link,
+    },
   });
+  await audit(tx, { ...actor, action: into ? "cashIn" : "spend", entity: "Cash", entityId: box.id, data: { kind: input.kind, amount: input.amount.toFixed(2), what } });
+  return { entry, left: await cashInHand(actor.userId, tx), who: what };
 }
 
 /** Undoes an entry on the box, the driver's account and the car together. */
 export async function undoEntry(actor: CashActor, entryId: string, reason: string) {
-  if (!reason) throw new UserError("reasonRequired");
   return db.$transaction(async (tx) => {
-    const found = await tx.cashEntry.findFirst({ where: { id: entryId, organizationId: actor.organizationId } });
-    if (!found) throw new UserError("entryNotFound");
-    const box = await boxIn(tx, actor, found.boxId);
-    if (box.holderId !== actor.userId && !actor.canGive) throw new UserError("notYourBox", { name: box.holder.name });
-    assertOpen(box);
-    if (["REVERSAL", "DIFFERENCE", "RETURNED"].includes(found.kind)) throw new UserError("cannotReverse");
-    if (await tx.cashEntry.count({ where: { reversesId: found.id } })) throw new UserError("alreadyReversed");
-    if (found.kind === "DRIVER_REPAID") {
-      const left = await cashInHand(box.holderId, tx);
-      if (D(found.amount).gt(left)) throw new UserError("notEnoughCash", { left: left.toFixed(2) });
-    }
-    if (found.transactionId) await reverseTransaction(tx, actor, found.transactionId, reason);
-    if (found.vehicleExpenseId) await tx.vehicleExpense.update({ where: { id: found.vehicleExpenseId }, data: { voidedAt: new Date(), voidReason: reason } });
-    await tx.cashEntry.create({
-      data: {
-        organizationId: found.organizationId, boxId: found.boxId, kind: "REVERSAL", amount: D(found.amount).neg(), date: found.date, description: reason,
-        driverId: found.driverId, vehicleId: found.vehicleId, reversesId: found.id, createdById: actor.userId,
-      },
-    });
-    await audit(tx, { ...actor, action: "undo", entity: "Cash", entityId: box.id, data: { kind: found.kind, amount: D(found.amount).abs().toFixed(2), reason } });
+    if (await tx.driverCost.count({ where: { cashEntryId: entryId, voidedAt: null } })) throw new UserError("costReverse");
+    await undoEntryIn(tx, actor, entryId, reason);
   });
+}
+
+export async function undoEntryIn(tx: Tx, actor: CashActor, entryId: string, reason: string) {
+  if (!reason) throw new UserError("reasonRequired");
+  const found = await tx.cashEntry.findFirst({ where: { id: entryId, organizationId: actor.organizationId } });
+  if (!found) throw new UserError("entryNotFound");
+  const box = await boxIn(tx, actor, found.boxId);
+  if (box.holderId !== actor.userId && !actor.canGive) throw new UserError("notYourBox", { name: box.holder.name });
+  assertOpen(box);
+  if (["REVERSAL", "DIFFERENCE", "RETURNED"].includes(found.kind)) throw new UserError("cannotReverse");
+  if (await tx.cashEntry.count({ where: { reversesId: found.id } })) throw new UserError("alreadyReversed");
+  if (found.kind === "DRIVER_REPAID") {
+    const left = await cashInHand(box.holderId, tx);
+    if (D(found.amount).gt(left)) throw new UserError("notEnoughCash", { left: left.toFixed(2) });
+  }
+  if (found.transactionId) await reverseTransaction(tx, actor, found.transactionId, reason);
+  if (found.vehicleExpenseId) await tx.vehicleExpense.update({ where: { id: found.vehicleExpenseId }, data: { voidedAt: new Date(), voidReason: reason } });
+  await tx.cashEntry.create({
+    data: {
+      organizationId: found.organizationId, boxId: found.boxId, kind: "REVERSAL", amount: D(found.amount).neg(), date: found.date, description: reason,
+      driverId: found.driverId, vehicleId: found.vehicleId, reversesId: found.id, createdById: actor.userId,
+    },
+  });
+  await audit(tx, { ...actor, action: "undo", entity: "Cash", entityId: box.id, data: { kind: found.kind, amount: D(found.amount).abs().toFixed(2), reason } });
 }
 
 // ─── Closing the month ──────────────────────────────────────────────────────

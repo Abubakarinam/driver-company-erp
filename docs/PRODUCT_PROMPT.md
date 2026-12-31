@@ -26,12 +26,22 @@ One customer (organization) may own several companies (for example one company h
 1. **Money is exact.** Store amounts as fixed-point decimals (SAR, 2 places), never floats. Totals are always calculated by the system, never typed.
 2. **Nothing financial is ever deleted or silently edited.** Corrections are made by reversing entries. Every change is written to an audit log with who, when, before and after.
 3. **Every driver has one running balance.** Earnings, salary payments, loans, advances, instalments, car rent, fines, platform penalties, cash collected, licence fees, damage charges and bonuses all post to the driver's ledger. A negative month is carried forward, never hidden as zero.
-4. **One verified person per app account.** The system never supports an "actual user" who differs from the registered, face-verified driver. This protects customers from TGA and platform violations.
-5. **Imports must reconcile.** Every imported platform report is checked: rider lines must add up to the company totals, unknown riders and duplicates are flagged, and nothing is posted until a human approves.
-6. **Rules are settings, not code.** Pay rates, targets, tiers, penalties and car rent are configured per company, per app and per date range.
-7. **Arabic and English everywhere,** with full right-to-left layout. Urdu, Hindi and Bengali for the driver app later.
-8. **Saudi compliance by design:** PDPL (personal data hosted in Saudi Arabia), ZATCA e-invoicing Phase 2, WPS salary files, document expiry tracking for iqama, licences, TGA driver cards, company licences, vehicle registration and insurance.
-9. **Security:** strict tenant isolation, role-based access, hashed passwords, signed sessions, file access only through permission checks, backups, and no personal documents in source control.
+4. **One permanent Driver Number per person.** Money, salary rows and papers are matched by this number (it carries a check digit), never by name, iqama or courier ID. Freelancers have no iqama with the company, and a courier ID can be used by more than one person, so the system records who used each courier ID from when to when and warns when it is not the registered person.
+5. **Imports must reconcile.** The company makes salaries in its own Excel; the system reads that file and never changes an amount in it. Every row must belong to exactly one driver, the rows must add up to the total in the file, the same month can not be added twice, and nothing is posted until a person with the right approves. The original file is kept.
+6. **People decide deductions.** The system shows what a driver owes and why; a person with the right chooses how much to take this month. It is never automatic.
+7. **Rules are settings, not code.** Pay rates, targets, tiers, penalties and car rent are configured per company, per app and per date range.
+8. **Arabic and English everywhere,** with full right-to-left layout. Urdu, Hindi and Bengali for the driver app later.
+9. **Saudi compliance by design:** PDPL (personal data hosted in Saudi Arabia), ZATCA e-invoicing Phase 2, WPS salary files, document expiry tracking for iqama, licences, TGA driver cards, company licences, vehicle registration and insurance.
+10. **Security:** strict tenant isolation, role-based access, hashed passwords, signed sessions, file access only through permission checks, backups, and no personal documents in source control.
+
+### Decisions of the company (31 December 2026)
+
+- No reporting section and no daily reports.
+- Costs paid for a driver (transfer in, transfer out, iqama, licence and others) are split between company, driver and others; the driver's part is taken at once or over months. New costs start as "company pays all", because Saudi Labour Law Article 40 puts iqama, work permit and transfer-in fees on the employer.
+- A joining driver should have three to four months of iqama left; the system warns when there is less.
+- Car handovers are detailed: named photo places, damage marks, km, fuel, items, terms and signatures.
+- Lists the company may want to change (photo places, items, costs, checklists, extra fields) are settings.
+- Records are kept for years: nothing financial is deleted, and the data is copied every day.
 
 ### Modules (full product)
 

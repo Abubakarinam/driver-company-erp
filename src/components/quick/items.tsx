@@ -13,9 +13,9 @@ type Car = Options["cars"][number];
 export const driverItem = (d: Driver, locale: string, t: Dict, blocked?: string): PickItem => ({
   id: d.id,
   title: locale === "ar" && d.nameAr ? d.nameAr : d.name,
-  sub: [d.company, d.car ?? t.drivers.noCar].join(" · "),
+  sub: [d.number, d.car ?? t.drivers.noCar].join(" · "),
   photoId: d.photoId,
-  search: [d.name, d.nameAr, d.iqama, d.phone, d.car, d.car?.replace(" ", ""), d.company].filter(Boolean).join(" "),
+  search: [d.number, d.number.replace(/\D/g, ""), d.name, d.nameAr, d.iqama, d.phone, d.car, d.car?.replace(" ", ""), d.company].filter(Boolean).join(" "),
   blocked,
   end: d.net !== null && d.net < 0 ? (
     <span className="shrink-0 text-end text-[13px] leading-tight text-ink-2">

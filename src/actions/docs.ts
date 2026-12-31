@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { DOC_TYPES, FILE_SLOTS } from "@/lib/documents";
 import { UserError } from "@/lib/errors";
 import { fill, plural } from "@/lib/format";
+import { paperName } from "@/lib/paper-words";
 import { saveUpload } from "@/lib/storage";
 
 /** Types that share one place in the driver's file. A new iqama replaces the old one; "other" papers pile up. */
@@ -141,15 +142,15 @@ export async function renewCarPaperAction(fd: FormData): Promise<Result> {
   return run("cars.edit", async (c) => {
     const v = await db.vehicle.findFirst({ where: { id: str(fd, "vehicleId"), company: { organizationId: c.actor.organizationId } } });
     if (!v) throw new UserError("carRequired");
-    const paper = oneOf(fd, "paper", ["registration", "insurance"] as const);
+    const paper = oneOf(fd, "paper", ["registration", "insurance", "inspection", "permit"] as const);
     const until = optDay(fd, "expiryDate");
     if (!until) throw new UserError("dateRequired");
     const number = opt(fd, "number");
     await db.vehicle.update({
       where: { id: v.id },
-      data: paper === "registration" ? { registrationExpiry: until, ...(number ? { registrationSerial: number } : {}) } : { insuranceExpiry: until, ...(number ? { insurancePolicy: number } : {}) },
+      data: paper === "inspection" ? { inspectionExpiry: until } : paper === "permit" ? { permitExpiry: until } : paper === "registration" ? { registrationExpiry: until, ...(number ? { registrationSerial: number } : {}) } : { insuranceExpiry: until, ...(number ? { insurancePolicy: number } : {}) },
     });
     await audit(db, { ...c.actor, action: "update", entity: "Vehicle", entityId: v.id, data: { plate: v.plateNumber } });
-    return { message: fill(c.t.docs.done.renewed, { name: paper === "registration" ? c.t.docs.registration : c.t.docs.insurance }) };
+    return { message: fill(c.t.docs.done.renewed, { name: paperName(paper, c.t) }) };
   });
 }

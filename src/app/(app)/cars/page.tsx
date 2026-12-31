@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { loadCar, loadCars } from "@/lib/cars/view";
 import { plural } from "@/lib/format";
 import { getI18n } from "@/lib/i18n";
+import { loadLists } from "@/lib/lists-db";
 import { CarDetail } from "@/components/cars/detail";
 import { CarList } from "@/components/cars/list";
 import { CarProfileIcon, KeyIcon, PlusIcon } from "@/components/icons";
@@ -33,7 +34,7 @@ export default async function CarsPage({ searchParams }: { searchParams: Promise
       {car ? (
         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[352px_minmax(0,1fr)]">
           <div className={`lg:sticky lg:top-[92px] ${chosen ? "max-lg:hidden" : ""}`}><CarList cars={cars} now={car.id} /></div>
-          <div className={chosen ? "" : "max-lg:hidden"}><CarDetail key={car.id} car={car} /></div>
+          <div className={chosen ? "" : "max-lg:hidden"}><CarDetail key={car.id} car={car} own={(await loadLists(user.organizationId)).CAR_FIELD.filter((x) => x.on)} /></div>
         </div>
       ) : <div className="card"><Empty icon={CarProfileIcon} title={t.cars.empty} text={t.cars.emptyText}>{add}</Empty></div>}
     </>

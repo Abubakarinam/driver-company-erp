@@ -1,7 +1,7 @@
 "use client";
 
 import type { ConditionView } from "@/lib/drivers/view";
-import { fill, fmtMoment, fmtNumber } from "@/lib/format";
+import { fill, fmtMoment, fmtNumber, plural } from "@/lib/format";
 import { useI18n } from "../i18n";
 import { CameraIcon } from "../icons";
 import { Chip, type Tone } from "../ui";
@@ -23,7 +23,7 @@ export function ConditionCard({ title, c, plate, empty }: { title: string; c: Co
       {items.length ? (
         <div className="grid grid-cols-4 gap-1.5">
           {items.slice(0, 5).map((x, i) => (
-            <button key={x.id} type="button" onClick={() => viewer.open(items, i)} aria-label={`${t.docs.view}: ${x.title} ${i + 1}`} className={`relative overflow-hidden rounded-xl bg-sunken ${i === 0 ? "col-span-4 aspect-[1.7]" : "aspect-[1.35]"}`}>
+            <button key={`${x.id}${i}`} type="button" onClick={() => viewer.open(items, i)} aria-label={`${t.docs.view}: ${x.title} ${i + 1}`} className={`relative overflow-hidden rounded-xl bg-sunken ${i === 0 ? "col-span-4 aspect-[1.7]" : "aspect-[1.35]"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/files/${x.id}?w=${i === 0 ? 900 : 240}`} alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-300 hover:scale-[1.04]" />
               {i === 4 && items.length > 5 ? <span className="num absolute inset-0 grid place-items-center bg-black/55 text-[19px] font-[660] text-white">+{items.length - 5}</span> : null}
@@ -35,7 +35,7 @@ export function ConditionCard({ title, c, plate, empty }: { title: string; c: Co
       )}
       {c ? (
         <p className="mt-2.5 text-[14px] text-ink-2">
-          {fmtMoment(c.at, locale)}{c.km ? <> · <span className="num">{fill(t.cars.kmValue, { n: fmtNumber(c.km) })}</span></> : null}{c.by ? ` · ${fill(t.cars.by, { name: c.by })}` : ""}
+          {fmtMoment(c.at, locale)}{c.km ? <> · <span className="num">{fill(t.cars.kmValue, { n: fmtNumber(c.km) })}</span></> : null}{c.fuel !== null ? ` · ${t.hand.fuel} ${fill(t.hand.fuelOf, { n: c.fuel })}` : ""}{c.marks.length ? ` · ${plural(t.hand.boardCount, c.marks.length, locale)}` : ""}{c.by ? ` · ${fill(t.cars.by, { name: c.by })}` : ""}
           {c.note ? <span className="mt-1 block text-ink" dir="auto">{c.note}</span> : null}
         </p>
       ) : null}
@@ -52,7 +52,7 @@ export function PhotoStack({ photos, title }: { photos: string[]; title: string 
     <button type="button" aria-label={`${t.docs.view}: ${title}`} onClick={() => viewer.open(photos.map((id) => ({ id, title })))} className="flex shrink-0 items-center rounded-lg">
       {photos.slice(0, 3).map((id, i) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={id} src={`/files/${id}?w=120`} alt="" loading="lazy" className={`h-10 w-14 rounded-lg bg-sunken object-cover ring-2 ring-surface ${i ? "-ms-8" : ""}`} />
+        <img key={`${id}${i}`} src={`/files/${id}?w=120`} alt="" loading="lazy" className={`h-10 w-14 rounded-lg bg-sunken object-cover ring-2 ring-surface ${i ? "-ms-8" : ""}`} />
       ))}
       <span className="num ms-1.5 text-[13px] text-ink-2">{photos.length}</span>
     </button>

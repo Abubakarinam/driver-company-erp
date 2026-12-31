@@ -36,14 +36,14 @@ export function Badge({ d, t, locale }: { d: DriverRow; t: Dict; locale: Locale 
     <Link href={`/drivers/${d.id}`} className="badge group card relative flex flex-col overflow-hidden px-4 pb-4 text-center">
       <span aria-hidden className="absolute inset-x-0 top-0 h-[92px] bg-brand-soft" />
       <span aria-hidden className="relative mx-auto mt-3 h-[9px] w-11 rounded-full bg-canvas shadow-[inset_0_1.5px_2px_rgb(0_0_0/0.22)]" />
-      <span className="absolute start-4 top-3.5 text-[12.5px] font-[640] text-ink-2"><span className="num">{d.code ?? d.company}</span></span>
+      <span className="absolute start-4 top-3.5 text-[12.5px] font-[640] text-ink-2"><span className="num">{d.number}</span></span>
       <span className="relative mx-auto mt-3 mb-3.5 w-fit">
         <Avatar name={d.name} photoId={d.photoId} size={104} square className="ring-4 ring-surface" />
         {d.status !== "ACTIVE" ? <span className="absolute inset-x-[-20px] -bottom-3 flex justify-center"><Chip tone={STATUS_TONE[d.status]} className="ring-[3px] ring-surface">{t.labels.status[d.status]}</Chip></span> : null}
       </span>
       <span className="head line-clamp-2 text-[17px] leading-snug">{locale === "ar" && d.nameAr ? d.nameAr : d.name}</span>
       <span className="truncate text-[14px] text-ink-2">{locale === "ar" ? <span dir="ltr">{d.name}</span> : <span lang="ar" dir="rtl">{d.nameAr ?? "\u00a0"}</span>}</span>
-      <span className="mt-1 text-[13.5px] text-ink-3">{d.iqama ? <span className="num tnum">{d.iqama}</span> : t.drivers.noIqama}</span>
+      <span className="mt-1 text-[13.5px] text-ink-3">{d.iqama ? <span className="num tnum">{d.iqama}</span> : d.kind === "FREELANCER" ? t.drivers.kinds.FREELANCER : t.drivers.noIqama}</span>
       <span className="flex-1" />
       <span className="mt-3 flex min-h-[46px] items-center justify-between gap-2 border-t border-dashed border-line-strong pt-3 text-start text-[14px]">
         {d.car ? (

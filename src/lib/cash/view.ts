@@ -3,6 +3,7 @@ import type { CashBoxStatus, CashEntryKind, CashHandoverStatus, PaymentMethod } 
 import type { CurrentUser } from "../auth";
 import { currentPeriod, isoDay } from "../dates";
 import { db } from "../db";
+import { loadLists } from "../lists-db";
 import { cashInHand, loadTotals } from ".";
 import { GROUP_OF, type SpendGroup } from "./totals";
 
@@ -26,6 +27,8 @@ export interface EntryView {
   kind: CashEntryKind;
   group: SpendGroup | null;
   category: string | null;
+  /** The name of an own office category. */
+  own: { en: string; ar: string } | null;
   amount: number;
   date: string;
   description: string | null;
@@ -118,6 +121,7 @@ export async function loadBox(user: CurrentUser, boxId: string): Promise<BoxView
   const [t, handovers, laterMoves, laterCash] = await Promise.all([
     loadTotals(box.id), readHandovers({ boxId: box.id }), db.cashEntry.count({ where: { box: later } }), db.cashHandover.count({ where: { box: later, status: "CONFIRMED" } }),
   ]);
+  const lists = await loadLists(user.organizationId);
   const n = Number;
   return {
     id: box.id, period: box.period, status: box.status, mine,
@@ -128,7 +132,7 @@ export async function loadBox(user: CurrentUser, boxId: string): Promise<BoxView
     },
     // Reversals are shown on the entry they undo, not as a line of their own.
     entries: box.entries.filter((e) => e.kind !== "REVERSAL").map((e) => ({
-      id: e.id, kind: e.kind, group: GROUP_OF[e.kind] ?? null, category: e.category, amount: n(e.amount), date: isoDay(e.date), description: e.description,
+      id: e.id, kind: e.kind, group: GROUP_OF[e.kind] ?? null, category: e.category, own: (e.kind === "OFFICE" && lists.OFFICE.find((x) => x.own && x.key === e.category)) || null, amount: n(e.amount), date: isoDay(e.date), description: e.description,
       driver: e.driver ? { id: e.driver.id, name: e.driver.fullNameEn, nameAr: e.driver.fullNameAr, photoId: e.driver.photoFileId } : null,
       car: e.vehicle ? { id: e.vehicle.id, plate: e.vehicle.plateNumber, body: e.vehicle.bodyType, color: e.vehicle.color } : null,
       file: e.file ? { id: e.file.id, pdf: e.file.mimeType === "application/pdf" } : null,

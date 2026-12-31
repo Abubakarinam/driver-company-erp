@@ -5,7 +5,8 @@ import { daysBetween, isoDay, todayUTC } from "./dates";
 import { db } from "./db";
 import { EXPIRING_TYPES, expiryState, FILE_SLOTS, SOON_DAYS, type SlotState } from "./documents";
 
-export type CarPaperKey = "registration" | "insurance";
+export const CAR_PAPERS = ["registration", "insurance", "inspection", "permit"] as const;
+export type CarPaperKey = (typeof CAR_PAPERS)[number];
 
 export interface PaperRow {
   key: string;
@@ -16,7 +17,7 @@ export interface PaperRow {
   company: string;
   photoId: string | null;
   car: { body: string; color: string | null } | null;
-  /** A document type, one of the two car papers, or the company's transport licence. */
+  /** A document type, one of the car papers, or the company's transport licence. */
   paper: DocumentType | CarPaperKey | "tga";
   number: string | null;
   issued: string | null;
@@ -69,7 +70,8 @@ export async function loadPapers(user: CurrentUser): Promise<PaperRow[]> {
   }
   for (const v of cars) {
     const base = { owner: "car" as const, ownerId: v.id, name: v.plateNumber, nameAr: null, company: v.company.code, photoId: null, car: { body: v.bodyType, color: v.color }, issued: null, verified: true, doc: null };
-    for (const [paper, date, number] of [["registration", v.registrationExpiry, v.registrationSerial], ["insurance", v.insuranceExpiry, v.insurancePolicy]] as const) {
+    for (const [paper, date, number] of [["registration", v.registrationExpiry, v.registrationSerial], ["insurance", v.insuranceExpiry, v.insurancePolicy], ["inspection", v.inspectionExpiry, null], ["permit", v.permitExpiry, null]] as const) {
+      if (!date && (paper === "inspection" || paper === "permit")) continue; // not every car needs these
       rows.push({ ...base, key: `${v.id}-${paper}`, paper, number, expires: date ? isoDay(date) : null, state: dateState(date, today), daysLeft: left(date) });
     }
   }

@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 import { saveDriverAction } from "@/actions/drivers";
-import { NoteField, SelectField, SheetForm, TextField } from "../form";
+import { fill } from "@/lib/format";
+import { wordOf } from "@/lib/lists";
+import { Check, Choice, NoteField, SelectField, SheetForm, TextField } from "../form";
 import { useI18n } from "../i18n";
+import { IdentificationCardIcon, LightningIcon } from "../icons";
 import { FileField } from "../photos";
 import { useOptions } from "./options";
 
@@ -11,6 +14,8 @@ export interface DriverValues {
   id: string; companyId: string; photoFileId: string | null; fullNameEn: string; fullNameAr: string | null; iqamaNumber: string | null; employeeCode: string | null; nationality: string | null;
   dateOfBirth: string; gender: string | null; occupationOnIqama: string | null; passportNumber: string | null; phone: string | null; whatsapp: string | null; email: string | null; city: string | null;
   homeAddress: string | null; bankName: string | null; iban: string | null; nafathStatus: string; joinDate: string; emergencyContactName: string | null; emergencyContactPhone: string | null; notes: string | null;
+  kind: string; workArea: string | null; shift: string | null; contractEnd: string; payMethod: string | null; referredBy: string | null; supervisorId: string | null; languages: string | null;
+  bloodGroup: string | null; uniformSize: string | null; extra: Record<string, string>;
 }
 
 const NATIONS = ["Pakistan", "India", "Bangladesh", "Nepal", "Yemen", "Egypt", "Sudan", "Syria", "Philippines", "Saudi Arabia", "Afghanistan", "Sri Lanka", "Kenya", "Uganda", "Ethiopia"];
@@ -30,7 +35,12 @@ export function DriverSheet({ open, onClose, driver, onDone }: { open: boolean; 
   const f = t.drivers.fields;
   const s = t.drivers.sections;
   const [phone, setPhone] = useState(driver?.phone ?? "");
+  const [kind, setKind] = useState(driver?.kind ?? "KAFALA");
   const companies = o?.companies ?? [];
+  const digits = (p: string | null | undefined) => (p ?? "").replace(/\D/g, "").replace(/^(00966|966|0)/, "");
+  const twin = digits(phone).length >= 9 ? o?.drivers.find((x) => x.id !== driver?.id && digits(x.phone) === digits(phone)) : undefined;
+  const own = o?.lists.DRIVER_FIELD.filter((x) => x.on) ?? [];
+  const some = (l: Record<string, string>) => Object.entries(l).map(([value, label]) => ({ value, label }));
   const v = (k: keyof DriverValues) => (driver?.[k] as string | null) ?? "";
 
   return (
@@ -50,25 +60,37 @@ export function DriverSheet({ open, onClose, driver, onDone }: { open: boolean; 
         </div>
       </div>
 
+      <Choice name="kind" label={f.kind} value={kind} onChange={setKind} options={(["KAFALA", "FREELANCER"] as const).map((k) => ({ value: k as string, label: t.drivers.kinds[k], hint: t.drivers.kindHints[k], icon: k === "KAFALA" ? IdentificationCardIcon : LightningIcon }))} />
+
       <Group title={s.personal}>
-        <TextField label={f.iqamaNumber} name="iqamaNumber" defaultValue={v("iqamaNumber")} hint={f.iqamaHint} inputMode="numeric" maxLength={12} ltr />
+        <TextField label={f.iqamaNumber} name="iqamaNumber" defaultValue={v("iqamaNumber")} hint={f.iqamaHint} optional={kind === "FREELANCER"} inputMode="numeric" maxLength={12} ltr />
         <TextField label={f.nationality} name="nationality" defaultValue={v("nationality")} list="nations" />
         <datalist id="nations">{NATIONS.map((n) => <option key={n} value={n} />)}</datalist>
         <TextField label={f.dateOfBirth} name="dateOfBirth" type="date" defaultValue={v("dateOfBirth")} />
         <TextField label={f.passportNumber} name="passportNumber" defaultValue={v("passportNumber")} ltr />
         <TextField label={f.occupationOnIqama} name="occupationOnIqama" defaultValue={v("occupationOnIqama")} />
         <SelectField label={f.gender} name="gender" defaultValue={v("gender")} empty="—" options={[{ value: "Male", label: f.male }, { value: "Female", label: f.female }]} />
+        <TextField label={f.languages} name="languages" defaultValue={v("languages")} />
+        <SelectField label={f.bloodGroup} name="bloodGroup" defaultValue={v("bloodGroup")} empty="—" options={["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((x) => ({ value: x, label: x }))} />
       </Group>
 
       <Group title={s.contact}>
         <TextField label={f.phone} name="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="05X XXX XXXX" ltr />
         <TextField label={f.whatsapp} name="whatsapp" type="tel" defaultValue={v("whatsapp")} hint={f.whatsappHint} ltr />
+        {twin ? <div className="col-span-full rounded-2xl bg-warn-soft px-4 py-2.5 text-warn"><Check name="phoneOk" label={fill(f.samePhone, { name: twin.name })} /></div> : null}
         <TextField label={f.city} name="city" defaultValue={v("city")} />
+        <TextField label={f.workArea} name="workArea" defaultValue={v("workArea")} hint={f.workAreaHint} />
         <TextField label={f.email} name="email" type="email" defaultValue={v("email")} ltr />
       </Group>
 
       <Group title={s.work}>
         <TextField label={f.joinDate} name="joinDate" type="date" defaultValue={v("joinDate")} />
+        <TextField label={f.contractEnd} name="contractEnd" type="date" defaultValue={v("contractEnd")} />
+        <SelectField label={f.shift} name="shift" defaultValue={v("shift")} empty="—" options={some(t.drivers.shifts)} />
+        <SelectField key={`s${o?.staff.length ?? 0}`} label={f.supervisor} name="supervisorId" defaultValue={v("supervisorId")} empty="—" options={(o?.staff ?? []).map((x) => ({ value: x.id, label: x.name }))} />
+        <TextField label={f.uniformSize} name="uniformSize" defaultValue={v("uniformSize")} list="sizes" />
+        <datalist id="sizes">{["S", "M", "L", "XL", "XXL", "3XL"].map((n) => <option key={n} value={n} />)}</datalist>
+        <TextField label={f.referredBy} name="referredBy" defaultValue={v("referredBy")} />
         <TextField label={f.employeeCode} name="employeeCode" defaultValue={v("employeeCode")} ltr />
         <SelectField label={f.nafathStatus} name="nafathStatus" defaultValue={driver?.nafathStatus ?? "NOT_STARTED"} options={Object.entries(t.labels.nafath).map(([value, label]) => ({ value, label }))} />
         {driver ? null : (
@@ -77,6 +99,7 @@ export function DriverSheet({ open, onClose, driver, onDone }: { open: boolean; 
       </Group>
 
       <Group title={s.bank}>
+        <SelectField label={f.payMethod} name="payMethod" defaultValue={v("payMethod")} empty="—" options={some(t.drivers.payMethods)} />
         <TextField label={f.bankName} name="bankName" defaultValue={v("bankName")} list="banks" />
         <datalist id="banks">{BANKS.map((n) => <option key={n} value={n} />)}</datalist>
         <TextField label={f.iban} name="iban" defaultValue={v("iban")} placeholder="SA00 0000 0000 0000 0000 0000" ltr />
@@ -87,6 +110,7 @@ export function DriverSheet({ open, onClose, driver, onDone }: { open: boolean; 
         <TextField label={f.emergencyContactPhone} name="emergencyContactPhone" defaultValue={v("emergencyContactPhone")} ltr />
         <TextField label={f.homeAddress} name="homeAddress" defaultValue={v("homeAddress")} className="col-span-full" />
       </Group>
+      {own.length ? <Group title={t.drivers.extraTitle}>{own.map((x) => <TextField key={x.key} label={wordOf(x, locale)} name={`x:${x.key}`} defaultValue={driver?.extra[x.key] ?? ""} />)}</Group> : null}
       <div className="border-t border-line pt-5"><NoteField label={f.notes} name="notes" defaultValue={v("notes")} /></div>
     </SheetForm>
   );

@@ -6,7 +6,7 @@ import type { CarRow } from "@/lib/cars/view";
 import { fill, fmtDate, matches } from "@/lib/format";
 import { CarPicture } from "../car-picture";
 import { useI18n } from "../i18n";
-import { MagnifyingGlassIcon } from "../icons";
+import { ClockCountdownIcon, MagnifyingGlassIcon, WarningOctagonIcon, WrenchIcon } from "../icons";
 
 const SHOWS = ["all", "out", "free", "workshop"] as const;
 type Show = (typeof SHOWS)[number];
@@ -48,7 +48,7 @@ export function CarList({ cars, now }: { cars: CarRow[]; now: string | null }) {
               <Link href={`/cars?car=${c.id}`} scroll={false} aria-current={on ? "true" : undefined} className={`flex min-h-[70px] items-center gap-3.5 rounded-2xl px-3 py-2 ${on ? "bg-brand-soft shadow-[inset_0_0_0_2px_var(--brand-text)]" : "hover:bg-raised"}`}>
                 <span className="grid w-[82px] shrink-0 place-items-center"><CarPicture id={`l${c.id}`} body={c.body} color={c.color} width={c.body === "MOTORCYCLE" ? 58 : 82} /></span>
                 <span className="min-w-0 flex-1 leading-snug">
-                  <span className="flex items-center gap-2"><span className="num font-[670]">{c.plate}</span>{c.condition && c.condition !== "GOOD" ? <i title={t.labels.condition[c.condition]} className={`size-2 rounded-full ${DOT[c.condition]}`} /> : null}</span>
+                  <span className="flex items-center gap-2"><span className="num font-[670]">{c.plate}</span>{c.condition && c.condition !== "GOOD" ? <i title={t.labels.condition[c.condition]} className={`size-2 rounded-full ${DOT[c.condition]}`} /> : null}{c.open ? <WarningOctagonIcon size={16} weight="fill" className="text-bad-mark" aria-label={t.carMore.incidents} /> : null}{c.serviceDue ? <WrenchIcon size={16} weight="fill" className="text-warn-mark" aria-label={t.carMore.service} /> : null}{c.late ? <ClockCountdownIcon size={16} weight="fill" className="text-bad-mark" aria-label={t.hand.returnBy} /> : null}</span>
                   <span className={`block truncate text-[14px] ${who ? "text-ink-2" : c.status === "AVAILABLE" ? "font-[560] text-good" : "text-warn"}`}>{who ?? t.labels.carStatus[c.status]}</span>
                 </span>
                 {c.driver && c.since ? <span className="shrink-0 text-[13px] text-ink-3">{fill(t.cars.since, { date: fmtDate(c.since, locale, "short") })}</span> : null}

@@ -8,6 +8,8 @@ export const RIGHTS = [
   "cash.hold",
   "cash.give",
   "payroll.edit",
+  "salary.decide",
+  "salary.approve",
   "team.manage",
   "settings.manage",
   "activity.view",
@@ -20,14 +22,14 @@ export type Role = "OWNER" | "ADMIN" | "MANAGER" | "ACCOUNTANT" | "SUPERVISOR" |
 export const ROLES: Role[] = ["OWNER", "MANAGER", "ACCOUNTANT", "SUPERVISOR", "DOCUMENTS", "VIEWER"];
 
 const MANAGER_RIGHTS: Right[] = [
-  "drivers.edit", "documents.edit", "cars.edit", "money.view", "money.edit", "cash.give", "payroll.edit", "team.manage", "activity.view",
+  "drivers.edit", "documents.edit", "cars.edit", "money.view", "money.edit", "cash.give", "payroll.edit", "salary.decide", "salary.approve", "team.manage", "activity.view",
 ];
 
 export const ROLE_RIGHTS: Record<Role, Right[]> = {
   OWNER: [...RIGHTS],
   ADMIN: MANAGER_RIGHTS,
   MANAGER: MANAGER_RIGHTS,
-  ACCOUNTANT: ["documents.edit", "money.view", "money.edit", "cash.hold", "payroll.edit"],
+  ACCOUNTANT: ["documents.edit", "money.view", "money.edit", "cash.hold", "payroll.edit", "salary.decide"],
   SUPERVISOR: ["drivers.edit", "documents.edit", "cars.edit"],
   DOCUMENTS: ["drivers.edit", "documents.edit"],
   VIEWER: ["money.view"],

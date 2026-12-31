@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { matches } from "@/lib/format";
 import { Avatar } from "./avatar";
 import { useI18n } from "./i18n";
-import { CheckIcon, MagnifyingGlassIcon } from "./icons";
+import { MagnifyingGlassIcon } from "./icons";
 
 export interface PickItem {
   id: string;
@@ -111,11 +111,11 @@ export function Picker({ name, label, placeholder, items, value, onChange, autoF
                   key={x.id}
                   id={`${id}-${x.id}`}
                   role="option"
-                  aria-selected={i === active}
+                  aria-selected={false}
                   aria-disabled={Boolean(x.blocked)}
                   onPointerMove={() => setActive(i)}
                   onClick={() => pick(x)}
-                  className={`row rounded-xl px-2 py-1.5 ${x.blocked ? "opacity-55" : "cursor-pointer"} ${i === active && !x.blocked ? "bg-surface shadow-card" : ""}`}
+                  className={`row rounded-xl px-2 py-1.5 ${x.blocked ? "opacity-55" : "cursor-pointer"} ${i === active && !x.blocked && q ? "bg-surface shadow-card" : x.blocked ? "" : "hover:bg-surface hover:shadow-card"}`}
                 >
                   {face(x, 40)}
                   <span className="min-w-0 flex-1">
@@ -123,7 +123,6 @@ export function Picker({ name, label, placeholder, items, value, onChange, autoF
                     <span className="block truncate text-[13px] text-ink-2">{x.blocked ?? x.sub}</span>
                   </span>
                   {x.end}
-                  {i === active && !x.blocked ? <CheckIcon size={17} weight="bold" className="shrink-0 text-ink-3 max-sm:hidden" /> : null}
                 </div>
               ))
             ) : (

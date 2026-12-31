@@ -49,7 +49,7 @@ export async function loadInbox(user: CurrentUser): Promise<InboxItem[]> {
     }) : [],
     user.can("drivers.edit") ? db.driver.count({ where: { ...working, needsReview: true } }) : 0,
     seesPapers ? db.vehicle.findMany({
-      where: { company: { organizationId }, status: { not: "SOLD" }, OR: [{ registrationExpiry: past }, { insuranceExpiry: past }] }, select: { plateNumber: true, registrationExpiry: true, insuranceExpiry: true },
+      where: { company: { organizationId }, status: { not: "SOLD" }, OR: [{ registrationExpiry: past }, { insuranceExpiry: past }, { inspectionExpiry: past }, { permitExpiry: past }] }, select: { plateNumber: true, registrationExpiry: true, insuranceExpiry: true, inspectionExpiry: true, permitExpiry: true },
     }) : [],
     seesPapers ? db.company.findMany({ where: { organizationId, tgaLicenseExpiry: past }, select: { nameEn: true } }) : [],
   ]);
@@ -71,7 +71,7 @@ export async function loadInbox(user: CurrentUser): Promise<InboxItem[]> {
   }
   for (const r of drafts) items.push({ kind: "payroll", runId: r.id, period: r.period });
   const now = todayUTC();
-  const count = papers.length + licences.length + cars.reduce((a, c) => a + [c.registrationExpiry, c.insuranceExpiry].filter((d) => d && d < now).length, 0);
+  const count = papers.length + licences.length + cars.reduce((a, c) => a + [c.registrationExpiry, c.insuranceExpiry, c.inspectionExpiry, c.permitExpiry].filter((d) => d && d < now).length, 0);
   const names = [...new Set([...licences.map((c) => c.nameEn), ...papers.map((p) => p.driver.fullNameEn), ...cars.map((c) => c.plateNumber)])];
   if (count) items.push({ kind: "papers", count, names: names.slice(0, 3), more: Math.max(0, names.length - 3) });
   if (review) items.push({ kind: "review", count: review });

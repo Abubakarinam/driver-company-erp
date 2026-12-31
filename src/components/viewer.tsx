@@ -75,7 +75,7 @@ function Viewer({ items, i, go, onClose }: { items: ViewItem[]; i: number; go: (
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                key={x.id}
+                key={`${i}-${x.id}`}
                 src={`/files/${x.id}?w=1600`}
                 alt={x.title}
                 onDoubleClick={() => setZoom((z) => (z > 1 ? 1 : 2.5))}

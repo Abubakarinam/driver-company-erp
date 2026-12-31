@@ -13,6 +13,7 @@ export async function undoTransactionAction(fd: FormData): Promise<Result> {
       if (linked) throw new UserError("cashEntryReverse");
       const t = await tx.driverTransaction.findFirst({ where: { id: str(fd, "id"), company: { organizationId: c.actor.organizationId } } });
       if (!t) throw new UserError("entryNotFound");
+      if (t.loanId && (await tx.driverCost.count({ where: { loanId: t.loanId, voidedAt: null } })) && t.type === "LOAN_DISBURSEMENT") throw new UserError("costReverse");
       const reason = opt(fd, "reason");
       if (!reason) throw new UserError("reasonRequired");
       await reverseTransaction(tx, c.actor, t.id, reason);

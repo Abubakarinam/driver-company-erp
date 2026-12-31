@@ -3,13 +3,13 @@
 import type { Right } from "@/lib/rights";
 import { BAR_COLOR } from "../cash/colors";
 import { useI18n } from "../i18n";
-import { CarSimpleIcon, FilesIcon, HandArrowDownIcon, HandArrowUpIcon, HandCoinsIcon, KeyIcon, ReceiptIcon, StorefrontIcon, UserPlusIcon, WrenchIcon, type Icon } from "../icons";
+import { CarSimpleIcon, FilesIcon, HandArrowDownIcon, HandArrowUpIcon, HandCoinsIcon, KeyIcon, ReceiptIcon, StampIcon, StorefrontIcon, UserPlusIcon, WrenchIcon, type Icon } from "../icons";
 import { allowed, useQuick, type Quick } from "./provider";
 
 const mix = (c: string, part = 20) => `color-mix(in oklab, ${c} ${part}%, transparent)`;
 const TILE = {
   borrow: [HandCoinsIcon, mix(BAR_COLOR.drivers)], office: [StorefrontIcon, mix(BAR_COLOR.office)], carCost: [WrenchIcon, mix(BAR_COLOR.cars)], salary: [ReceiptIcon, mix(BAR_COLOR.salaries)],
-  repaid: [HandArrowDownIcon, mix(BAR_COLOR.left, 60)], askCash: [HandArrowDownIcon, mix(BAR_COLOR.office)], giveCash: [HandArrowUpIcon, mix(BAR_COLOR.drivers)], giveCar: [KeyIcon, mix(BAR_COLOR.cars)],
+  cost: [StampIcon, mix(BAR_COLOR.salaries)], repaid: [HandArrowDownIcon, mix(BAR_COLOR.left, 60)], askCash: [HandArrowDownIcon, mix(BAR_COLOR.office)], giveCash: [HandArrowUpIcon, mix(BAR_COLOR.drivers)], giveCar: [KeyIcon, mix(BAR_COLOR.cars)],
   newDriver: [UserPlusIcon, mix(BAR_COLOR.office)], newCar: [CarSimpleIcon, mix(BAR_COLOR.left, 60)], addDocument: [FilesIcon, mix(BAR_COLOR.salaries)],
 } satisfies Record<string, [Icon, string]>;
 export type TileKey = keyof typeof TILE;

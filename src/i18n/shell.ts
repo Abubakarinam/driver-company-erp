@@ -4,7 +4,7 @@ export const shell = section(
   {
     product: "Driver Company ERP",
     nav: {
-      home: "Home", drivers: "Drivers", cars: "Cars", cash: "Petty cash", documents: "Documents", payroll: "Payroll", team: "Accounts", settings: "Settings",
+      home: "Home", drivers: "Drivers", cars: "Cars", cash: "Petty cash", costs: "Driver costs", documents: "Documents", payroll: "Salaries", team: "Accounts", settings: "Settings",
     },
     cashShort: "Petty cash",
     menu: "Menu",
@@ -20,6 +20,7 @@ export const shell = section(
       carCost: "Car spending",
       salary: "Salary in cash",
       repaid: "Driver pays back",
+      cost: "Cost for a driver",
       giveCash: "Give petty cash",
       askCash: "Ask for cash",
       giveCar: "Give a car to a driver",
@@ -46,7 +47,7 @@ export const shell = section(
   {
     product: "نظام شركات السائقين",
     nav: {
-      home: "الرئيسية", drivers: "السائقون", cars: "السيارات", cash: "العهدة النقدية", documents: "الوثائق", payroll: "الرواتب", team: "الحسابات", settings: "الإعدادات",
+      home: "الرئيسية", drivers: "السائقون", cars: "السيارات", cash: "العهدة النقدية", costs: "تكاليف السائقين", documents: "الوثائق", payroll: "الرواتب", team: "الحسابات", settings: "الإعدادات",
     },
     cashShort: "العهدة",
     menu: "القائمة",
@@ -62,6 +63,7 @@ export const shell = section(
       carCost: "مصروف سيارة",
       salary: "راتب نقدي",
       repaid: "سداد من سائق",
+      cost: "تكلفة لسائق",
       giveCash: "تسليم عهدة نقدية",
       askCash: "طلب مبلغ",
       giveCar: "تسليم سيارة لسائق",

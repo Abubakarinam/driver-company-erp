@@ -2,6 +2,7 @@ import type { Dict } from "@/i18n";
 import type { DriverFile } from "@/lib/drivers/view";
 import { fill, fmtDate, fmtPhone, type Locale } from "@/lib/format";
 import { groupIban } from "@/lib/iban";
+import { wordOf, type Entry } from "@/lib/lists";
 import { Copy } from "../copy";
 
 type Line = { label: string; value: string | null | undefined; num?: boolean; copy?: string | null; sub?: string | null; href?: string; wide?: boolean };
@@ -27,7 +28,7 @@ function Block({ title, lines, empty }: { title: string; lines: Line[]; empty: s
 }
 
 /** Everything about the person that is not a paper: who, work, contact, bank and who to call in an emergency. */
-export function Details({ d, t, locale }: { d: DriverFile; t: Dict; locale: Locale }) {
+export function Details({ d, t, locale, own }: { d: DriverFile; t: Dict; locale: Locale; own: Entry[] }) {
   const v = d.values;
   const f = t.drivers.fields;
   const s = t.drivers.sections;
@@ -41,7 +42,7 @@ export function Details({ d, t, locale }: { d: DriverFile; t: Dict; locale: Loca
           { label: f.iqamaNumber, value: d.iqamaShown, num: true, copy: v.iqamaNumber ?? undefined }, { label: f.nationality, value: v.nationality },
           { label: f.dateOfBirth, value: v.dateOfBirth ? fmtDate(v.dateOfBirth, locale) : null, sub: d.age !== null ? fill(f.age, { n: d.age }) : null },
           { label: f.passportNumber, value: v.passportNumber, num: true, copy: null },
-          { label: f.occupationOnIqama, value: v.occupationOnIqama }, { label: f.gender, value: /^m/i.test(v.gender ?? "") ? f.male : /^f/i.test(v.gender ?? "") ? f.female : v.gender },
+          { label: f.languages, value: v.languages }, { label: f.bloodGroup, value: v.bloodGroup, num: true }, { label: f.occupationOnIqama, value: v.occupationOnIqama }, { label: f.gender, value: /^m/i.test(v.gender ?? "") ? f.male : /^f/i.test(v.gender ?? "") ? f.female : v.gender },
         ]} />
         <Block title={s.contact} empty={t.common.notSet} lines={[
           { label: f.phone, value: phone(v.phone), copy: v.phone, href: tel(v.phone), num: true }, { label: f.whatsapp, value: phone(v.whatsapp ?? v.phone), copy: v.whatsapp ?? v.phone, num: true },
@@ -50,13 +51,15 @@ export function Details({ d, t, locale }: { d: DriverFile; t: Dict; locale: Loca
       </div>
       <div className="grid gap-5">
         <Block title={s.work} empty={t.common.notSet} lines={[
-          { label: f.company, value: locale === "ar" && d.company.nameAr ? d.company.nameAr : d.company.name }, { label: f.employeeCode, value: v.employeeCode, num: true },
+          { label: f.company, value: locale === "ar" && d.company.nameAr ? d.company.nameAr : d.company.name }, { label: f.number, value: d.number, num: true, copy: null }, { label: f.kindShort, value: t.drivers.kinds[d.kind] }, { label: f.supervisor, value: d.supervisor },
           { label: f.joinDate, value: v.joinDate ? fmtDate(v.joinDate, locale) : null }, { label: f.nafathStatus, value: t.labels.nafath[v.nafathStatus as keyof typeof t.labels.nafath] },
-          { label: f.city, value: v.city }, d.exitDate ? { label: f.exitDate, value: fmtDate(d.exitDate, locale) } : { label: f.status, value: [t.labels.status[d.status], d.statusNote].filter(Boolean).join(": ") },
+          { label: f.contractEnd, value: v.contractEnd ? fmtDate(v.contractEnd, locale) : null }, { label: f.city, value: [v.city, v.workArea].filter(Boolean).join(", ") || null }, { label: f.shift, value: v.shift ? t.drivers.shifts[v.shift as "FULL"] : null },
+          { label: f.uniformSize, value: v.uniformSize }, { label: f.referredBy, value: v.referredBy }, { label: f.employeeCode, value: v.employeeCode, num: true }, d.exitDate ? { label: f.exitDate, value: fmtDate(d.exitDate, locale) } : { label: f.status, value: [t.labels.status[d.status], d.statusNote].filter(Boolean).join(": ") },
         ]} />
-        <Block title={s.bank} empty={t.common.notSet} lines={[{ label: f.iban, value: v.iban ? groupIban(v.iban) : null, num: true, copy: v.iban, wide: true }, { label: f.bankName, value: v.bankName, wide: true }]} />
+        <Block title={s.bank} empty={t.common.notSet} lines={[{ label: f.iban, value: v.iban ? groupIban(v.iban) : null, num: true, copy: v.iban, wide: true }, { label: f.bankName, value: v.bankName }, { label: f.payMethod, value: v.payMethod ? t.drivers.payMethods[v.payMethod as "CASH"] : null }]} />
         <Block title={s.emergency} empty={t.common.notSet} lines={[{ label: f.emergencyContactName, value: v.emergencyContactName }, { label: f.emergencyContactPhone, value: phone(v.emergencyContactPhone), num: true, copy: v.emergencyContactPhone, href: tel(v.emergencyContactPhone) }]} />
       </div>
+      {own.length ? <div className="lg:col-span-2"><Block title={t.drivers.extraTitle} empty={t.common.notSet} lines={own.map((x) => ({ label: wordOf(x, locale), value: v.extra[x.key] ?? null }))} /></div> : null}
       {v.notes ? <section className="card p-6 max-md:p-5 lg:col-span-2"><h2 className="head mb-2 text-[19px]">{s.notes}</h2><p dir="auto" className="whitespace-pre-line text-ink-2">{v.notes}</p></section> : null}
     </div>
   );

@@ -17,7 +17,7 @@ export const labels = section(
       BONUS: "Bonus", OPENING_BALANCE: "Starting balance", ADJUSTMENT: "Correction", REVERSAL: "Undone",
     },
     method: { BANK_TRANSFER: "Bank transfer", CASH: "Cash", WPS: "WPS file", DEDUCTION: "Taken from pay", STAFF_PAID: "Paid by staff", PLATFORM: "App" },
-    loan: { ADVANCE: "Borrowed", LOAN: "Loan", LICENSE_FEE: "Licence fee", VISA_FEE: "Visa fee", OTHER: "Other" },
+    loan: { ADVANCE: "Borrowed", LOAN: "Loan", LICENSE_FEE: "Licence fee", VISA_FEE: "Visa fee", OTHER: "Other", COST: "Driver's part of a cost" },
     loanStatus: { ACTIVE: "Running", SETTLED: "Paid back", WRITTEN_OFF: "Cancelled" },
     carCost: {
       MAINTENANCE: "Service", ACCIDENT: "Accident", BREAKDOWN: "Breakdown", FUEL: "Fuel", TYRES: "Tyres", INSURANCE: "Insurance",
@@ -56,7 +56,7 @@ export const labels = section(
       BONUS: "مكافأة", OPENING_BALANCE: "رصيد افتتاحي", ADJUSTMENT: "تسوية", REVERSAL: "ملغى",
     },
     method: { BANK_TRANSFER: "تحويل بنكي", CASH: "نقدًا", WPS: "ملف حماية الأجور", DEDUCTION: "خصم من الراتب", STAFF_PAID: "دفعها موظف", PLATFORM: "التطبيق" },
-    loan: { ADVANCE: "سلفة", LOAN: "قرض", LICENSE_FEE: "رسوم الرخصة", VISA_FEE: "رسوم التأشيرة", OTHER: "أخرى" },
+    loan: { ADVANCE: "سلفة", LOAN: "قرض", LICENSE_FEE: "رسوم الرخصة", VISA_FEE: "رسوم التأشيرة", OTHER: "أخرى", COST: "جزء السائق من تكلفة" },
     loanStatus: { ACTIVE: "قائم", SETTLED: "مسدد", WRITTEN_OFF: "ملغى" },
     carCost: {
       MAINTENANCE: "صيانة", ACCIDENT: "حادث", BREAKDOWN: "عطل", FUEL: "وقود", TYRES: "إطارات", INSURANCE: "تأمين",

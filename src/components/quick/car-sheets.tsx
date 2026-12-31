@@ -1,112 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { addCarCostAction, checkCarAction, giveCarAction, saveCarAction, takeCarAction } from "@/actions/cars";
+import { addCarCostAction, saveCarAction } from "@/actions/cars";
 import { dayInRiyadh } from "@/lib/dates";
 import { BODY_TYPES, PAINTS } from "@/lib/draw/car";
 import { fill } from "@/lib/format";
+import { wordOf } from "@/lib/lists";
 import { CarPicture } from "../car-picture";
 import { AmountField, Check, Choice, Field, NoteField, SelectField, SheetForm, TextField } from "../form";
 import { useI18n } from "../i18n";
-import { SealCheckIcon, WarningIcon, WarningOctagonIcon } from "../icons";
-import { FileField, PhotosField } from "../photos";
+import { FileField } from "../photos";
 import { Picker } from "../picker";
 import { Plate } from "../plate";
-import { carItem, driverItem } from "./items";
+import { driverItem } from "./items";
 import { useOptions } from "./options";
-
-type Condition = "GOOD" | "MINOR" | "DAMAGED";
-
-/** The same few questions each time: how does it look, a few photos, the kilometres. */
-function ConditionFields() {
-  const { t } = useI18n();
-  const [c, setC] = useState<Condition>("GOOD");
-  const today = dayInRiyadh();
-  return (
-    <>
-      <Choice<Condition>
-        name="condition" label={t.cars.condition} value={c} onChange={setC}
-        options={[
-          { value: "GOOD", label: t.labels.condition.GOOD, icon: SealCheckIcon, tone: "good" },
-          { value: "MINOR", label: t.labels.condition.MINOR, icon: WarningIcon, tone: "warn" },
-          { value: "DAMAGED", label: t.labels.condition.DAMAGED, icon: WarningOctagonIcon, tone: "bad" },
-        ]}
-      />
-      <PhotosField name="photos" label={t.cars.photos} hint={t.cars.photosHint} />
-      {c !== "GOOD" ? <NoteField label={t.common.note} name="note" optional={false} placeholder={t.cars.notePlaceholder} /> : null}
-      <div className="grid grid-cols-2 gap-3">
-        <TextField label={t.cars.km} name="km" inputMode="numeric" ltr optional />
-        <Field label={t.cars.when}>
-          <input type="date" name="date" defaultValue={today} max={today} className="input" />
-        </Field>
-      </div>
-    </>
-  );
-}
-
-export function GiveCarSheet({ open, onClose, vehicleId, driverId }: { open: boolean; onClose: () => void; vehicleId?: string; driverId?: string }) {
-  const { t, locale } = useI18n();
-  const o = useOptions();
-  const [car, setCar] = useState(vehicleId ?? "");
-  const [driver, setDriver] = useState(driverId ?? "");
-  const v = o?.cars.find((x) => x.id === car);
-  const d = o?.drivers.find((x) => x.id === driver);
-  const name = d ? (locale === "ar" && d.nameAr ? d.nameAr : d.name) : "";
-  return (
-    <SheetForm
-      open={open} onClose={onClose} action={giveCarAction}
-      title={vehicleId && v ? fill(t.cars.giveTitle, { plate: v.plate }) : t.shell.actions.giveCar}
-      submit={name ? fill(t.cars.giveSubmit, { name }) : t.cars.giveSubmitEmpty}
-    >
-      {vehicleId && v ? (
-        <div className="row justify-between rounded-[20px] bg-raised px-5 py-4">
-          <input type="hidden" name="vehicleId" value={car} />
-          <CarPicture id={`give${v.id}`} body={v.body} color={v.color} width={148} />
-          <Plate plate={v.plate} width={116} />
-        </div>
-      ) : (
-        <Picker
-          name="vehicleId" label={t.cars.whichCar} placeholder={t.cash.form.searchCar} value={car} onChange={setCar}
-          items={o ? o.cars.map((x) => carItem(x, t, x.driver ? `${t.labels.carStatus.ASSIGNED}: ${x.driver.name}` : undefined)) : null}
-        />
-      )}
-      <Picker
-        name="driverId" label={t.cars.whichDriver} placeholder={t.cash.form.searchDriver} value={driver} onChange={setDriver}
-        items={o ? o.drivers.map((x) => ({ ...driverItem(x, locale, t, x.car ? `${t.labels.carStatus.ASSIGNED}: ${x.car}` : undefined), end: undefined })) : null}
-      />
-      <ConditionFields />
-      <TextField key={v?.rent ?? 0} label={t.cars.rent} name="rent" inputMode="decimal" ltr optional defaultValue={v?.rent ?? ""} />
-    </SheetForm>
-  );
-}
-
-export function CheckCarSheet({ open, onClose, assignmentId, plate }: { open: boolean; onClose: () => void; assignmentId: string; plate: string }) {
-  const { t } = useI18n();
-  return (
-    <SheetForm open={open} onClose={onClose} title={fill(t.cars.checkTitle, { plate })} action={checkCarAction} submit={t.cars.checkSubmit}>
-      <input type="hidden" name="assignmentId" value={assignmentId} />
-      <input type="hidden" name="plate" value={plate} />
-      <ConditionFields />
-    </SheetForm>
-  );
-}
-
-export function TakeCarSheet({ open, onClose, assignmentId, plate, driver, canCharge }: { open: boolean; onClose: () => void; assignmentId: string; plate: string; driver: string; canCharge: boolean }) {
-  const { t } = useI18n();
-  const [charge, setCharge] = useState(false);
-  return (
-    <SheetForm open={open} onClose={onClose} title={fill(t.cars.takeTitle, { plate, name: driver })} action={takeCarAction} submit={t.cars.takeSubmit}>
-      <input type="hidden" name="assignmentId" value={assignmentId} />
-      <input type="hidden" name="plate" value={plate} />
-      <ConditionFields />
-      <div className="grid gap-2 rounded-[20px] bg-raised px-4 py-3">
-        <Check name="toWorkshop" label={t.cars.toWorkshop} />
-        {canCharge ? <Check name="charge" label={t.cars.chargeAsk} checked={charge} onChange={setCharge} /> : null}
-        {charge ? <TextField label={t.cars.chargeHow} name="chargeAmount" inputMode="decimal" ltr className="pb-1 [&_.input]:bg-surface" /> : null}
-      </div>
-    </SheetForm>
-  );
-}
 
 export function CarCostSheet({ open, onClose, vehicleId, driverId }: { open: boolean; onClose: () => void; vehicleId: string; driverId?: string }) {
   const { t, locale } = useI18n();
@@ -141,7 +48,16 @@ export function CarCostSheet({ open, onClose, vehicleId, driverId }: { open: boo
 export interface CarValues {
   id: string; plate: string; companyId: string; make: string | null; model: string | null; year: number | null; color: string | null; body: string; registrationType: string | null;
   chassis: string | null; serial: string | null; registrationExpiry: string; insuranceCompany: string | null; insurancePolicy: string | null; insuranceExpiry: string; dailyRent: number | null; notes: string | null;
+  fuelType: string | null; gearbox: string | null; ownership: "OWNED" | "RENTED" | "DRIVER"; rentedFrom: string | null; rentPerMonth: number | null; rentEnds: string; boughtOn: string; boughtFor: number | null;
+  inspectionExpiry: string; permitExpiry: string; odometer: number | null; serviceEvery: number | null; serviceAt: number | null; serviceDate: string; tracker: string | null; keys: number | null; parked: string | null; photoId: string | null; extra: Record<string, string>;
 }
+
+const Group = ({ title, open, children }: { title: string; open?: boolean; children: React.ReactNode }) => (
+  <details className="rounded-[18px] bg-raised" open={open}>
+    <summary className="flex min-h-12 items-center px-4 font-[560] text-ink-2">{title}</summary>
+    <div className="grid grid-cols-2 gap-x-3 gap-y-4 px-4 pt-1 pb-4 [&_.input]:bg-surface">{children}</div>
+  </details>
+);
 
 export function CarSheet({ open, onClose, car, onDone }: { open: boolean; onClose: () => void; car?: CarValues; onDone?: (id: string) => void }) {
   const { t, locale } = useI18n();
@@ -150,7 +66,10 @@ export function CarSheet({ open, onClose, car, onDone }: { open: boolean; onClos
   const [body, setBody] = useState(car?.body ?? "SEDAN");
   const [color, setColor] = useState(car?.color ?? "White");
   const [plate, setPlate] = useState(car?.plate ?? "");
+  const [owner, setOwner] = useState(car?.ownership ?? "OWNED");
   const companies = o?.companies ?? [];
+  const w = t.carMore;
+  const own = o?.lists.CAR_FIELD.filter((x) => x.on) ?? [];
   return (
     <SheetForm
       open={open} onClose={onClose} title={car ? fill(t.cars.editTitle, { plate: car.plate }) : t.cars.createTitle} sub={car ? undefined : t.cars.createSub}
@@ -184,27 +103,59 @@ export function CarSheet({ open, onClose, car, onDone }: { open: boolean; onClos
           })}
         </div>
       </fieldset>
-      <details className="rounded-[18px] bg-raised" open={Boolean(car)}>
-        <summary className="flex min-h-12 items-center px-4 font-[560] text-ink-2">{t.cars.papers}</summary>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-4 px-4 pt-1 pb-4 [&_.input]:bg-surface">
-          <TextField label={f.registrationExpiry} name="registrationExpiry" type="date" defaultValue={car?.registrationExpiry} />
-          <TextField label={f.insuranceExpiry} name="insuranceExpiry" type="date" defaultValue={car?.insuranceExpiry} />
-          <SelectField
-            label={f.registrationType} name="registrationType" defaultValue={car?.registrationType ?? "Private"}
-            options={[
-              { value: "Private", label: f.private }, { value: "Transport", label: f.transport }, { value: "Public transport", label: f.public },
-              ...(car?.registrationType && !["Private", "Transport", "Public transport"].includes(car.registrationType) ? [{ value: car.registrationType, label: car.registrationType }] : []),
-            ]}
-          />
-          <TextField label={f.year} name="year" inputMode="numeric" ltr defaultValue={car?.year ?? ""} />
-          <TextField label={f.insuranceCompany} name="insuranceCompany" defaultValue={car?.insuranceCompany ?? ""} />
-          <TextField label={f.insurancePolicy} name="insurancePolicy" ltr defaultValue={car?.insurancePolicy ?? ""} />
-          <TextField label={f.chassis} name="chassis" ltr defaultValue={car?.chassis ?? ""} />
-          <TextField label={f.serial} name="serial" ltr defaultValue={car?.serial ?? ""} />
-          <TextField label={f.dailyRent} name="dailyRent" inputMode="decimal" ltr defaultValue={car?.dailyRent ?? ""} />
-          <div className="col-span-full"><NoteField label={f.notes} name="notes" defaultValue={car?.notes ?? ""} /></div>
-        </div>
-      </details>
+      <Group title={w.groups.papers} open={Boolean(car)}>
+        <TextField label={f.registrationExpiry} name="registrationExpiry" type="date" defaultValue={car?.registrationExpiry} />
+        <TextField label={f.insuranceExpiry} name="insuranceExpiry" type="date" defaultValue={car?.insuranceExpiry} />
+        <TextField label={w.inspection} name="inspectionExpiry" type="date" defaultValue={car?.inspectionExpiry} optional />
+        <TextField label={w.permit} name="permitExpiry" type="date" defaultValue={car?.permitExpiry} optional />
+        <SelectField
+          label={f.registrationType} name="registrationType" defaultValue={car?.registrationType ?? "Private"}
+          options={[
+            { value: "Private", label: f.private }, { value: "Transport", label: f.transport }, { value: "Public transport", label: f.public },
+            ...(car?.registrationType && !["Private", "Transport", "Public transport"].includes(car.registrationType) ? [{ value: car.registrationType, label: car.registrationType }] : []),
+          ]}
+        />
+        <TextField label={f.serial} name="serial" ltr defaultValue={car?.serial ?? ""} />
+        <TextField label={f.insuranceCompany} name="insuranceCompany" defaultValue={car?.insuranceCompany ?? ""} />
+        <TextField label={f.insurancePolicy} name="insurancePolicy" ltr defaultValue={car?.insurancePolicy ?? ""} />
+      </Group>
+      <Group title={w.groups.car}>
+        <TextField label={f.year} name="year" inputMode="numeric" ltr defaultValue={car?.year ?? ""} />
+        <TextField label={f.chassis} name="chassis" ltr defaultValue={car?.chassis ?? ""} />
+        <SelectField label={w.fuel} name="fuelType" defaultValue={car?.fuelType ?? "PETROL91"} options={Object.entries(w.fuels).map(([value, label]) => ({ value, label }))} />
+        <SelectField label={w.gearbox} name="gearbox" defaultValue={car?.gearbox ?? "AUTO"} options={Object.entries(w.gears).map(([value, label]) => ({ value, label }))} />
+        <div className="col-span-full"><FileField name="photo" label={w.photo} text={t.common.addPhoto} pdf={false} currentId={car?.photoId ?? null} className="aspect-[2.4]" /></div>
+      </Group>
+      <Group title={w.groups.service}>
+        <TextField label={w.odometer} name="odometer" inputMode="numeric" ltr defaultValue={car?.odometer ?? ""} />
+        <TextField label={w.serviceEvery} name="serviceEvery" inputMode="numeric" ltr defaultValue={car?.serviceEvery ?? ""} placeholder="10000" />
+        <TextField label={w.serviceAt} name="serviceAt" inputMode="numeric" ltr defaultValue={car?.serviceAt ?? ""} optional />
+        <TextField label={w.serviceDate} name="serviceDate" type="date" defaultValue={car?.serviceDate} optional />
+      </Group>
+      <Group title={w.groups.owner}>
+        <div className="col-span-full"><Choice name="ownership" label={w.ownership} columns={3} value={owner} onChange={setOwner} options={(["OWNED", "RENTED", "DRIVER"] as const).map((v) => ({ value: v, label: w.owners[v] }))} /></div>
+        {owner === "RENTED" ? (
+          <>
+            <TextField label={w.rentedFrom} name="rentedFrom" defaultValue={car?.rentedFrom ?? ""} />
+            <TextField label={w.rentPerMonth} name="rentPerMonth" inputMode="decimal" ltr defaultValue={car?.rentPerMonth ?? ""} />
+            <TextField label={w.rentEnds} name="rentEnds" type="date" defaultValue={car?.rentEnds} />
+          </>
+        ) : owner === "OWNED" ? (
+          <>
+            <TextField label={w.boughtOn} name="boughtOn" type="date" defaultValue={car?.boughtOn} optional />
+            <TextField label={w.boughtFor} name="boughtFor" inputMode="decimal" ltr defaultValue={car?.boughtFor ?? ""} optional />
+          </>
+        ) : null}
+        <TextField label={f.dailyRent} name="dailyRent" inputMode="decimal" ltr defaultValue={car?.dailyRent ?? ""} optional />
+      </Group>
+      <Group title={w.groups.more}>
+        <TextField label={w.tracker} name="tracker" ltr defaultValue={car?.tracker ?? ""} />
+        <TextField label={w.keys} name="keys" inputMode="numeric" ltr defaultValue={car?.keys ?? ""} />
+        <TextField label={w.parked} name="parked" list="car-places" defaultValue={car?.parked ?? ""} className="col-span-full" />
+        <datalist id="car-places">{(o?.lists.PLACE ?? []).filter((p) => p.on).map((p) => <option key={p.key} value={wordOf(p, locale)} />)}</datalist>
+        <div className="col-span-full"><NoteField label={f.notes} name="notes" defaultValue={car?.notes ?? ""} /></div>
+      </Group>
+      {own.length ? <Group title={w.groups.own} open>{own.map((x) => <TextField key={x.key} label={wordOf(x, locale)} name={`x:${x.key}`} defaultValue={car?.extra[x.key] ?? ""} />)}</Group> : null}
     </SheetForm>
   );
 }

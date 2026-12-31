@@ -56,7 +56,7 @@ export async function spendAction(fd: FormData): Promise<Result> {
     const base = { amount: value, date, description, fileId: receipt?.id ?? null };
     let input: SpendInput;
     if (kind === "OFFICE") {
-      input = { ...base, kind, category: oneOf(fd, "category", OFFICE_CATEGORIES, "OTHER") };
+      input = { ...base, kind, category: str(fd, "category") || "OTHER" }; // own entries are checked against the list
     } else if (kind === "VEHICLE") {
       const share = flag(fd, "driverPays") ? optAmount(fd, "chargeAmount") : null;
       input = { ...base, kind, vehicleId: str(fd, "vehicleId"), category: oneOf(fd, "category", CAR_COSTS, "OTHER"), chargeDriverId: opt(fd, "chargeDriverId"), chargeAmount: share };

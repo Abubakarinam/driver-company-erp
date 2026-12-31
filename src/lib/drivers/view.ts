@@ -4,7 +4,12 @@ import type { CurrentUser } from "../auth";
 import { currentPeriod, daysBetween, isoDay, todayUTC } from "../dates";
 import { db } from "../db";
 import { expiryState, FILE_SLOTS, fileHealth, type SlotState } from "../documents";
-import { getBalancesFor } from "../ledger";
+import type { ItemState, Mark, PartState, Shot } from "../cars/marks";
+import { incidentInclude, incidentViews } from "../cars/incidents";
+import { loadCosts, loadMoves } from "../costs/view";
+import { driverNumber } from "../driver-number";
+import { dueFor, getBalancesFor } from "../ledger";
+import { loadSalaryHistory } from "../salary/view";
 
 export interface CarBrief {
   id: string;
@@ -16,6 +21,8 @@ export interface CarBrief {
 
 export interface DriverRow {
   id: string;
+  number: string;
+  kind: "KAFALA" | "FREELANCER";
   name: string;
   nameAr: string | null;
   photoId: string | null;
@@ -64,9 +71,10 @@ export async function loadDrivers(user: CurrentUser): Promise<DriverRow[]> {
   const balances = user.can("money.view") ? await getBalancesFor(list.map((d) => d.id)) : null;
   const today = todayUTC();
   return list.map((d) => {
-    const health = fileHealth(d.documents, today);
+    // A freelancer is not on the sponsorship of the company, so no paper is asked for.
+    const health = fileHealth(d.documents, today).filter((p) => d.kind === "KAFALA" || p.state !== "missing" && p.state !== "absent");
     return {
-      id: d.id, name: d.fullNameEn, nameAr: d.fullNameAr, photoId: d.photoFileId, company: d.company.code, code: d.employeeCode,
+      id: d.id, number: driverNumber(d.number), kind: d.kind, name: d.fullNameEn, nameAr: d.fullNameAr, photoId: d.photoFileId, company: d.company.code, code: d.employeeCode,
       iqama: d.iqamaNumber ?? (d.iqamaLast4 ? `…${d.iqamaLast4}` : null), phone: d.phone, city: d.city, status: d.status, created: d.createdAt.toISOString(),
       apps: d.platformAccounts.map((a) => a.externalId),
       car: d.vehicleAssignments[0] ? carBrief(d.vehicleAssignments[0].vehicle) : null,
@@ -139,6 +147,14 @@ export interface ConditionView {
   note: string | null;
   by: string | null;
   photos: string[];
+  shots: Shot[];
+  fuel: number | null;
+  clean: string | null;
+  place: string | null;
+  parts: PartState[];
+  items: ItemState[];
+  marks: Mark[];
+  signs: { driver: string | null; staff: string | null };
 }
 
 export interface CarTime {
@@ -149,29 +165,35 @@ export interface CarTime {
   days: number;
   rent: number | null;
   notes: string | null;
+  purpose: string | null;
+  returnBy: string | null;
+  kmPerDay: number | null;
   given: ConditionView | null;
   returned: ConditionView | null;
   checks: ConditionView[];
 }
 
 export const conditionInclude = {
-  orderBy: { at: "asc" }, include: { createdBy: { select: { name: true } }, photos: { orderBy: { position: "asc" }, select: { fileId: true } } },
+  orderBy: { at: "asc" }, include: { createdBy: { select: { name: true } }, photos: { orderBy: { position: "asc" }, select: { fileId: true, slot: true, label: true, labelAr: true } } },
 } as const;
 
 interface ConditionRow {
   id: string; kind: HandoverKind; at: Date; condition: VehicleCondition; odometerKm: number | null; note: string | null;
-  createdBy: { name: string } | null; photos: { fileId: string }[];
+  createdBy: { name: string } | null; photos: { fileId: string; slot: string | null; label: string | null; labelAr: string | null }[];
+  fuel: number | null; clean: string | null; place: string | null; parts: unknown; items: unknown; marks: unknown; driverSignId: string | null; staffSignId: string | null;
 }
 export const conditionView = (h: ConditionRow): ConditionView => ({
   id: h.id, kind: h.kind, at: h.at.toISOString(), condition: h.condition, km: h.odometerKm, note: h.note, by: h.createdBy?.name ?? null, photos: h.photos.map((p) => p.fileId),
+  shots: h.photos.map((p) => ({ id: p.fileId, slot: p.slot, label: p.label, labelAr: p.labelAr })), fuel: h.fuel, clean: h.clean, place: h.place,
+  parts: (h.parts ?? []) as PartState[], items: (h.items ?? []) as ItemState[], marks: (h.marks ?? []) as Mark[], signs: { driver: h.driverSignId, staff: h.staffSignId },
 });
 
 /** The same time with a car, with the condition at the start, in between and at the end. */
-export function carTime(a: { id: string; startDate: Date; endDate: Date | null; dailyRent: unknown; notes: string | null; handovers: ConditionRow[] }, car: CarBrief): CarTime {
+export function carTime(a: { id: string; startDate: Date; endDate: Date | null; dailyRent: unknown; notes: string | null; purpose: string | null; returnBy: Date | null; kmPerDay: number | null; handovers: ConditionRow[] }, car: CarBrief): CarTime {
   const h = a.handovers.map(conditionView);
   return {
     id: a.id, car, from: isoDay(a.startDate), to: a.endDate ? isoDay(a.endDate) : null, days: Math.max(1, daysBetween(a.startDate, a.endDate ?? todayUTC())),
-    rent: a.dailyRent ? Number(a.dailyRent) : null, notes: a.notes,
+    rent: a.dailyRent ? Number(a.dailyRent) : null, notes: a.notes, purpose: a.purpose, returnBy: a.returnBy ? isoDay(a.returnBy) : null, kmPerDay: a.kmPerDay,
     given: h.find((x) => x.kind === "GIVEN") ?? null, returned: h.findLast((x) => x.kind === "RETURNED") ?? null, checks: h.filter((x) => x.kind === "CHECK"),
   };
 }
@@ -235,19 +257,26 @@ export async function loadDriver(user: CurrentUser, id: string) {
     include: {
       company: true,
       documents: { orderBy: { createdAt: "desc" }, include: { file: { select: { id: true, mimeType: true } }, backFile: { select: { id: true, mimeType: true } } } },
-      platformAccounts: { orderBy: { createdAt: "asc" }, include: { platform: { select: { id: true, name: true } } } },
+      platformAccounts: { orderBy: { createdAt: "asc" }, include: { platform: { select: { id: true, name: true } }, uses: { where: { endDate: null }, include: { driver: { select: { id: true, fullNameEn: true } } } } } },
+      accountUses: { orderBy: { startDate: "desc" }, include: { account: { include: { platform: { select: { name: true } }, driver: { select: { id: true, fullNameEn: true } } } } } },
+      gear: { orderBy: [{ returnedAt: { sort: "desc", nulls: "first" } }, { givenAt: "desc" }] },
+      supervisor: { select: { id: true, name: true } },
       vehicleAssignments: { orderBy: [{ startDate: "desc" }, { createdAt: "desc" }], include: { vehicle: true, handovers: conditionInclude } },
+      incidents: { ...incidentInclude, orderBy: { at: "desc" } },
       statusHistory: { orderBy: { changedAt: "desc" } },
     },
   });
   if (!d) return null;
   const today = todayUTC();
   const period = currentPeriod();
-  const [statement, loans, lines, people] = await Promise.all([
+  const [statement, loans, lines, people, costs, moves, salaries] = await Promise.all([
     money ? loadStatement(d.id) : null,
     money ? db.loan.findMany({ where: { driverId: d.id, type: { not: "ADVANCE" }, status: { not: "WRITTEN_OFF" } }, orderBy: { issueDate: "desc" }, include: { transactions: { where: { account: "LOAN" }, select: { amount: true } } } }) : null,
     money ? db.payrollLine.findMany({ where: { driverId: d.id, run: { status: "POSTED" } }, include: { run: { select: { id: true, period: true, platform: { select: { name: true } } } } }, orderBy: { run: { period: "desc" } } }) : null,
     db.user.findMany({ where: { organizationId }, select: { id: true, name: true } }),
+    money ? loadCosts(user, d.id) : null,
+    loadMoves(d.id, money),
+    money ? loadSalaryHistory(d.id) : null,
   ]);
   const nameOf = new Map(people.map((p) => [p.id, p.name]));
 
@@ -265,15 +294,16 @@ export async function loadDriver(user: CurrentUser, id: string) {
   const slots = FILE_SLOTS.map((s) => {
     const paper = now.find((p) => s.types.includes(p.type)) ?? null;
     if (paper) inSlot.add(paper.id);
-    return { key: s.key, type: s.types[0], required: s.required, paper };
+    return { key: s.key, type: s.types[0], required: s.required && d.kind === "KAFALA", paper };
   });
   const cars = d.vehicleAssignments.map((a) => carTime(a, carBrief(a.vehicle)));
   const live = (statement ?? []).filter((r) => r.undone === null);
   const current = money ? await getBalancesFor([d.id]) : null;
   const b = current?.get(d.id);
+  const due = current ? (await dueFor([d.id], current)).get(d.id)! : null;
 
   return {
-    id: d.id, name: d.fullNameEn, nameAr: d.fullNameAr, photoId: d.photoFileId, status: d.status, statusNote: d.statusNote, review: d.needsReview, reviewReason: d.reviewReason,
+    id: d.id, number: driverNumber(d.number), kind: d.kind, name: d.fullNameEn, nameAr: d.fullNameAr, photoId: d.photoFileId, status: d.status, statusNote: d.statusNote, review: d.needsReview, reviewReason: d.reviewReason,
     company: { id: d.company.id, code: d.company.code, name: d.company.nameEn, nameAr: d.company.nameAr, cr: d.company.crNumber },
     iqamaShown: d.iqamaNumber ?? (d.iqamaLast4 ? `…${d.iqamaLast4}` : null),
     age: d.dateOfBirth ? Math.floor(daysBetween(d.dateOfBirth, today) / 365.2425) : null,
@@ -282,15 +312,22 @@ export async function loadDriver(user: CurrentUser, id: string) {
       id: d.id, companyId: d.companyId, photoFileId: d.photoFileId, fullNameEn: d.fullNameEn, fullNameAr: d.fullNameAr, iqamaNumber: d.iqamaNumber, employeeCode: d.employeeCode, nationality: d.nationality,
       dateOfBirth: d.dateOfBirth ? isoDay(d.dateOfBirth) : "", gender: d.gender, occupationOnIqama: d.occupationOnIqama, passportNumber: d.passportNumber, phone: d.phone, whatsapp: d.whatsapp, email: d.email, city: d.city,
       homeAddress: d.homeAddress, bankName: d.bankName, iban: d.iban, nafathStatus: d.nafathStatus as string, joinDate: d.joinDate ? isoDay(d.joinDate) : "", emergencyContactName: d.emergencyContactName, emergencyContactPhone: d.emergencyContactPhone, notes: d.notes,
+      kind: d.kind as string, workArea: d.workArea, shift: d.shift, contractEnd: d.contractEnd ? isoDay(d.contractEnd) : "", payMethod: d.payMethod, referredBy: d.referredBy, supervisorId: d.supervisorId, languages: d.languages,
+      bloodGroup: d.bloodGroup, uniformSize: d.uniformSize, extra: (d.extra ?? {}) as Record<string, string>,
     },
+    supervisor: d.supervisor?.name ?? null,
     slots,
     otherPapers: now.filter((p) => !inSlot.has(p.id) && p.type !== "PHOTO"),
     olderPapers: papers.filter((p) => p.replaced),
-    apps: d.platformAccounts.map((a) => ({ id: a.id, app: a.platform.name, externalId: a.externalId, city: a.city, status: a.status, since: a.startDate ? isoDay(a.startDate) : null })),
+    apps: d.platformAccounts.map((a) => ({ id: a.id, app: a.platform.name, externalId: a.externalId, city: a.city, status: a.status, since: a.startDate ? isoDay(a.startDate) : null, users: a.uses.map((u) => ({ id: u.id, driverId: u.driver.id, name: u.driver.fullNameEn, since: isoDay(u.startDate) })) })),
+    worksOn: d.accountUses.map((u) => ({ id: u.id, app: u.account.platform.name, externalId: u.account.externalId, owner: u.account.driver.fullNameEn, ownerId: u.account.driver.id, since: isoDay(u.startDate), until: u.endDate ? isoDay(u.endDate) : null })),
+    gear: d.gear.map((g) => ({ id: g.id, label: g.label, quantity: g.quantity, serial: g.serial, value: g.value ? Number(g.value) : null, since: isoDay(g.givenAt), back: g.returnedAt ? isoDay(g.returnedAt) : null, state: g.returnState, note: g.note })),
+    costs, moves, salaries,
     carNow: cars.find((c) => !c.to) ?? null,
+    incidents: await incidentViews(d.incidents),
     carsBefore: cars.filter((c) => c.to),
     money: statement && loans && b ? {
-      net: Number(b.net), pay: Number(b.current), loan: Number(b.loan),
+      net: Number(b.net), pay: Number(due!.pay), borrowedOpen: Number(due!.pay.minus(b.current)), loan: Number(b.loan),
       borrowed: live.filter((r) => r.date.startsWith(period) && (r.type === "ADVANCE" || r.type === "LOAN_DISBURSEMENT")).reduce((a, r) => a + r.size, 0),
       paid: live.filter((r) => r.date.startsWith(period) && r.type === "SALARY_PAYMENT").reduce((a, r) => a + r.size, 0),
       period, statement,

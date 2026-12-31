@@ -1,7 +1,8 @@
 import "server-only";
 import type { CurrentUser } from "../auth";
 import { db } from "../db";
-import { getBalancesFor } from "../ledger";
+import { dueFor } from "../ledger";
+import { driverNumber } from "../driver-number";
 
 export async function loadRuns(user: CurrentUser) {
   const runs = await db.payrollRun.findMany({
@@ -14,11 +15,11 @@ export async function loadRuns(user: CurrentUser) {
   });
 }
 
-/** Drivers whose pay account is above zero. */
+/** Drivers who get money now: approved salaries as they were decided, or a pay account above zero. */
 export async function loadUnpaid(user: CurrentUser) {
-  const drivers = await db.driver.findMany({ where: { company: { organizationId: user.organizationId } }, orderBy: { fullNameEn: "asc" }, select: { id: true, fullNameEn: true, fullNameAr: true, photoFileId: true, iban: true, bankName: true } });
-  const b = await getBalancesFor(drivers.map((d) => d.id));
-  return drivers.map((d) => ({ id: d.id, name: d.fullNameEn, nameAr: d.fullNameAr, photoId: d.photoFileId, iban: d.iban, bank: d.bankName, pay: Number(b.get(d.id)!.current) })).filter((d) => d.pay > 0);
+  const drivers = await db.driver.findMany({ where: { company: { organizationId: user.organizationId } }, orderBy: { fullNameEn: "asc" }, select: { id: true, number: true, fullNameEn: true, fullNameAr: true, photoFileId: true, iban: true, bankName: true, payMethod: true } });
+  const b = await dueFor(drivers.map((d) => d.id));
+  return drivers.map((d) => ({ id: d.id, name: d.fullNameEn, nameAr: d.fullNameAr, photoId: d.photoFileId, number: driverNumber(d.number), iban: d.iban, bank: d.bankName, how: d.payMethod, pay: Number(b.get(d.id)!.pay) })).filter((d) => d.pay > 0);
 }
 export type Unpaid = Awaited<ReturnType<typeof loadUnpaid>>[number];
 

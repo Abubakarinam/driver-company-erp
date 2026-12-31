@@ -1,12 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
+import { endUseAction, useAccountAction } from "@/actions/costs";
 import { addAppAccountAction, markCheckedAction, setAppAccountAction, setDriverStatusAction } from "@/actions/drivers";
 import type { DriverFile } from "@/lib/drivers/view";
+import { dayInRiyadh } from "@/lib/dates";
 import { fill, fmtDate } from "@/lib/format";
+import { Picker } from "../picker";
+import { driverItem } from "../quick/items";
 import { Choice, NoteField, SelectField, SheetForm, TextField } from "../form";
 import { useI18n } from "../i18n";
-import { CheckIcon, DotsThreeIcon, PencilSimpleIcon, PhoneIcon, PlusIcon, PrinterIcon, UserCircleIcon, WarningCircleIcon, WhatsappLogoIcon } from "../icons";
+import { ArrowsLeftRightIcon, CheckIcon, DoorOpenIcon, DotsThreeIcon, PencilSimpleIcon, PhoneIcon, PlusIcon, PrinterIcon, UserCircleIcon, WarningCircleIcon, WhatsappLogoIcon } from "../icons";
 import { Menu, MenuItem } from "../menu";
 import { DriverSheet } from "../quick/driver-sheet";
 import { useOptions } from "../quick/options";
@@ -30,6 +35,7 @@ export function DriverButtons({ d, canEdit }: { d: DriverFile; canEdit: boolean 
       {canEdit ? <button type="button" className="btn btn-plain" onClick={() => setEdit((x) => ({ on: true, n: x.n + 1 }))}><PencilSimpleIcon size={20} weight="duotone" />{t.common.edit}</button> : null}
       <Menu label={t.common.more} className="btn btn-plain btn-icon" button={<DotsThreeIcon size={24} weight="bold" />} start>
         <MenuItem icon={PrinterIcon} href={`/print/driver/${d.id}`} newTab>{w.printFile}</MenuItem>
+        {canEdit ? <MenuItem icon={DoorOpenIcon} href={`/drivers/${d.id}?tab=work`}>{w.moveNone}</MenuItem> : null}
         {canEdit ? <MenuItem icon={UserCircleIcon} onClick={() => { setPick(d.status); setStatus((x) => ({ on: true, n: x.n + 1 })); }}>{w.changeStatus}</MenuItem> : null}
       </Menu>
       {edit.n ? <DriverSheet key={`e${edit.n}`} open={edit.on} onClose={() => setEdit((x) => ({ ...x, on: false }))} driver={d.values} /> : null}
@@ -58,14 +64,18 @@ export function ReviewNote({ id, reason, canEdit }: { id: string; reason: string
   );
 }
 
-/** The driver's IDs in the delivery apps. One ID belongs to one driver, always. */
-export function Apps({ driverId, apps, canEdit }: { driverId: string; apps: DriverFile["apps"]; canEdit: boolean }) {
+/** The driver's courier IDs, who really works on them, and the IDs of others this driver works on. */
+export function Apps({ driverId, apps, worksOn, canEdit }: { driverId: string; apps: DriverFile["apps"]; worksOn: DriverFile["worksOn"]; canEdit: boolean }) {
   const { t, locale } = useI18n();
   const toast = useToast();
   const o = useOptions();
   const [busy, start] = useTransition();
   const [open, setOpen] = useState<{ on: boolean; n: number }>({ on: false, n: 0 });
+  const [use, setUse] = useState<{ a: DriverFile["apps"][number]; on: boolean } | null>(null);
+  const [user, setUser] = useState("");
   const w = t.drivers;
+  const now = worksOn.filter((x) => !x.until);
+  const stopUse = (id: string) => start(async () => { const r = await endUseAction(id); toast(r.ok ? (r.message ?? "") : r.error, !r.ok); });
   const turn = (id: string, active: boolean) => start(async () => {
     const fd = new FormData();
     fd.set("id", id);
@@ -86,11 +96,22 @@ export function Apps({ driverId, apps, canEdit }: { driverId: string; apps: Driv
               <span className="min-w-[150px] flex-1"><span className="block font-[610]">{a.app}</span><span className="text-[14px] text-ink-2"><span className="num tnum">{a.externalId}</span>{a.city ? ` · ${a.city}` : ""}{a.since ? ` · ${w.appSince} ${fmtDate(a.since, locale)}` : ""}</span></span>
               <Chip tone={a.status === "ACTIVE" ? "good" : "plain"}>{w.appStates[a.status]}</Chip>
               {canEdit && a.status !== "CLOSED" ? <button type="button" disabled={busy} className="btn btn-quiet btn-sm" onClick={() => turn(a.id, a.status !== "ACTIVE")}>{a.status === "ACTIVE" ? w.appStop : w.appStart}</button> : null}
+              {canEdit && a.status === "ACTIVE" ? <button type="button" className="btn btn-quiet btn-sm" onClick={() => { setUser(""); setUse({ a, on: true }); }}>{w.appUse}</button> : null}
+              {a.users.map((u) => <span key={u.id} className="flex basis-full items-center gap-2 text-[14.5px]"><ArrowsLeftRightIcon size={17} className="shrink-0 text-ink-3" /><Link href={`/drivers/${u.driverId}`} className="hover:underline">{fill(w.appUsedBy, { name: u.name, date: fmtDate(u.since, locale) })}</Link>{canEdit ? <button type="button" disabled={busy} className="link text-[14px]" onClick={() => stopUse(u.id)}>{w.appUseEnd}</button> : null}</span>)}
             </li>
           ))}
         </ul>
-      ) : <p className="text-ink-2">{w.appsEmpty}</p>}
+      ) : now.length ? null : <p className="text-ink-2">{w.appsEmpty}</p>}
+      {now.map((u) => <p key={u.id} className="flex flex-wrap items-center gap-x-3 border-t border-line py-3 first:border-t-0"><span className="min-w-[150px] flex-1"><span className="block font-[610]">{u.app}</span><Link href={`/drivers/${u.ownerId}`} className="text-[14px] text-ink-2 hover:underline"><span className="num tnum">{u.externalId}</span> · {fill(w.appUsed, { name: u.owner, date: fmtDate(u.since, locale) })}</Link></span>{canEdit ? <button type="button" disabled={busy} className="btn btn-quiet btn-sm" onClick={() => stopUse(u.id)}>{w.appUseEnd}</button> : null}</p>)}
       <p className="mt-3 text-[13.5px] text-ink-3">{w.appNote}</p>
+      {use ? (
+        <SheetForm key={use.a.id} open={use.on} onClose={() => setUse({ ...use, on: false })} title={fill(w.appUseTitle, { id: use.a.externalId })} sub={w.appNote} action={useAccountAction} submit={w.appUseSubmit}>
+          <input type="hidden" name="accountId" value={use.a.id} />
+          <Picker name="driverId" label={t.cash.form.driver} placeholder={t.cash.form.searchDriver} items={o ? o.drivers.filter((x) => x.id !== driverId).map((x) => driverItem(x, locale, t)) : null} value={user} onChange={setUser} />
+          <TextField label={w.appSince} name="date" type="date" defaultValue={dayInRiyadh()} />
+          <NoteField label={w.statusNote} name="note" />
+        </SheetForm>
+      ) : null}
       {open.n ? (
         <SheetForm key={open.n} open={open.on} onClose={() => setOpen((x) => ({ ...x, on: false }))} title={w.appAdd} sub={w.appNote} action={addAppAccountAction} submit={t.common.save}>
           <input type="hidden" name="driverId" value={driverId} />
