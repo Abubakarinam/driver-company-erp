@@ -153,6 +153,8 @@ async function main() {
 
   step("Preparing the tables");
   run("npx", ["prisma", "migrate", "deploy"], env);
+  // Some computers skip the install scripts of packages, so the database client is made here when it is missing.
+  if (!existsSync(path.join(ROOT, "node_modules", ".prisma", "client", "schema.prisma"))) run("npx", ["prisma", "generate"], env);
 
   if (DEMO) {
     if (!done("demo")) {
