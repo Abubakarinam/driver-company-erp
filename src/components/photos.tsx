@@ -6,9 +6,12 @@ import { CameraIcon, FilePdfIcon, TrashIcon, UploadSimpleIcon, XIcon } from "./i
 
 const IMAGES = "image/jpeg,image/png,image/webp";
 
+/** Online, one form may only carry about 4 MB, so many photos together have to be lighter there. */
+const LIGHT = process.env.NEXT_PUBLIC_LIGHT_PHOTOS === "1";
+
 /** Makes big phone photos smaller before they are sent, so they save quickly on a slow connection. */
-export async function shrink(file: File, max = 2000): Promise<File> {
-  if (!file.type.startsWith("image/") || file.size < 700_000) return file;
+export async function shrink(file: File, max = LIGHT ? 1400 : 2000): Promise<File> {
+  if (!file.type.startsWith("image/") || file.size < (LIGHT ? 220_000 : 700_000)) return file;
   try {
     const img = await createImageBitmap(file, { imageOrientation: "from-image" });
     const k = Math.min(1, max / Math.max(img.width, img.height));
@@ -16,7 +19,7 @@ export async function shrink(file: File, max = 2000): Promise<File> {
     c.width = Math.round(img.width * k);
     c.height = Math.round(img.height * k);
     c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-    const blob = await new Promise<Blob | null>((done) => c.toBlob(done, "image/jpeg", 0.86));
+    const blob = await new Promise<Blob | null>((done) => c.toBlob(done, "image/jpeg", LIGHT ? 0.72 : 0.86));
     return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : file;
   } catch {
     return file;

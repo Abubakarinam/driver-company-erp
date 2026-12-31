@@ -43,7 +43,7 @@ export default async function LoginPage() {
               <DemoButtons users={demo.map((u) => ({ id: u.id, name: u.name, role: t.labels.role[u.role] }))} />
               <p className="mt-3 text-[13.5px] text-ink-3">{t.login.tryNote}</p>
             </div>
-          ) : <p className="mt-5 text-[13.5px] text-ink-3">{t.login.forgot}</p>}
+          ) : <p className="mt-5 text-[13.5px] text-ink-3">{process.env.ONLINE_SAMPLE === "1" ? t.login.onlineNote : t.login.forgot}</p>}
         </div>
       </div>
     </Scene>

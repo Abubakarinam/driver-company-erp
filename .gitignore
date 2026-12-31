@@ -10,3 +10,4 @@ next-env.d.ts
 tsconfig.tsbuildinfo
 local-data/
 storage-demo*/
+.netlify/

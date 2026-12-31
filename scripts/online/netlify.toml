@@ -1,0 +1,7 @@
+# Used only in the folder that scripts/online/prepare.mjs makes. The app on the owner's computer never reads it.
+[build]
+  command = "node scripts/online/build.mjs"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"

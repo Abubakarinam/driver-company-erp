@@ -27,7 +27,7 @@ import { DRIVERS, TEAM, type TeamKey } from "./people";
 import { demoSheet, type SheetLine } from "./report";
 
 const ORG = "Rimal Riders";
-const PASSWORD = "demo1234";
+const PASSWORD = process.env.DEMO_PASSWORD || "demo1234";
 const DAY = 86_400_000;
 const today = todayUTC();
 const P = currentPeriod();
@@ -474,7 +474,7 @@ async function main() {
   for (const [i, v] of (await db.vehicle.findMany({ orderBy: { createdAt: "asc" } })).entries()) if (v.odometerKm) await db.vehicle.update({ where: { id: v.id }, data: { serviceAtKm: v.odometerKm + [6200, -340, 8100, 900, 4300][i % 5] } });
   await audit(db, { ...staff.owner, action: "update", entity: "Organization", data: { name: ORG } });
   console.log(`The sample company is ready: ${drivers.size} drivers, ${cars.size} cars, ${events.length} events.`);
-  console.log(`Sign in as ${TEAM.map((t) => t.email).join(", ")} with the password ${PASSWORD}`);
+  console.log(`Sign in as ${TEAM.map((t) => t.email).join(", ")} ${process.env.DEMO_PASSWORD ? "with the password from DEMO_PASSWORD" : `with the password ${PASSWORD}`}`);
 }
 
 main()

@@ -102,6 +102,7 @@ export const login = section(
     forgot: "Forgot the password? The owner or a manager can set a new one under Accounts.",
     tryAs: "Open the sample company as",
     tryNote: "All people, cars and money in it are made up.",
+    onlineNote: "This is a sample for testing. All people, cars and money in it are made up. Please do not enter real iqamas or salaries here.",
   },
   {
     title: "تسجيل الدخول",
@@ -115,5 +116,6 @@ export const login = section(
     forgot: "نسيت كلمة المرور؟ يمكن للمالك أو المدير تعيين كلمة جديدة من صفحة الحسابات.",
     tryAs: "افتح الشركة التجريبية بحساب",
     tryNote: "كل الأشخاص والسيارات والمبالغ فيها غير حقيقية.",
+    onlineNote: "هذه نسخة تجريبية. كل الأشخاص والسيارات والمبالغ فيها غير حقيقية. الرجاء عدم إدخال إقامات أو رواتب حقيقية هنا.",
   },
 );
