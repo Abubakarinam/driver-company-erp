@@ -1,526 +1,281 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import type { Prisma } from "@prisma/client";
 import { notFound } from "next/navigation";
-import { MONEY_ROLES, OPS_ROLES, requireUser } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { cache } from "react";
+import { loadActivity } from "@/lib/activity";
+import { requireUser } from "@/lib/auth";
+import { loadDriver, type CarTime, type DriverFile } from "@/lib/drivers/view";
+import { fill, fmtDate, fmtMoment, fmtNumber, fmtPeriod, fmtPhone, plural, sar, type Locale } from "@/lib/format";
 import { getI18n } from "@/lib/i18n";
-import { CHARGE_TYPES, getBalances, loanOutstanding } from "@/lib/ledger";
-import { D, formatSAR } from "@/lib/money";
-import { formatDate, todayUTC } from "@/lib/dates";
-import { EXPIRING_TYPES, expiryBadge, expiryState } from "@/lib/documents";
-import { Badge, Button, Card, Field, LinkButton, Select, Stat, Table, statusTone } from "@/components/ui";
-import { Flash } from "@/components/flash";
-import { DriverFormFields } from "../driver-form";
-import {
-  addDocument, assignVehicleAction, cashRepaymentAction, chargeAction, endAssignmentAction, giveLoanAction,
-  linkPlatformAccount, recordPaymentAction, reverseAction, updateDocument, updateDriver,
-} from "../actions";
+import type { Dict } from "@/i18n";
+import { Avatar } from "@/components/avatar";
+import { CarPicture } from "@/components/car-picture";
+import { CarButtons } from "@/components/cars/buttons";
+import { ConditionCard, CONDITION_TONE, PhotoStack } from "@/components/cars/condition";
+import { InkFilter } from "@/components/cash/stamp";
+import { Copy } from "@/components/copy";
+import { ChargeButton, Statement, StatementLinks } from "@/components/drivers/account";
+import { STATUS_TONE } from "@/components/drivers/badge";
+import { Details } from "@/components/drivers/details";
+import { Apps, DriverButtons, ReviewNote } from "@/components/drivers/head";
+import { Wallet } from "@/components/drivers/wallet";
+import { BankIcon, CaretDownIcon, CarProfileIcon, ClockCounterClockwiseIcon, HandArrowDownIcon, HandCoinsIcon, KeyIcon, MoneyWavyIcon } from "@/components/icons";
+import { Plate } from "@/components/plate";
+import { QuickButton } from "@/components/quick/provider";
+import { BigMoney, Money } from "@/components/riyal";
+import { Chip, Empty, LinkTabs, Section } from "@/components/ui";
 
-const TABS = ["overview", "documents", "apps", "vehicle", "money", "payroll", "history"] as const;
+const TABS = ["file", "money", "car", "pay", "history"] as const;
 type Tab = (typeof TABS)[number];
-const DOC_TYPES = ["IQAMA", "PASSPORT", "PRIVATE_LICENSE", "LIGHT_TRANSPORT_LICENSE", "LICENSE_UNCLASSIFIED", "TGA_DRIVER_CARD", "MEDICAL", "INSURANCE", "WORK_CONTRACT", "PHOTO", "OTHER"];
-const METHODS = ["BANK_TRANSFER", "CASH", "WPS", "STAFF_PAID"];
-const iso = (d?: Date | null) => (d ? d.toISOString().slice(0, 10) : "");
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> };
+type Words = { d: DriverFile; t: Dict; locale: Locale };
 
-const driverInclude = {
-  company: true,
-  documents: { include: { file: { select: { id: true, originalName: true, mimeType: true } } }, orderBy: [{ type: "asc" as const }, { expiryDate: "desc" as const }] },
-  platformAccounts: { include: { platform: true } },
-  vehicleAssignments: { include: { vehicle: true }, orderBy: { startDate: "desc" as const } },
-  loans: { orderBy: { issueDate: "desc" as const } },
-  statusHistory: { orderBy: { changedAt: "desc" as const } },
-} satisfies Prisma.DriverInclude;
-type DriverFull = Prisma.DriverGetPayload<{ include: typeof driverInclude }>;
+const driverOf = cache(async (id: string) => loadDriver(await requireUser(), id));
 
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  return { title: (await driverOf((await params).id))?.name };
+}
 
-export default async function DriverPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
+export default async function DriverPage({ params, searchParams }: Props) {
   const user = await requireUser();
-  const { t, label, locale } = await getI18n();
-  const { id } = await params;
-  const sp = await searchParams;
-  const tab: Tab = TABS.includes(sp.tab as Tab) ? (sp.tab as Tab) : "overview";
-  const canMoney = MONEY_ROLES.includes(user.role);
-  const canOps = OPS_ROLES.includes(user.role);
-
-  const driver = await db.driver.findFirst({
-    where: { id, company: { organizationId: user.organizationId } },
-    include: driverInclude,
-  });
-  if (!driver) notFound();
-
-  const balances = await getBalances(driver.id);
-  const today = todayUTC();
-  const currentAssignment = driver.vehicleAssignments.find((a) => !a.endDate);
-  const photo = driver.photoFileId;
-  const docAlerts = driver.documents
-    .map((d) => ({ d, s: expiryState(d.type, d.expiryDate, today) }))
-    .filter((x) => x.s === "expired" || x.s === "soon");
-  const missingTypes = (["IQAMA", "TGA_DRIVER_CARD"] as const).filter((ty) => !driver.documents.some((d) => d.type === ty));
-  const tabHref = (k: Tab) => `/drivers/${driver.id}?tab=${k}`;
-  const tabLabel: Record<Tab, string> = { overview: t.overview, documents: t.documents, apps: t.apps, vehicle: t.vehicle, money: t.money, payroll: t.payroll, history: t.history };
+  const [{ id }, { tab: asked }, { t, locale }] = await Promise.all([params, searchParams, getI18n()]);
+  const d = await driverOf(id);
+  if (!d) notFound();
+  const tabs = TABS.filter((x) => d.money || (x !== "money" && x !== "pay"));
+  const tab: Tab = tabs.find((x) => x === asked) ?? "file";
+  const papers = d.slots.filter((s) => s.paper?.state === "expired" || (s.required && !s.paper)).length;
 
   return (
-    <div className="space-y-6">
-      <Flash ok={sp.ok} error={sp.error} />
-
-      <div className="flex flex-wrap items-start gap-5">
-        <div className="h-24 w-24 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
-          {photo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/files/${photo}`} alt="" className="h-full w-full object-cover" />
-          ) : (
-            <div className="flex h-full items-center justify-center text-2xl font-semibold text-slate-400">{driver.fullNameEn.slice(0, 1)}</div>
-          )}
+    <>
+      <InkFilter />
+      {d.review ? <ReviewNote id={d.id} reason={d.reviewReason} canEdit={user.can("drivers.edit")} /> : null}
+      <Head d={d} t={t} locale={locale} canEdit={user.can("drivers.edit")} />
+      <LinkTabs
+        label={d.name} className="mt-6 mb-5"
+        items={tabs.map((x) => ({ href: x === "file" ? `/drivers/${d.id}` : `/drivers/${d.id}?tab=${x}`, on: x === tab, label: t.drivers.tabs[x], count: x === "file" && papers ? papers : undefined }))}
+      />
+      {tab === "file" ? (
+        <div className="grid gap-8">
+          <Wallet driverId={d.id} name={d.name} slots={d.slots} others={d.otherPapers} older={d.olderPapers} canEdit={user.can("documents.edit")} />
+          <Details d={d} t={t} locale={locale} />
+          <Apps driverId={d.id} apps={d.apps} canEdit={user.can("drivers.edit")} />
         </div>
-        <div className="flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold text-slate-900">{driver.fullNameEn}</h1>
-            <Badge className={statusTone[driver.status]}>{label(driver.status)}</Badge>
-            {driver.needsReview && <Badge className="bg-amber-100 text-amber-800">{t.needsReview}</Badge>}
-          </div>
-          {driver.fullNameAr && <div className="text-slate-600" dir="rtl">{driver.fullNameAr}</div>}
-          <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
-            <span>{driver.company.code}</span>
-            <span className="num">{t.iqama}: {driver.iqamaNumber ?? (driver.iqamaLast4 ? `••••••${driver.iqamaLast4}` : "—")}</span>
-            {driver.phone && <span className="num">{driver.phone}</span>}
-            {driver.platformAccounts.map((a) => <span key={a.id}>{a.platform.name}: <span className="num">{a.externalId}</span></span>)}
-            {currentAssignment && <span>{t.vehicle}: <span className="num">{currentAssignment.vehicle.plateNumber}</span></span>}
-          </div>
-        </div>
-        <LinkButton href="/drivers">{t.back}</LinkButton>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Stat label={`${t.payBalance} (${balances.current.gte(0) ? t.companyOwesDriver : t.driverOwesCompany})`} value={formatSAR(balances.current, locale)} tone={balances.current.lt(0) ? "red" : "emerald"} href={tabHref("money")} />
-        <Stat label={t.loansOutstanding} value={formatSAR(balances.loan.neg(), locale)} tone={balances.loan.lt(0) ? "amber" : "slate"} href={tabHref("money")} />
-        <Stat label={t.netPosition} value={formatSAR(balances.net, locale)} tone={balances.net.lt(0) ? "red" : "emerald"} href={tabHref("money")} />
-      </div>
-
-      <nav className="flex flex-wrap gap-1 border-b border-slate-200">
-        {TABS.map((k) => (
-          <Link key={k} href={tabHref(k)} className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium ${tab === k ? "border-teal-700 text-teal-800" : "border-transparent text-slate-600 hover:text-slate-900"}`}>
-            {tabLabel[k]}
-          </Link>
-        ))}
-      </nav>
-
-      {tab === "overview" && (
-        <div className="space-y-6">
-          {(driver.needsReview || docAlerts.length > 0 || missingTypes.length > 0) && (
-            <Card title={t.attention}>
-              <ul className="space-y-1 text-sm">
-                {driver.reviewReason?.split("; ").map((r) => <li key={r} className="text-amber-800">• {r}</li>)}
-                {docAlerts.map(({ d, s }) => (
-                  <li key={d.id} className={s === "expired" ? "text-red-700" : "text-amber-800"}>• {label(d.type)}: {s === "expired" ? t.expired : t.expiringSoon} ({formatDate(d.expiryDate)})</li>
-                ))}
-                {missingTypes.map((ty) => <li key={ty} className="text-slate-700">• {label(ty)}: {t.none}</li>)}
-              </ul>
-            </Card>
-          )}
-          <form action={updateDriver}>
-            <input type="hidden" name="id" value={driver.id} />
-            <Card title={t.overview} actions={canOps ? <Button>{t.save}</Button> : undefined}>
-              <DriverFormFields driver={driver} />
-            </Card>
-          </form>
-        </div>
-      )}
-
-      {tab === "documents" && (
-        <div className="space-y-6">
-          <Card title={t.documents}>
-            <Table head={[t.documentType, t.number, t.issueDate, t.expiryDate, t.status, t.file, ""]} empty={t.none}>
-              {driver.documents.map((d) => {
-                const s = expiryState(d.type, d.expiryDate, today);
-                const stateText = { expired: t.expired, soon: t.expiringSoon, valid: t.valid, missing: t.missingExpiry, not_applicable: "" }[s];
-                return (
-                  <tr key={d.id} className="align-top">
-                    <td className="px-3 py-2 font-medium">{label(d.type)} {d.verified && <span title={t.verified} className="text-emerald-700">✓</span>}</td>
-                    <td className="px-3 py-2 num">{d.number ?? "—"}</td>
-                    <td className="px-3 py-2 num">{formatDate(d.issueDate)}</td>
-                    <td className="px-3 py-2 num">{formatDate(d.expiryDate)}</td>
-                    <td className="px-3 py-2">{stateText && <Badge className={expiryBadge[s]}>{stateText}</Badge>}</td>
-                    <td className="px-3 py-2">
-                      {d.file ? (
-                        <a href={`/files/${d.file.id}`} target="_blank" className="text-teal-700 underline">
-                          {d.file.mimeType.startsWith("image/") ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={`/files/${d.file.id}`} alt="" className="h-12 w-16 rounded border object-cover" />
-                          ) : t.openFile}
-                        </a>
-                      ) : "—"}
-                      {d.notes && <div className="mt-1 max-w-56 text-xs text-slate-500">{d.notes}</div>}
-                    </td>
-                    <td className="px-3 py-2">
-                      {canOps && (
-                        <details>
-                          <summary className="cursor-pointer text-sm text-teal-700">{t.edit}</summary>
-                          <form action={updateDocument} className="mt-2 grid w-72 gap-2">
-                            <input type="hidden" name="id" value={d.id} />
-                            <input type="hidden" name="back" value={`/drivers/${driver.id}?tab=documents`} />
-                            <Select label={t.documentType} name="type" defaultValue={d.type} options={DOC_TYPES.map((v) => ({ value: v, label: label(v) }))} />
-                            <Field label={t.number} name="number" defaultValue={d.number} />
-                            <Field label={t.issueDate} name="issueDate" type="date" defaultValue={iso(d.issueDate)} />
-                            <Field label={t.expiryDate} name="expiryDate" type="date" defaultValue={iso(d.expiryDate)} />
-                            <Field label={t.notes} name="notes" defaultValue={d.notes} />
-                            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="verified" defaultChecked={d.verified} /> {t.verified}</label>
-                            <Button>{t.save}</Button>
-                          </form>
-                        </details>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </Table>
-          </Card>
-          {canOps && (
-            <form action={addDocument}>
-              <input type="hidden" name="driverId" value={driver.id} />
-              <Card title={`${t.add}: ${t.documentType}`} actions={<Button>{t.save}</Button>}>
-                <div className="grid gap-4 md:grid-cols-3">
-                  <Select label={t.documentType} name="type" required options={DOC_TYPES.map((v) => ({ value: v, label: label(v) }))} />
-                  <Field label={t.number} name="number" />
-                  <label className="block">
-                    <span className="mb-1 block text-xs font-medium text-slate-600">{t.uploadFile}</span>
-                    <input type="file" name="file" accept="image/*,.pdf,.jfif" className="block w-full text-sm" />
-                  </label>
-                  <Field label={t.issueDate} name="issueDate" type="date" />
-                  <Field label={t.expiryDate} name="expiryDate" type="date" hint={EXPIRING_TYPES.length ? "Needed for iqama, licence, driver card, medical, insurance, contract" : undefined} />
-                  <Field label={t.notes} name="notes" />
-                  <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="verified" /> {t.verified}</label>
-                </div>
-              </Card>
-            </form>
-          )}
-        </div>
-      )}
-
-      {tab === "apps" && <AppsTab driverId={driver.id} accounts={driver.platformAccounts} canOps={canOps} organizationId={user.organizationId} />}
-
-      {tab === "vehicle" && (
-        <VehicleTab driver={{ id: driver.id, companyId: driver.companyId }} assignments={driver.vehicleAssignments} canOps={canOps} organizationId={user.organizationId} />
-      )}
-
-      {tab === "money" && <MoneyTab driverId={driver.id} loans={driver.loans} canMoney={canMoney} />}
-
-      {tab === "payroll" && <PayrollTab driverId={driver.id} />}
-
-      {tab === "history" && <HistoryTab driverId={driver.id} organizationId={user.organizationId} statusHistory={driver.statusHistory} />}
-    </div>
+      ) : tab === "money" ? <MoneyTab d={d} t={t} locale={locale} canEdit={user.can("money.edit")} />
+      : tab === "car" ? <CarTab d={d} t={t} locale={locale} />
+      : tab === "pay" ? <PayTab d={d} t={t} locale={locale} />
+      : <HistoryTab d={d} t={t} locale={locale} />}
+    </>
   );
 }
 
-// ---- tabs ------------------------------------------------------------------
-
-async function AppsTab({ driverId, accounts, canOps, organizationId }: { driverId: string; accounts: DriverFull["platformAccounts"]; canOps: boolean; organizationId: string }) {
-  const { t, label, locale } = await getI18n();
-  const today = todayUTC();
-  const platforms = await db.platform.findMany({ where: { organizationId }, orderBy: { name: "asc" } });
+/** The badge hangs from the top of the page. Beside it: who it is, what is owed and which car. */
+function Head({ d, t, locale, canEdit }: Words & { canEdit: boolean }) {
+  const v = d.values;
+  const main = locale === "ar" && d.nameAr ? d.nameAr : d.name;
+  const other = locale === "ar" ? (d.nameAr ? d.name : null) : d.nameAr;
+  const fact = (label: string, value: string | null, copy?: string | null) => (
+    <div className="min-w-0">
+      <dt className="text-[13.5px] text-ink-3">{label}</dt>
+      <dd className="flex min-h-8 items-center gap-0.5 text-[16px] font-[610]">{value ? <><span className="num tnum truncate">{value}</span>{copy ? <Copy value={copy} label={label} /> : null}</> : <span className="font-normal text-ink-3">{t.common.notSet}</span>}</dd>
+    </div>
+  );
+  const m = d.money;
   return (
-    <div className="space-y-6">
-      <Card title={t.apps}>
-        <Table head={[t.platform, t.externalId, t.city, t.status, t.joinDate]} empty={t.none}>
-          {accounts.map((a) => (
-            <tr key={a.id}>
-              <td className="px-3 py-2 font-medium">{a.platform.name}</td>
-              <td className="px-3 py-2 num">{a.externalId}</td>
-              <td className="px-3 py-2">{a.city ?? "—"}</td>
-              <td className="px-3 py-2"><Badge className={statusTone[a.status] ?? ""}>{label(a.status)}</Badge></td>
-              <td className="px-3 py-2 num">{formatDate(a.startDate)}</td>
-            </tr>
-          ))}
-        </Table>
-        <p className="mt-3 text-xs text-slate-500">One app account belongs to one verified driver. The system does not record anyone else working on this account.</p>
-      </Card>
-      {canOps && (
-        <form action={linkPlatformAccount}>
-          <input type="hidden" name="driverId" value={driverId} />
-          <Card title={`${t.add}: ${t.apps}`} actions={<Button>{t.save}</Button>}>
-            <div className="grid gap-4 md:grid-cols-4">
-              <Select label={t.platform} name="platformId" required options={platforms.map((p) => ({ value: p.id, label: p.name }))} />
-              <Field label={t.externalId} name="externalId" required />
-              <Field label={t.city} name="city" />
-              <Field label={t.joinDate} name="startDate" type="date" />
+    <section className="card relative overflow-hidden rounded-[28px]">
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[118px] bg-brand-soft max-md:h-[150px]" />
+      <div className="relative grid gap-x-9 px-8 pb-8 md:grid-cols-[208px_minmax(0,1fr)] xl:grid-cols-[208px_minmax(0,1fr)_304px] max-md:px-5 max-md:pb-6">
+        <div className="relative max-md:mx-auto max-md:w-[176px]">
+          <span aria-hidden className="mx-auto block h-9 w-7 bg-brand [clip-path:polygon(0_0,100%_0,100%_100%,50%_78%,0_100%)] max-md:h-6" />
+          <div className="relative -mt-2.5 rounded-[26px] bg-surface p-3 pt-7 text-center shadow-float ring-1 ring-line">
+            <span aria-hidden className="absolute start-1/2 top-2.5 h-[10px] w-12 -translate-x-1/2 rounded-full bg-sunken shadow-[inset_0_1.5px_2px_rgb(0_0_0/0.25)] rtl:translate-x-1/2" />
+            {d.photoId ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={`/files/${d.photoId}?w=480`} alt={d.name} className="aspect-[0.9] w-full rounded-[17px] bg-sunken object-cover object-top" />
+            ) : <Avatar name={d.name} size={152} square className="mx-auto" />}
+            <p className="num mt-2.5 truncate text-[15px] font-[680]">{v.employeeCode ?? d.company.code}</p>
+            <p className="truncate pb-1 text-[13px] text-ink-2">{locale === "ar" && d.company.nameAr ? d.company.nameAr : d.company.name}</p>
+          </div>
+        </div>
+
+        <div className="min-w-0">
+          <div className="flex min-h-[118px] flex-col justify-end pb-4 max-md:min-h-0 max-md:pt-5 max-md:text-center">
+            <h1 className="display text-[clamp(27px,3.1vw,40px)]">{main}</h1>
+            {other ? <p className="mt-1 text-[19px] text-ink-2"><bdi lang={locale === "ar" ? "en" : "ar"}>{other}</bdi></p> : null}
+          </div>
+          <div className="mt-5 flex flex-wrap items-center gap-2 max-md:justify-center">
+            <Chip tone={STATUS_TONE[d.status]}>{t.labels.status[d.status]}</Chip>
+            {[v.city, v.nationality, v.occupationOnIqama].filter(Boolean).map((x) => <Chip key={x}>{x}</Chip>)}
+          </div>
+          <dl className="my-5 grid grid-cols-2 gap-x-6 gap-y-3 lg:grid-cols-3">
+            {fact(t.drivers.fields.iqamaNumber, d.iqamaShown, v.iqamaNumber)}
+            {fact(t.drivers.fields.phone, v.phone && fmtPhone(v.phone), v.phone)}
+            {fact(t.drivers.fields.joinDate, v.joinDate ? fmtDate(v.joinDate, locale) : null)}
+          </dl>
+          <div className="max-md:flex max-md:justify-center"><DriverButtons d={d} canEdit={canEdit} /></div>
+        </div>
+
+        <div className="grid content-start gap-3 max-xl:col-span-full max-xl:mt-7 max-xl:grid-cols-2 max-md:grid-cols-1 xl:pt-6">
+          {m ? (
+            <div className={`rounded-[20px] p-5 shadow-[0_0_0_1px_var(--line)] ${m.net < 0 ? "bg-bad-soft" : m.net > 0 ? "bg-good-soft" : "bg-raised"}`}>
+              <p className={`font-[600] ${m.net < 0 ? "text-bad" : m.net > 0 ? "text-good" : "text-ink-2"}`}>{m.net < 0 ? t.money.owesCompany : m.net > 0 ? t.money.companyOwes : t.money.settled}</p>
+              <BigMoney value={Math.abs(m.net)} className="mt-1 text-[36px]" />
+              <div className="mt-4 flex flex-wrap gap-2">
+                <QuickButton q={{ kind: "borrow", driverId: d.id }} className="btn btn-ink btn-sm"><HandCoinsIcon size={18} weight="fill" />{t.money.lend}</QuickButton>
+                <QuickButton q={{ kind: "repaid", driverId: d.id }} className="btn btn-sm bg-surface shadow-[inset_0_0_0_1px_var(--line-strong)]"><HandArrowDownIcon size={18} weight="duotone" />{t.money.takeBack}</QuickButton>
+              </div>
             </div>
-          </Card>
-        </form>
-      )}
-    </div>
-  );
-}
-
-async function VehicleTab({ driver: dr, assignments, canOps, organizationId }: { driver: { id: string; companyId: string }; assignments: DriverFull["vehicleAssignments"]; canOps: boolean; organizationId: string }) {
-  const { t, label, locale } = await getI18n();
-  const today = todayUTC();
-  const free = await db.vehicle.findMany({ where: { company: { organizationId }, status: "AVAILABLE" }, orderBy: { plateNumber: "asc" } });
-  const expenses = await db.vehicleExpense.findMany({ where: { driverId: dr.id }, include: { vehicle: { select: { plateNumber: true } } }, orderBy: { date: "desc" } });
-  const open = assignments.find((a) => !a.endDate);
-  return (
-    <div className="space-y-6">
-      <Card title={t.vehicle}>
-        <Table head={[t.plate, t.makeModel, t.joinDate, t.exitDate, t.dailyRent, ""]} empty={t.none}>
-          {assignments.map((a) => (
-            <tr key={a.id}>
-              <td className="px-3 py-2"><Link href={`/vehicles/${a.vehicleId}`} className="num font-medium text-teal-800 hover:underline">{a.vehicle.plateNumber}</Link></td>
-              <td className="px-3 py-2">{[a.vehicle.make, a.vehicle.model, a.vehicle.year].filter(Boolean).join(" ")}</td>
-              <td className="px-3 py-2 num">{formatDate(a.startDate)}</td>
-              <td className="px-3 py-2 num">{a.endDate ? formatDate(a.endDate) : <Badge className="bg-emerald-100 text-emerald-800">{label("ASSIGNED")}</Badge>}</td>
-              <td className="px-3 py-2 num">{a.dailyRent ? formatSAR(a.dailyRent, locale) : "—"}</td>
-              <td className="px-3 py-2">
-                {!a.endDate && canOps && (
-                  <form action={endAssignmentAction} className="flex items-end gap-2">
-                    <input type="hidden" name="assignmentId" value={a.id} />
-                    <input type="hidden" name="back" value={`/drivers/${dr.id}?tab=vehicle`} />
-                    <input type="date" name="endDate" required defaultValue={iso(today)} className="rounded border border-slate-300 px-2 py-1 text-sm" />
-                    <Button variant="secondary">{t.endAssignment}</Button>
-                  </form>
-                )}
-              </td>
-            </tr>
-          ))}
-        </Table>
-      </Card>
-      {canOps && !open && (
-        <form action={assignVehicleAction}>
-          <input type="hidden" name="driverId" value={dr.id} />
-          <Card title={t.assignVehicle} actions={<Button>{t.save}</Button>}>
-            {free.length === 0 ? (
-              <p className="text-sm text-slate-500">No available vehicles. Add one under {t.vehicles}.</p>
+          ) : null}
+          <div className="rounded-[20px] bg-raised p-5 shadow-[0_0_0_1px_var(--line)]">
+            {d.carNow ? (
+              <Link href={`/cars?car=${d.carNow.car.id}`} className="flex items-center gap-4">
+                <CarPicture id="head" body={d.carNow.car.body} color={d.carNow.car.color} width={112} />
+                <span className="min-w-0 leading-snug"><span className="num block text-[17px] font-[680]">{d.carNow.car.plate}</span><span className="block text-[13.5px] text-ink-2">{fill(t.cars.since, { date: fmtDate(d.carNow.from, locale, "short") })}</span></span>
+              </Link>
             ) : (
-              <div className="grid gap-4 md:grid-cols-3">
-                <Select label={t.plate} name="vehicleId" required options={free.map((v) => ({ value: v.id, label: `${v.plateNumber} ${v.make ?? ""} ${v.model ?? ""}` }))} />
-                <Field label={t.joinDate} name="startDate" type="date" required defaultValue={iso(today)} />
-                <Field label={t.dailyRent} name="dailyRent" type="number" step="0.01" hint="Leave empty to use the vehicle's rent" />
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="text-ink-2">{t.drivers.carNone}</span>
+                {d.status !== "EXITED" ? <QuickButton q={{ kind: "giveCar", driverId: d.id }} className="btn btn-sm bg-surface shadow-[inset_0_0_0_1px_var(--line-strong)]"><KeyIcon size={18} weight="duotone" />{t.drivers.giveCar}</QuickButton> : null}
               </div>
             )}
-          </Card>
-        </form>
-      )}
-      <Card title={t.expenses}>
-        <Table head={[t.date, t.plate, t.category, t.description, t.amount, t.chargeToDriver]} empty={t.none}>
-          {expenses.map((e) => (
-            <tr key={e.id}>
-              <td className="px-3 py-2 num">{formatDate(e.date)}</td>
-              <td className="px-3 py-2 num">{e.vehicle.plateNumber}</td>
-              <td className="px-3 py-2">{label(e.category)}</td>
-              <td className="px-3 py-2">{e.description ?? "—"}</td>
-              <td className="px-3 py-2 num">{formatSAR(D(e.amount).plus(e.vatAmount), locale)}</td>
-              <td className="px-3 py-2 num">{D(e.chargeToDriver).gt(0) ? formatSAR(e.chargeToDriver, locale) : "—"}</td>
-            </tr>
-          ))}
-        </Table>
-      </Card>
-    </div>
-  );
-}
-
-async function MoneyTab({ driverId, loans, canMoney }: { driverId: string; loans: DriverFull["loans"]; canMoney: boolean }) {
-  const { t, label, locale } = await getI18n();
-  const today = todayUTC();
-  const txs = await db.driverTransaction.findMany({
-    where: { driverId },
-    orderBy: [{ date: "asc" }, { createdAt: "asc" }],
-    include: { reversedBy: { select: { id: true } } },
-  });
-  let runCurrent = D(0);
-  let runLoan = D(0);
-  const rows = txs.map((x) => {
-    if (x.account === "CURRENT") runCurrent = runCurrent.plus(x.amount);
-    else runLoan = runLoan.plus(x.amount);
-    return { x, current: runCurrent, loan: runLoan };
-  });
-  rows.reverse();
-  const loanRows = await Promise.all(loans.map(async (l) => ({ l, outstanding: await loanOutstanding(l.id) })));
-  const activeLoans = loanRows.filter((r) => r.l.status === "ACTIVE" && r.outstanding.gt(0));
-  const todayIso = iso(today);
-  const period = todayIso.slice(0, 7);
-
-  return (
-    <div className="space-y-6">
-      {canMoney && (
-        <div className="grid gap-4 lg:grid-cols-3">
-          <form action={recordPaymentAction}>
-            <input type="hidden" name="driverId" value={driverId} />
-            <Card title={t.recordPayment} actions={<Button>{t.save}</Button>}>
-              <div className="grid gap-3">
-                <Field label={t.amount} name="amount" type="number" step="0.01" required />
-                <Field label={t.date} name="date" type="date" required defaultValue={todayIso} />
-                <Select label={t.method} name="method" options={METHODS.map((m) => ({ value: m, label: label(m) }))} />
-                <Field label={t.period} name="period" type="month" defaultValue={period} />
-                <Field label="Reference" name="reference" placeholder="Bank ref / receipt no." />
-              </div>
-            </Card>
-          </form>
-          <form action={giveLoanAction}>
-            <input type="hidden" name="driverId" value={driverId} />
-            <Card title={t.giveLoan} actions={<Button>{t.save}</Button>}>
-              <div className="grid gap-3">
-                <Select label={t.type} name="type" options={["ADVANCE", "LOAN", "LICENSE_FEE", "VISA_FEE", "OTHER"].map((m) => ({ value: m, label: label(m) }))} />
-                <Field label={t.principal} name="amount" type="number" step="0.01" required />
-                <Field label={t.date} name="date" type="date" required defaultValue={todayIso} />
-                <Field label={t.monthlyInstalment} name="monthlyInstalment" type="number" step="0.01" hint="Deducted automatically from each payroll" />
-                <Field label={t.firstDeduction} name="firstDeductionPeriod" type="month" />
-                <Select label={t.method} name="method" options={METHODS.map((m) => ({ value: m, label: label(m) }))} />
-                <Field label={t.paidByStaff} name="paidByStaff" />
-                <Field label={t.reason} name="reason" />
-              </div>
-            </Card>
-          </form>
-          <form action={chargeAction}>
-            <input type="hidden" name="driverId" value={driverId} />
-            <Card title={t.addCharge} actions={<Button>{t.save}</Button>}>
-              <div className="grid gap-3">
-                <Select label={t.type} name="type" options={CHARGE_TYPES.map((m) => ({ value: m, label: label(m) }))} />
-                <Field label={t.amount} name="amount" type="number" step="0.01" required />
-                <Select label="Direction (only for adjustment or opening balance)" name="direction" options={[{ value: "", label: "—" }, { value: "credit", label: t.companyOwesDriver }, { value: "debit", label: t.driverOwesCompany }]} />
-                <Field label={t.date} name="date" type="date" required defaultValue={todayIso} />
-                <Field label={t.period} name="period" type="month" defaultValue={period} />
-                <Field label={t.description} name="description" />
-                <Select label={`${t.method} (cash handed in)`} name="method" options={[{ value: "", label: "—" }, ...METHODS.map((m) => ({ value: m, label: label(m) }))]} />
-              </div>
-            </Card>
-          </form>
+          </div>
         </div>
-      )}
+      </div>
+    </section>
+  );
+}
 
-      <Card title={`${t.loansOutstanding}`}>
-        <Table head={[t.type, t.date, t.principal, t.monthlyInstalment, t.outstanding, t.status, t.reason, ""]} empty={t.none}>
-          {loanRows.map(({ l, outstanding }) => (
-            <tr key={l.id}>
-              <td className="px-3 py-2 font-medium">{label(l.type)}</td>
-              <td className="px-3 py-2 num">{formatDate(l.issueDate)}</td>
-              <td className="px-3 py-2 num">{formatSAR(l.principal, locale)}</td>
-              <td className="px-3 py-2 num">{l.monthlyInstalment ? formatSAR(l.monthlyInstalment, locale) : "—"}{l.firstDeductionPeriod ? <span className="text-xs text-slate-500"> · {l.firstDeductionPeriod}</span> : null}</td>
-              <td className="px-3 py-2 num font-medium">{l.type === "ADVANCE" ? "—" : formatSAR(outstanding, locale)}</td>
-              <td className="px-3 py-2"><Badge>{label(l.status)}</Badge></td>
-              <td className="px-3 py-2 text-xs">{l.reason ?? ""}{l.paidByStaff ? ` · ${t.paidByStaff}: ${l.paidByStaff}` : ""}</td>
-              <td className="px-3 py-2">
-                {canMoney && activeLoans.some((a) => a.l.id === l.id) && (
-                  <details>
-                    <summary className="cursor-pointer text-sm text-teal-700">Cash repayment</summary>
-                    <form action={cashRepaymentAction} className="mt-2 grid w-56 gap-2">
-                      <input type="hidden" name="driverId" value={driverId} />
-                      <input type="hidden" name="loanId" value={l.id} />
-                      <Field label={t.amount} name="amount" type="number" step="0.01" required />
-                      <Field label={t.date} name="date" type="date" required defaultValue={todayIso} />
-                      <Select label={t.method} name="method" options={["CASH", "BANK_TRANSFER"].map((m) => ({ value: m, label: label(m) }))} />
-                      <Button>{t.save}</Button>
-                    </form>
-                  </details>
-                )}
-              </td>
-            </tr>
-          ))}
-        </Table>
-      </Card>
-
-      <Card title={t.statement} actions={<a className="text-sm text-teal-700 underline" href={`/drivers/${driverId}/statement.csv`}>CSV</a>}>
-        <Table head={[t.date, t.type, t.description, t.period, t.amount, t.payBalance, t.loansOutstanding, ""]} empty={t.none}>
-          {rows.map(({ x, current, loan }) => (
-            <tr key={x.id} className={x.reversedBy || x.type === "REVERSAL" ? "text-slate-400" : ""}>
-              <td className="px-3 py-2 num">{formatDate(x.date)}</td>
-              <td className="px-3 py-2">
-                {label(x.type)}
-                {x.account === "LOAN" && <span className="ms-1 text-xs text-slate-500">({label("LOAN")})</span>}
-                {x.reversedBy && <Badge className="ms-1 bg-slate-100 text-slate-500">{t.reversed}</Badge>}
-              </td>
-              <td className="px-3 py-2 text-xs">
-                {x.description ?? ""}
-                {x.method ? ` · ${label(x.method)}` : ""}
-                {x.paidByStaff ? ` · ${x.paidByStaff}` : ""}
-                {x.reference ? ` · ${x.reference}` : ""}
-              </td>
-              <td className="px-3 py-2 num text-xs">{x.period ?? ""}</td>
-              <td className={`px-3 py-2 num ${D(x.amount).lt(0) ? "text-red-700" : "text-emerald-700"}`}>{formatSAR(x.amount, locale)}</td>
-              <td className="px-3 py-2 num">{formatSAR(current, locale)}</td>
-              <td className="px-3 py-2 num">{formatSAR(loan.neg(), locale)}</td>
-              <td className="px-3 py-2">
-                {canMoney && !x.reversedBy && x.type !== "REVERSAL" && !x.payrollLineId && (
-                  <details>
-                    <summary className="cursor-pointer text-xs text-red-700">{t.reverse}</summary>
-                    <form action={reverseAction} className="mt-2 grid w-56 gap-2">
-                      <input type="hidden" name="driverId" value={driverId} />
-                      <input type="hidden" name="transactionId" value={x.id} />
-                      <Field label={t.reason} name="reason" required />
-                      <Button variant="danger">{t.reverse}</Button>
-                    </form>
-                  </details>
-                )}
-              </td>
-            </tr>
-          ))}
-        </Table>
-      </Card>
+function MoneyTab({ d, t, locale, canEdit }: Words & { canEdit: boolean }) {
+  const m = d.money!;
+  const period = fmtPeriod(m.period, locale);
+  const line = (label: string, hint: string | null, value: number) => (
+    <div className="flex items-start justify-between gap-4 border-t border-line py-3 first:border-t-0">
+      <dt>{label}{hint ? <span className="block text-[13px] text-ink-3">{hint}</span> : null}</dt>
+      <dd><Money value={value} className={`text-[17px] font-[660] ${value < 0 ? "text-bad" : ""}`} /></dd>
+    </div>
+  );
+  return (
+    <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_336px]">
+      <Section title={t.money.statement} action={<StatementLinks driverId={d.id} />}><Statement rows={m.statement} driverId={d.id} canEdit={canEdit} /></Section>
+      <aside className="grid gap-5 max-xl:order-first max-xl:grid-cols-2 max-md:grid-cols-1">
+        <section className="card grid gap-2.5 p-5">
+          <QuickButton q={{ kind: "borrow", driverId: d.id }} className="btn btn-primary btn-lg"><HandCoinsIcon size={22} weight="fill" />{t.money.lend}</QuickButton>
+          <div className="grid grid-cols-2 gap-2.5">
+            <QuickButton q={{ kind: "salary", driverId: d.id }} className="btn btn-plain px-3"><BankIcon size={19} weight="duotone" />{t.money.paySalary}</QuickButton>
+            <QuickButton q={{ kind: "repaid", driverId: d.id }} className="btn btn-plain px-3"><HandArrowDownIcon size={19} weight="duotone" />{t.money.takeBack}</QuickButton>
+          </div>
+          {canEdit ? <ChargeButton driverId={d.id} /> : null}
+        </section>
+        <section className="card px-5 py-2.5">
+          <dl>
+            {line(t.money.pay, t.money.payHint, m.pay)}
+            {m.loan || m.loans.some((l) => l.left) ? line(t.money.loans, t.money.loansHint, m.loan) : null}
+            {line(fill(t.money.borrowedMonth, { period }), null, m.borrowed)}
+            {line(fill(t.money.paidMonth, { period }), null, m.paid)}
+          </dl>
+        </section>
+        {m.loans.length ? (
+          <Section title={t.money.loansTitle} className="max-xl:col-span-full">
+            <ul className="grid gap-5">
+              {m.loans.map((l) => (
+                <li key={l.id}>
+                  <div className="flex items-baseline justify-between gap-3"><span className="font-[620]">{t.labels.loan[l.type]}</span><Chip tone={l.status === "ACTIVE" ? "brand" : "good"}>{t.labels.loanStatus[l.status]}</Chip></div>
+                  <div className="my-2 h-2 overflow-hidden rounded-full bg-sunken"><i className="block h-full rounded-full bg-good-mark" style={{ width: `${(1 - l.left / l.total) * 100}%` }} /></div>
+                  <p className="text-[14px] text-ink-2">{fill(t.money.loanLeft, { left: sar(l.left, locale), total: sar(l.total, locale) })}</p>
+                  <p className="text-[13.5px] text-ink-3">{[fill(t.money.loanSince, { date: fmtDate(l.since, locale) }), l.monthly ? fill(t.money.loanEach, { amount: sar(l.monthly, locale) }) : null, l.reason].filter(Boolean).join(" · ")}</p>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        ) : null}
+      </aside>
     </div>
   );
 }
 
-async function PayrollTab({ driverId }: { driverId: string }) {
-  const { t, label, locale } = await getI18n();
-  const today = todayUTC();
-  const lines = await db.payrollLine.findMany({
-    where: { driverId },
-    include: { run: { include: { platform: true } } },
-    orderBy: { run: { period: "desc" } },
-  });
+function CarTab({ d, t, locale }: Words) {
+  const c = d.carNow;
+  const latest = c?.checks.at(-1) ?? null;
   return (
-    <Card title={t.payroll}>
-      <Table head={[t.period, t.platform, "Orders", t.gross, t.deductions, t.net, t.status, t.warnings]} empty={t.none}>
-        {lines.map((l) => {
-          const m = l.metrics as Record<string, number>;
-          const w = (l.warnings as string[] | null) ?? [];
-          return (
-            <tr key={l.id} className="align-top">
-              <td className="px-3 py-2"><Link className="num text-teal-800 hover:underline" href={`/payroll/${l.runId}`}>{l.run.period}</Link></td>
-              <td className="px-3 py-2">{l.run.platform.name}</td>
-              <td className="px-3 py-2 num">{m.completedOrders ?? "—"}</td>
-              <td className="px-3 py-2 num">{formatSAR(l.grossEarnings, locale)}</td>
-              <td className="px-3 py-2 num">{formatSAR(l.totalDeductions, locale)}</td>
-              <td className={`px-3 py-2 num font-medium ${D(l.net).lt(0) ? "text-red-700" : ""}`}>{formatSAR(l.net, locale)}</td>
-              <td className="px-3 py-2"><Badge className={statusTone[l.run.status]}>{label(l.run.status)}</Badge></td>
-              <td className="px-3 py-2 text-xs text-amber-800">{w.join("; ")}</td>
-            </tr>
-          );
-        })}
-      </Table>
-    </Card>
+    <div className="grid gap-5">
+      <Section title={t.drivers.carNow} action={c ? <CarButtons plate={c.car.plate} driver={d.name} assignmentId={c.id} /> : null}>
+        {c ? (
+          <>
+            <div className="mb-6 flex flex-wrap items-center gap-x-7 gap-y-4 rounded-[20px] bg-raised px-6 py-5">
+              <Link href={`/cars?car=${c.car.id}`}><CarPicture id="now" body={c.car.body} color={c.car.color} width={190} /></Link>
+              <div><Plate plate={c.car.plate} width={132} /></div>
+              <p className="min-w-[180px] flex-1 leading-relaxed"><span className="block font-[620]">{c.car.title}</span><span className="text-ink-2">{fill(t.cars.since, { date: fmtDate(c.from, locale) })}, {plural(t.cars.forDays, c.days, locale)}</span>{c.rent ? <span className="block text-ink-2">{t.cars.rent}: <Money value={c.rent} /></span> : null}</p>
+            </div>
+            <div className="grid gap-7 md:grid-cols-2">
+              <ConditionCard title={t.cars.whenGiven} c={c.given} plate={c.car.plate} />
+              <ConditionCard title={t.cars.nowCondition} c={latest} plate={c.car.plate} empty={t.cars.noNewPhotos} />
+            </div>
+          </>
+        ) : (
+          <Empty icon={CarProfileIcon} title={t.drivers.carNone} text={t.drivers.carNoneText} className="py-8">{d.status !== "EXITED" ? <CarButtons driverId={d.id} /> : null}</Empty>
+        )}
+      </Section>
+      <Section title={t.drivers.carBefore}>
+        {d.carsBefore.length ? <ul className="divide-y divide-line">{d.carsBefore.map((x) => <Before key={x.id} c={x} t={t} locale={locale} />)}</ul> : <p className="text-ink-2">{t.drivers.carNever}</p>}
+      </Section>
+    </div>
   );
 }
 
-async function HistoryTab({ driverId, organizationId, statusHistory }: { driverId: string; organizationId: string; statusHistory: DriverFull["statusHistory"] }) {
-  const { t, label, locale } = await getI18n();
-  const today = todayUTC();
-  const logs = await db.auditLog.findMany({
-    where: { organizationId, entityId: driverId },
-    include: { user: { select: { name: true } } },
-    orderBy: { createdAt: "desc" },
-    take: 200,
-  });
+function Before({ c, t, locale }: { c: CarTime; t: Dict; locale: Locale }) {
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <Card title={t.status}>
-        <Table head={[t.date, t.status, t.notes]} empty={t.none}>
-          {statusHistory.map((s) => (
-            <tr key={s.id}>
-              <td className="px-3 py-2 num">{formatDate(s.changedAt)}</td>
-              <td className="px-3 py-2">{label(s.fromStatus)} → {label(s.toStatus)}</td>
-              <td className="px-3 py-2">{s.note ?? ""}</td>
-            </tr>
-          ))}
-        </Table>
-      </Card>
-      <Card title={t.history}>
-        <Table head={[t.date, "User", "Action"]} empty={t.none}>
-          {logs.map((l) => (
-            <tr key={l.id}>
-              <td className="px-3 py-2 num text-xs">{l.createdAt.toISOString().slice(0, 16).replace("T", " ")}</td>
-              <td className="px-3 py-2">{l.user?.name ?? "System"}</td>
-              <td className="px-3 py-2 text-xs">{l.action} {l.entity}</td>
-            </tr>
-          ))}
-        </Table>
-      </Card>
+    <li className="flex flex-wrap items-center gap-x-5 gap-y-2 py-3.5">
+      <CarPicture id={c.id} body={c.car.body} color={c.car.color} width={78} />
+      <Link href={`/cars?car=${c.car.id}`} className="min-w-[190px] flex-1 leading-snug hover:underline"><span className="num block font-[640]">{c.car.plate}</span><span className="text-[14px] text-ink-2">{fmtDate(c.from, locale)} – {fmtDate(c.to, locale)} · {plural(t.common.days, c.days, locale)}</span></Link>
+      {c.returned ? <Chip tone={CONDITION_TONE[c.returned.condition]}>{t.labels.condition[c.returned.condition]}</Chip> : null}
+      <PhotoStack photos={[...(c.given?.photos ?? []), ...(c.returned?.photos ?? [])]} title={c.car.plate} />
+    </li>
+  );
+}
+
+function PayTab({ d, t, locale }: Words) {
+  const p = t.payroll;
+  if (!d.pay?.length) return <div className="card"><Empty icon={MoneyWavyIcon} title={t.drivers.payEmpty} text={t.drivers.payEmptyText} /></div>;
+  const n = (v: unknown) => Number(v ?? 0);
+  return (
+    <div className="grid gap-3">
+      {d.pay.map((x) => {
+        const loans = Array.isArray(x.deductions.loans) ? (x.deductions.loans as { amount: number }[]).reduce((a, l) => a + n(l.amount), 0) : 0;
+        const off: [string, number][] = [[p.penalties, n(x.deductions.penalties)], [p.cashHeld, n(x.deductions.cashHeld)], [p.carRent, n(x.deductions.carRent)], [p.loans, loans]];
+        return (
+          <details key={x.id} className="card group">
+            <summary className="grid cursor-pointer grid-cols-[minmax(150px,1.4fr)_repeat(3,minmax(0,1fr))_28px] items-center gap-4 rounded-card px-6 py-4 max-md:grid-cols-[minmax(0,1fr)_auto_28px]">
+              <span><span className="head block text-[17px]">{fmtPeriod(x.period, locale)}</span><span className="text-[14px] text-ink-2">{x.app} · {plural(t.drivers.payOrders, n(x.metrics.completedOrders), locale)}</span></span>
+              <span className="max-md:hidden"><span className="block text-[13px] text-ink-3">{t.drivers.payEarned}</span><Money value={x.gross} className="font-[600]" /></span>
+              <span className="max-md:hidden"><span className="block text-[13px] text-ink-3">{t.drivers.payOff}</span><Money value={-x.off} className="font-[600]" /></span>
+              <span><span className="block text-[13px] text-ink-3">{t.drivers.payNet}</span><Money value={x.net} className={`text-[18px] font-[700] ${x.net < 0 ? "text-bad" : ""}`} /></span>
+              <CaretDownIcon size={18} weight="bold" className="text-ink-3 transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="grid gap-x-10 gap-y-1 border-t border-line px-6 py-4 text-[15px] sm:grid-cols-2">
+              <dl>{[[p.orders, fmtNumber(n(x.metrics.completedOrders))], [p.daysWorked, fmtNumber(n(x.metrics.workingDays))], [p.km, fmtNumber(n(x.metrics.distanceKm))]].map(([k, v]) => <div key={k} className="flex justify-between py-1"><dt className="text-ink-2">{k}</dt><dd className="num tnum font-[580]">{v}</dd></div>)}</dl>
+              <dl>{off.filter(([, v]) => v).map(([k, v]) => <div key={k} className="flex justify-between py-1"><dt className="text-ink-2">{k}</dt><dd><Money value={-v} className="font-[580]" /></dd></div>)}</dl>
+            </div>
+          </details>
+        );
+      })}
     </div>
+  );
+}
+
+async function HistoryTab({ d, t, locale }: Words) {
+  const user = await requireUser();
+  const events = await loadActivity(user, t, locale, { take: 60, where: { OR: [{ entity: { in: ["Driver", "Document", "AppAccount", "PlatformAccount"] }, entityId: d.id }, { entity: "Vehicle", data: { path: ["driver"], equals: d.name } }] } });
+  if (!events.length) return <div className="card"><Empty icon={ClockCounterClockwiseIcon} title={t.drivers.historyEmpty} /></div>;
+  return (
+    <Section>
+      <ol className="relative ms-5 border-s-2 border-line">
+        {events.map((e) => (
+          <li key={e.id} className="relative ps-9 pb-6 last:pb-0">
+            <span className="absolute -start-[21px] top-0 rounded-full ring-4 ring-surface"><Avatar name={e.who?.name ?? "?"} photoId={e.who?.photoId} size={40} /></span>
+            <p className="leading-snug"><b className="font-[640]">{e.who?.name}</b> {e.text}</p>
+            <p className="text-[13.5px] text-ink-3">{fmtMoment(e.at, locale, true)}</p>
+          </li>
+        ))}
+      </ol>
+    </Section>
   );
 }

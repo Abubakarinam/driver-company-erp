@@ -11,9 +11,10 @@ import { Prisma, type LedgerAccount, type LoanType, type PaymentMethod, type Tra
 import { db } from "../db";
 import { audit } from "../audit";
 import { D } from "../money";
-import { toDateOnly } from "../dates";
+import { todayUTC } from "../dates";
+import { UserError } from "../errors";
 
-type Tx = Prisma.TransactionClient;
+export type Tx = Prisma.TransactionClient;
 
 /** Types that always increase what the company owes the driver. */
 const CREDIT_TYPES: TransactionType[] = ["EARNING", "BONUS", "CASH_HANDED_IN"];
@@ -31,7 +32,7 @@ export function signedAmount(type: TransactionType, amount: Prisma.Decimal.Value
   if (CREDIT_TYPES.includes(type)) return a;
   if (DEBIT_TYPES.includes(type)) return a.neg();
   if (SIGNED_TYPES.includes(type)) {
-    if (!direction) throw new Error(`${type} needs a direction`);
+    if (!direction) throw new UserError("directionRequired");
     return direction === "credit" ? a : a.neg();
   }
   throw new Error(`${type} is posted by its own workflow, not as a plain charge`);
@@ -79,121 +80,138 @@ export async function getBalancesFor(driverIds: string[]): Promise<Map<string, B
   return map;
 }
 
-interface Actor {
+export interface Actor {
   organizationId: string;
   userId: string;
 }
 
-async function driverCompany(tx: Tx, driverId: string, organizationId: string) {
+export async function driverIn(tx: Tx | typeof db, driverId: string, organizationId: string) {
   const driver = await tx.driver.findFirst({
     where: { id: driverId, company: { organizationId } },
-    select: { id: true, companyId: true },
+    select: { id: true, companyId: true, fullNameEn: true },
   });
-  if (!driver) throw new Error("Driver not found");
+  if (!driver) throw new UserError("driverRequired");
   return driver;
 }
 
-export async function recordCharge(
-  actor: Actor,
-  input: { driverId: string; type: TransactionType; amount: string; direction?: "credit" | "debit"; date: string; period?: string; description?: string; method?: PaymentMethod; paidByStaff?: string },
-) {
+const positive = (v: Prisma.Decimal.Value) => {
+  const a = D(v).abs();
+  if (a.lte(0)) throw new UserError("amount");
+  return a;
+};
+
+export interface ChargeInput {
+  driverId: string;
+  type: TransactionType;
+  amount: Prisma.Decimal.Value;
+  direction?: "credit" | "debit";
+  date: Date;
+  period?: string;
+  description?: string;
+  method?: PaymentMethod;
+  reference?: string;
+}
+
+export async function recordCharge(tx: Tx, actor: Actor, input: ChargeInput) {
   if (!CHARGE_TYPES.includes(input.type)) throw new Error("This type cannot be added here");
-  return db.$transaction(async (tx) => {
-    const d = await driverCompany(tx, input.driverId, actor.organizationId);
-    const t = await tx.driverTransaction.create({
-      data: {
-        companyId: d.companyId,
-        driverId: d.id,
-        date: toDateOnly(input.date),
-        type: input.type,
-        account: "CURRENT",
-        amount: signedAmount(input.type, input.amount, input.direction),
-        period: input.period || null,
-        description: input.description || null,
-        method: input.method ?? null,
-        paidByStaff: input.paidByStaff || null,
-        createdBy: actor.userId,
-      },
-    });
-    await audit(tx, { ...actor, action: "create", entity: "DriverTransaction", entityId: t.id, data: { type: t.type, amount: t.amount.toString() } });
-    return t;
+  const d = await driverIn(tx, input.driverId, actor.organizationId);
+  const t = await tx.driverTransaction.create({
+    data: {
+      companyId: d.companyId,
+      driverId: d.id,
+      date: input.date,
+      type: input.type,
+      account: "CURRENT",
+      amount: signedAmount(input.type, positive(input.amount), input.direction),
+      period: input.period || input.date.toISOString().slice(0, 7),
+      description: input.description || null,
+      method: input.method ?? null,
+      reference: input.reference || null,
+      createdBy: actor.userId,
+    },
   });
+  await audit(tx, { ...actor, action: "charge", entity: "Driver", entityId: d.id, data: { name: d.fullNameEn, type: t.type, amount: t.amount.toFixed(2) } });
+  return t;
 }
 
 export async function recordSalaryPayment(
+  tx: Tx,
   actor: Actor,
-  input: { driverId: string; amount: string; date: string; method: PaymentMethod; period?: string; reference?: string; description?: string },
+  input: { driverId: string; amount: Prisma.Decimal.Value; date: Date; method: PaymentMethod; period?: string; reference?: string; description?: string },
 ) {
-  return db.$transaction(async (tx) => {
-    const d = await driverCompany(tx, input.driverId, actor.organizationId);
-    const t = await tx.driverTransaction.create({
-      data: {
-        companyId: d.companyId,
-        driverId: d.id,
-        date: toDateOnly(input.date),
-        type: "SALARY_PAYMENT",
-        account: "CURRENT",
-        amount: D(input.amount).abs().neg(),
-        method: input.method,
-        period: input.period || null,
-        reference: input.reference || null,
-        description: input.description || null,
-        createdBy: actor.userId,
-      },
-    });
-    await audit(tx, { ...actor, action: "create", entity: "DriverTransaction", entityId: t.id, data: { type: "SALARY_PAYMENT", amount: t.amount.toString() } });
-    return t;
+  const d = await driverIn(tx, input.driverId, actor.organizationId);
+  const amount = positive(input.amount);
+  const t = await tx.driverTransaction.create({
+    data: {
+      companyId: d.companyId,
+      driverId: d.id,
+      date: input.date,
+      type: "SALARY_PAYMENT",
+      account: "CURRENT",
+      amount: amount.neg(),
+      method: input.method,
+      period: input.period || input.date.toISOString().slice(0, 7),
+      reference: input.reference || null,
+      description: input.description || null,
+      createdBy: actor.userId,
+    },
   });
+  await audit(tx, { ...actor, action: "salary", entity: "Driver", entityId: d.id, data: { name: d.fullNameEn, amount: amount.toFixed(2) } });
+  return t;
+}
+
+export interface LoanInput {
+  driverId: string;
+  type: LoanType;
+  amount: Prisma.Decimal.Value;
+  date: Date;
+  monthlyInstalment?: Prisma.Decimal.Value;
+  firstDeductionPeriod?: string;
+  method?: PaymentMethod;
+  reason?: string;
 }
 
 /**
  * Gives an advance or a loan.
- *  - ADVANCE: comes straight off the pay account (recovered from the next pay).
+ *  - ADVANCE: comes straight off the pay account (all of it is taken from the next pay).
  *  - LOAN, LICENSE_FEE, VISA_FEE, OTHER: tracked as a loan and recovered by monthly instalments.
  */
-export async function giveLoan(
-  actor: Actor,
-  input: { driverId: string; type: LoanType; amount: string; date: string; monthlyInstalment?: string; firstDeductionPeriod?: string; method?: PaymentMethod; paidByStaff?: string; reason?: string },
-) {
-  const amount = D(input.amount).abs();
-  if (amount.lte(0)) throw new Error("Amount must be more than zero");
-  return db.$transaction(async (tx) => {
-    const d = await driverCompany(tx, input.driverId, actor.organizationId);
-    const date = toDateOnly(input.date);
-    const loan = await tx.loan.create({
-      data: {
-        companyId: d.companyId,
-        driverId: d.id,
-        type: input.type,
-        principal: amount,
-        issueDate: date,
-        monthlyInstalment: input.type === "ADVANCE" ? null : input.monthlyInstalment ? D(input.monthlyInstalment).abs() : null,
-        firstDeductionPeriod: input.firstDeductionPeriod || null,
-        method: input.method ?? null,
-        paidByStaff: input.paidByStaff || null,
-        reason: input.reason || null,
-        status: input.type === "ADVANCE" ? "SETTLED" : "ACTIVE",
-        createdBy: actor.userId,
-      },
-    });
-    await tx.driverTransaction.create({
-      data: {
-        companyId: d.companyId,
-        driverId: d.id,
-        date,
-        type: input.type === "ADVANCE" ? "ADVANCE" : "LOAN_DISBURSEMENT",
-        account: input.type === "ADVANCE" ? "CURRENT" : "LOAN",
-        amount: amount.neg(),
-        method: input.method ?? null,
-        paidByStaff: input.paidByStaff || null,
-        description: input.reason || null,
-        loanId: loan.id,
-        createdBy: actor.userId,
-      },
-    });
-    await audit(tx, { ...actor, action: "create", entity: "Loan", entityId: loan.id, data: { type: loan.type, principal: amount.toString() } });
-    return loan;
+export async function giveLoan(tx: Tx, actor: Actor, input: LoanInput) {
+  const amount = positive(input.amount);
+  const d = await driverIn(tx, input.driverId, actor.organizationId);
+  const advance = input.type === "ADVANCE";
+  const loan = await tx.loan.create({
+    data: {
+      companyId: d.companyId,
+      driverId: d.id,
+      type: input.type,
+      principal: amount,
+      issueDate: input.date,
+      monthlyInstalment: advance || !input.monthlyInstalment ? null : positive(input.monthlyInstalment),
+      firstDeductionPeriod: advance ? null : input.firstDeductionPeriod || null,
+      method: input.method ?? null,
+      reason: input.reason || null,
+      status: advance ? "SETTLED" : "ACTIVE",
+      createdBy: actor.userId,
+    },
   });
+  const transaction = await tx.driverTransaction.create({
+    data: {
+      companyId: d.companyId,
+      driverId: d.id,
+      date: input.date,
+      type: advance ? "ADVANCE" : "LOAN_DISBURSEMENT",
+      account: advance ? "CURRENT" : "LOAN",
+      amount: amount.neg(),
+      period: input.date.toISOString().slice(0, 7),
+      method: input.method ?? null,
+      description: input.reason || null,
+      loanId: loan.id,
+      createdBy: actor.userId,
+    },
+  });
+  await audit(tx, { ...actor, action: "lend", entity: "Driver", entityId: d.id, data: { name: d.fullNameEn, type: loan.type, amount: amount.toFixed(2) } });
+  return { loan, transaction };
 }
 
 /** Outstanding amount on a loan, as a positive number. */
@@ -206,10 +224,10 @@ export async function loanOutstanding(loanId: string, client: Tx | typeof db = d
 export async function repayLoan(
   tx: Tx,
   actor: Actor,
-  input: { loanId: string; amount: Prisma.Decimal.Value; date: Date; method: "DEDUCTION" | "CASH" | "BANK_TRANSFER"; period?: string; payrollLineId?: string },
+  input: { loanId: string; amount: Prisma.Decimal.Value; date: Date; method: "DEDUCTION" | "CASH" | "BANK_TRANSFER"; period?: string; payrollLineId?: string; description?: string },
 ) {
   const loan = await tx.loan.findFirst({ where: { id: input.loanId, company: { organizationId: actor.organizationId } } });
-  if (!loan) throw new Error("Loan not found");
+  if (!loan) throw new UserError("loanNotFound");
   const outstanding = await loanOutstanding(loan.id, tx);
   const amount = Prisma.Decimal.min(D(input.amount).abs(), outstanding);
   if (amount.lte(0)) return null;
@@ -219,17 +237,18 @@ export async function repayLoan(
     date: input.date,
     type: "LOAN_REPAYMENT" as const,
     method: input.method as PaymentMethod,
-    period: input.period ?? null,
+    period: input.period ?? input.date.toISOString().slice(0, 7),
+    description: input.description || null,
     loanId: loan.id,
     payrollLineId: input.payrollLineId ?? null,
     createdBy: actor.userId,
   };
-  await tx.driverTransaction.create({ data: { ...common, account: "LOAN", amount } });
+  const transaction = await tx.driverTransaction.create({ data: { ...common, account: "LOAN", amount } });
   if (input.method === "DEDUCTION") {
     await tx.driverTransaction.create({ data: { ...common, account: "CURRENT", amount: amount.neg() } });
   }
   if (outstanding.minus(amount).lte(0)) await tx.loan.update({ where: { id: loan.id }, data: { status: "SETTLED" } });
-  return amount;
+  return { amount, transaction };
 }
 
 /** Instalments due for a driver in a period (YYYY-MM). */
@@ -241,45 +260,51 @@ export async function dueInstalments(driverId: string, period: string, client: T
   const due: { loanId: string; amount: number }[] = [];
   for (const l of loans) {
     if (l.firstDeductionPeriod && l.firstDeductionPeriod > period) continue;
-    const already = await client.driverTransaction.count({ where: { loanId: l.id, account: "LOAN", type: "LOAN_REPAYMENT", period } });
-    if (already) continue;
+    // Money he already paid back this month counts towards the month's instalment.
+    const paid = await client.driverTransaction.aggregate({
+      where: { loanId: l.id, account: "LOAN", type: "LOAN_REPAYMENT", period, reversedBy: null },
+      _sum: { amount: true },
+    });
     const out = await loanOutstanding(l.id, client);
-    const amt = Prisma.Decimal.min(D(l.monthlyInstalment), out);
+    const amt = Prisma.Decimal.min(D(l.monthlyInstalment).minus(D(paid._sum.amount)), out);
     if (amt.gt(0)) due.push({ loanId: l.id, amount: Number(amt.toFixed(2)) });
   }
   return due;
 }
 
-/** Reverses a transaction (and, for loan repayments by deduction, its paired entry). */
-export async function reverseTransaction(actor: Actor, transactionId: string, reason: string) {
-  return db.$transaction(async (tx) => {
-    const t = await tx.driverTransaction.findFirst({
-      where: { id: transactionId, company: { organizationId: actor.organizationId } },
-      include: { reversedBy: true },
-    });
-    if (!t) throw new Error("Transaction not found");
-    if (t.type === "REVERSAL") throw new Error("A reversal cannot be reversed");
-    if (t.reversedBy) throw new Error("Already reversed");
-    if (t.payrollLineId) throw new Error("Payroll entries are reversed by cancelling the payroll run");
-    const r = await tx.driverTransaction.create({
-      data: {
-        companyId: t.companyId,
-        driverId: t.driverId,
-        date: toDateOnly(new Date()),
-        type: "REVERSAL",
-        account: t.account,
-        amount: D(t.amount).neg(),
-        description: `Reversal: ${reason}`,
-        reversesId: t.id,
-        loanId: t.loanId,
-        period: t.period,
-        createdBy: actor.userId,
-      },
-    });
-    if (t.type === "LOAN_DISBURSEMENT" && t.loanId) {
-      await tx.loan.update({ where: { id: t.loanId }, data: { status: "WRITTEN_OFF", reason: `Cancelled: ${reason}` } });
-    }
-    await audit(tx, { ...actor, action: "reverse", entity: "DriverTransaction", entityId: t.id, data: { reason } });
-    return r;
+/** Undoes one entry with an opposite entry. The original stays visible. */
+export async function reverseTransaction(tx: Tx, actor: Actor, transactionId: string, reason: string) {
+  const t = await tx.driverTransaction.findFirst({
+    where: { id: transactionId, company: { organizationId: actor.organizationId } },
+    include: { reversedBy: true, driver: { select: { fullNameEn: true } } },
   });
+  if (!t) throw new UserError("entryNotFound");
+  if (t.type === "REVERSAL") throw new UserError("cannotReverse");
+  if (t.reversedBy) throw new UserError("alreadyReversed");
+  if (t.payrollLineId) throw new UserError("payrollReverse");
+  if (t.type === "LOAN_DISBURSEMENT" && t.loanId) {
+    const repaid = await tx.driverTransaction.count({ where: { loanId: t.loanId, type: "LOAN_REPAYMENT", reversedBy: null } });
+    if (repaid) throw new UserError("loanPartlyRepaid");
+  }
+  const r = await tx.driverTransaction.create({
+    data: {
+      companyId: t.companyId,
+      driverId: t.driverId,
+      date: todayUTC(),
+      type: "REVERSAL",
+      account: t.account,
+      amount: D(t.amount).neg(),
+      description: reason,
+      reversesId: t.id,
+      loanId: t.loanId,
+      period: t.period,
+      createdBy: actor.userId,
+    },
+  });
+  if (t.loanId && (t.type === "LOAN_DISBURSEMENT" || t.type === "ADVANCE")) {
+    await tx.loan.update({ where: { id: t.loanId }, data: { status: "WRITTEN_OFF", reason } });
+  }
+  if (t.loanId && t.type === "LOAN_REPAYMENT") await tx.loan.update({ where: { id: t.loanId }, data: { status: "ACTIVE" } });
+  await audit(tx, { ...actor, action: "undo", entity: "Driver", entityId: t.driverId, data: { name: t.driver.fullNameEn, type: t.type, amount: D(t.amount).abs().toFixed(2), reason } });
+  return r;
 }

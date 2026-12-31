@@ -1,14 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+/** Everything needs a signed-in account, except the sign-in page, its drawings and the language switch. */
+const OPEN = /^\/(login|lang|scene\/)/;
+
 export function middleware(req: NextRequest) {
-  const isLogin = req.nextUrl.pathname.startsWith("/login");
-  const hasSession = Boolean(req.cookies.get("erp_session")?.value);
-  if (!hasSession && !isLogin) {
-    return NextResponse.redirect(new URL("/login", req.url));
-  }
-  return NextResponse.next();
+  if (OPEN.test(req.nextUrl.pathname) || req.cookies.get("erp_session")?.value) return NextResponse.next();
+  return NextResponse.redirect(new URL("/login", req.url));
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg).*)"],
 };

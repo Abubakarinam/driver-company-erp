@@ -9,14 +9,16 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-if not exist node_modules (
-  echo Installing for the first time. This takes a few minutes...
+fc /b package-lock.json node_modules\.installed-lock >nul 2>nul
+if errorlevel 1 (
+  echo Installing. This takes a few minutes the first time and after an update...
   call npm install
   if errorlevel 1 (
     echo Install failed. Scroll up for the error.
     pause
     exit /b 1
   )
+  copy /y package-lock.json node_modules\.installed-lock >nul
 )
 node scripts\run-local.mjs %*
 pause

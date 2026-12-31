@@ -6,21 +6,23 @@ vehicles and their costs, loans and advances, one running balance per driver, an
 
 See [docs/PRODUCT_PROMPT.md](docs/PRODUCT_PROMPT.md) for the product brief and the rules every feature follows.
 
-## What Phase 1 includes
+## What it does
 
-- **Drivers**: full profile (identity, contact, bank, status with history, Nafath, emergency contact),
-  documents with files and expiry dates, app accounts (one verified driver per account), vehicle history,
-  money statement, payroll lines and an audit trail.
-- **Money**: salary payments, advances, loans with monthly instalments, charges and credits (car rent, fines,
-  damage, licence fees, cash held or handed in, bonus, adjustments, opening balance). Nothing is edited or
-  deleted; mistakes are reversed. Statement download as CSV.
-- **Vehicles**: register, assignments with daily rent, expenses (maintenance, accident, fuel, tyres...) with
-  receipts, and the part charged to the driver goes straight to the driver's balance.
-- **Payroll**: upload the HungerStation monthly Excel, see every company total checked against ours, link
-  unknown app IDs, recalculate, then approve and post. Cancelling a posted run writes reversals.
-- **Documents register and dashboard**: expired and expiring documents, missing iqama or driver card,
-  company TGA licence countdown, money owed by and to drivers, open loans, vehicle costs this month.
-- Arabic and English with right-to-left layout.
+- **Petty cash**: the manager gives money, the receiver confirms it ("I received it"), every riyal lent to a driver or
+  spent on the office and cars comes off it, and the month is counted and closed. Money lent also lands on the driver's own account.
+- **Drivers**: a badge for each driver and a full file with iqama, driving licence and every other paper (front and back),
+  what the driver borrowed and owes, the car, pay and history.
+- **Cars**: who has which car now, who had it before, photos and condition when it was given and now.
+- **Documents**: everything that expires, month by month, with a renew button.
+- **Payroll**: the HungerStation monthly file, checked against the app's own totals, then added to each driver.
+- **Accounts**: owner, manager, accountant, supervisor, documents officer and view only, or rights chosen by hand.
+- **Printed pages** in English and Arabic: driver file, driver account, petty cash month, vouchers, car handover.
+- English and Arabic (right to left), light and dark, computer and phone. Amounts are in Saudi riyals.
+
+## Try it with a sample company
+
+Double-click **start-demo-windows.bat** (or `npm run local -- --demo`). It opens a made-up company in its own database.
+Sign in as `owner@rimal.example`, `manager@…`, `accountant@…`, `supervisor@…` or `documents@…` with the password `demo1234`.
 
 ## Run it on Windows (one click)
 

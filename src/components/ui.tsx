@@ -1,124 +1,79 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { ExpiryState, SlotState } from "@/lib/documents";
+import type { Icon } from "./icons";
 
-export function Card({ title, actions, children, className = "" }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
+export type Tone = "plain" | "good" | "warn" | "bad" | "brand";
+export const toneClass = (tone: Tone) => (tone === "plain" ? "" : `chip-${tone}`);
+
+export function Chip({ tone = "plain", icon: I, children, className = "" }: { tone?: Tone; icon?: Icon; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}>
-      {(title || actions) && (
-        <header className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3">
-          <h2 className="text-sm font-semibold text-slate-800">{title}</h2>
-          <div className="flex gap-2">{actions}</div>
-        </header>
-      )}
-      <div className="p-5">{children}</div>
+    <span className={`chip ${toneClass(tone)} ${className}`}>
+      {I ? <I size={15} weight="bold" className="-ms-0.5 shrink-0" /> : null}
+      {children}
+    </span>
+  );
+}
+
+export function PageHead({ title, sub, children }: { title: React.ReactNode; sub?: React.ReactNode; children?: React.ReactNode }) {
+  return (
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+      <div className="min-w-0">
+        <h1 className="display text-[34px] max-md:text-[28px]">{title}</h1>
+        {sub ? <p className="mt-1.5 text-ink-2">{sub}</p> : null}
+      </div>
+      {children ? <div className="flex flex-wrap items-center gap-2.5">{children}</div> : null}
+    </header>
+  );
+}
+
+export function Section({ title, action, children, className = "", id }: { title?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string; id?: string }) {
+  return (
+    <section id={id} className={`card scroll-mt-24 p-6 max-md:p-5 ${className}`}>
+      {title || action ? (
+        <div className="mb-4 flex min-h-9 flex-wrap items-center justify-between gap-3">
+          <h2 className="head text-[19px]">{title}</h2>
+          {action}
+        </div>
+      ) : null}
+      {children}
     </section>
   );
 }
 
-export function Stat({ label, value, tone = "slate", href }: { label: string; value: ReactNode; tone?: "slate" | "red" | "amber" | "emerald"; href?: string }) {
-  const tones = { slate: "text-slate-900", red: "text-red-700", amber: "text-amber-700", emerald: "text-emerald-700" };
-  const inner = (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-teal-300">
-      <div className="text-xs font-medium text-slate-500">{label}</div>
-      <div className={`mt-1 text-2xl font-semibold num ${tones[tone]}`}>{value}</div>
-    </div>
-  );
-  return href ? <Link href={href}>{inner}</Link> : inner;
-}
-
-export function Badge({ children, className = "bg-slate-100 text-slate-700" }: { children: ReactNode; className?: string }) {
-  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${className}`}>{children}</span>;
-}
-
-export const statusTone: Record<string, string> = {
-  ACTIVE: "bg-emerald-100 text-emerald-800",
-  ONBOARDING: "bg-sky-100 text-sky-800",
-  ON_LEAVE: "bg-amber-100 text-amber-800",
-  SUSPENDED: "bg-red-100 text-red-800",
-  ABROAD: "bg-violet-100 text-violet-800",
-  EXITED: "bg-slate-200 text-slate-700",
-  DRAFT: "bg-slate-100 text-slate-700",
-  POSTED: "bg-emerald-100 text-emerald-800",
-  CANCELLED: "bg-slate-200 text-slate-600",
-  APPROVED: "bg-sky-100 text-sky-800",
-};
-
-export function Button({ children, variant = "primary", type = "submit", name, value }: { children: ReactNode; variant?: "primary" | "secondary" | "danger"; type?: "submit" | "button"; name?: string; value?: string }) {
-  const v = {
-    primary: "bg-teal-700 text-white hover:bg-teal-800",
-    secondary: "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50",
-    danger: "bg-red-600 text-white hover:bg-red-700",
-  }[variant];
+export function Empty({ icon: I, title, text, children, className = "" }: { icon: Icon; title: string; text?: string; children?: React.ReactNode; className?: string }) {
   return (
-    <button type={type} name={name} value={value} className={`inline-flex items-center justify-center rounded-lg px-3.5 py-2 text-sm font-medium shadow-sm ${v}`}>
-      {children}
-    </button>
-  );
-}
-
-export function LinkButton({ href, children, variant = "secondary" }: { href: string; children: ReactNode; variant?: "primary" | "secondary" }) {
-  const v = variant === "primary" ? "bg-teal-700 text-white hover:bg-teal-800" : "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50";
-  return (
-    <Link href={href} className={`inline-flex items-center rounded-lg px-3.5 py-2 text-sm font-medium shadow-sm ${v}`}>
-      {children}
-    </Link>
-  );
-}
-
-const inputCls = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100";
-
-export function Field({ label, name, type = "text", defaultValue, required, placeholder, step, hint }: { label: string; name: string; type?: string; defaultValue?: string | number | null; required?: boolean; placeholder?: string; step?: string; hint?: string }) {
-  return (
-    <label className="block">
-      <span className="mb-1 block text-xs font-medium text-slate-600">{label}{required && <span className="text-red-600"> *</span>}</span>
-      <input name={name} type={type} defaultValue={defaultValue ?? undefined} required={required} placeholder={placeholder} step={step} className={inputCls} />
-      {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
-    </label>
-  );
-}
-
-export function Select({ label, name, options, defaultValue, required }: { label: string; name: string; options: { value: string; label: string }[]; defaultValue?: string | null; required?: boolean }) {
-  return (
-    <label className="block">
-      <span className="mb-1 block text-xs font-medium text-slate-600">{label}{required && <span className="text-red-600"> *</span>}</span>
-      <select name={name} defaultValue={defaultValue ?? undefined} required={required} className={inputCls}>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>{o.label}</option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
-export function TextArea({ label, name, defaultValue }: { label: string; name: string; defaultValue?: string | null }) {
-  return (
-    <label className="block">
-      <span className="mb-1 block text-xs font-medium text-slate-600">{label}</span>
-      <textarea name={name} defaultValue={defaultValue ?? undefined} rows={3} className={inputCls} />
-    </label>
-  );
-}
-
-export function Table({ head, children, empty }: { head: ReactNode[]; children: ReactNode; empty?: string }) {
-  const hasRows = Array.isArray(children) ? children.length > 0 : Boolean(children);
-  return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full text-sm">
-        <thead>
-          <tr className="border-b border-slate-200 text-start text-xs font-medium uppercase tracking-wide text-slate-500">
-            {head.map((h, i) => (
-              <th key={i} className="px-3 py-2 text-start font-medium">{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-100">{children}</tbody>
-      </table>
-      {!hasRows && <p className="px-3 py-6 text-center text-sm text-slate-500">{empty ?? "—"}</p>}
+    <div className={`grid justify-items-center gap-1 px-6 py-12 text-center ${className}`}>
+      <span className="mb-3 grid size-16 place-items-center rounded-3xl bg-brand-soft text-brand-text">
+        <I size={32} weight="duotone" />
+      </span>
+      <p className="head text-[18px]">{title}</p>
+      {text ? <p className="max-w-[46ch] text-ink-2">{text}</p> : null}
+      {children ? <div className="mt-4 flex flex-wrap justify-center gap-2.5">{children}</div> : null}
     </div>
   );
 }
 
-export function Notice({ tone = "amber", children }: { tone?: "amber" | "red" | "emerald" | "sky"; children: ReactNode }) {
-  const t = { amber: "border-amber-200 bg-amber-50 text-amber-900", red: "border-red-200 bg-red-50 text-red-900", emerald: "border-emerald-200 bg-emerald-50 text-emerald-900", sky: "border-sky-200 bg-sky-50 text-sky-900" }[tone];
-  return <div className={`rounded-lg border px-4 py-3 text-sm ${t}`}>{children}</div>;
+/** Links that look like tabs or filters. The present one is marked for screen readers too. */
+export function LinkTabs({ items, label, className = "" }: { items: { href: string; label: React.ReactNode; on: boolean; count?: number }[]; label: string; className?: string }) {
+  return (
+    <nav aria-label={label} className={`-mx-1 flex gap-1 overflow-x-auto px-1 py-1 [scrollbar-width:none] ${className}`}>
+      {items.map((x) => (
+        <Link
+          key={x.href}
+          href={x.href}
+          scroll={false}
+          aria-current={x.on ? "page" : undefined}
+          className={`flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 font-[590] transition-colors ${x.on ? "bg-ink text-surface" : "text-ink-2 hover:bg-sunken hover:text-ink"}`}
+        >
+          {x.label}
+          {x.count !== undefined ? <span className={`num tnum text-[13px] ${x.on ? "opacity-70" : "text-ink-3"}`}>{x.count}</span> : null}
+        </Link>
+      ))}
+    </nav>
+  );
 }
+
+export const STATE_TONE: Record<SlotState, Tone> = { expired: "bad", soon: "warn", valid: "good", missing: "warn", absent: "plain", not_applicable: "plain" };
+const STATE_COLOR: Record<SlotState, string> = { expired: "bg-bad-mark", soon: "bg-warn-mark", valid: "bg-good-mark", missing: "bg-warn-mark", absent: "bg-line-strong", not_applicable: "bg-good-mark" };
+
+export const stateColor = (s: SlotState | ExpiryState) => STATE_COLOR[s];

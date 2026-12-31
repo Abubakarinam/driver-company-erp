@@ -2,7 +2,8 @@ import { Prisma } from "@prisma/client";
 import { db } from "../db";
 import { audit } from "../audit";
 import { D } from "../money";
-import { periodRange, toDateOnly } from "../dates";
+import { periodRange, todayUTC, toDateOnly } from "../dates";
+import { UserError } from "../errors";
 import { dueInstalments, repayLoan } from "../ledger";
 import { readStoredFile, storeFile } from "../storage";
 import {
@@ -99,31 +100,31 @@ export async function recalculatePayrollRun(actor: Actor, runId: string) {
     where: { id: runId, company: { organizationId: actor.organizationId } },
     include: { importBatch: { include: { file: true } } },
   });
-  if (!run) throw new Error("Payroll run not found");
-  if (run.status !== "DRAFT") throw new Error("Only a draft run can be recalculated");
+  if (!run) throw new UserError("payrollNotFound");
+  if (run.status !== "DRAFT") throw new UserError("payrollOnlyDraft");
   const file = run.importBatch?.file;
-  if (!file) throw new Error("The original report file is missing");
+  if (!file) throw new UserError("payrollFileMissing");
   const report = await parseHungerStationReport(await readStoredFile(file.storageKey));
   const config = await getHsConfig(run.companyId, run.platformId, run.period);
   const lines = await buildHsLines(run.companyId, run.platformId, run.period, report, config);
   await db.$transaction(async (tx) => {
     await tx.payrollLine.deleteMany({ where: { runId: run.id } }); // draft lines only: nothing was posted yet
     await tx.payrollRun.update({ where: { id: run.id }, data: { lines: { create: lines } } });
-    await audit(tx, { ...actor, action: "recalculate", entity: "PayrollRun", entityId: run.id });
+    await audit(tx, { ...actor, action: "recalculate", entity: "PayrollRun", entityId: run.id, data: { period: run.period } });
   });
 }
 
 /** Links an app ID from a draft run to a driver (creates the app account), then recalculates the run. */
 export async function linkRiderAndRecalculate(actor: Actor, input: { runId: string; externalId: string; driverId: string }) {
   const run = await db.payrollRun.findFirst({ where: { id: input.runId, company: { organizationId: actor.organizationId } } });
-  if (!run) throw new Error("Payroll run not found");
+  if (!run) throw new UserError("payrollNotFound");
   const driver = await db.driver.findFirst({ where: { id: input.driverId, company: { organizationId: actor.organizationId } } });
-  if (!driver) throw new Error("Choose a driver");
-  const taken = await db.platformAccount.findUnique({ where: { platformId_externalId: { platformId: run.platformId, externalId: input.externalId } } });
-  if (taken) throw new Error("This app ID is already linked");
+  if (!driver) throw new UserError("driverRequired");
+  const taken = await db.platformAccount.findUnique({ where: { platformId_externalId: { platformId: run.platformId, externalId: input.externalId } }, include: { driver: { select: { fullNameEn: true } } } });
+  if (taken) throw new UserError("appIdTaken", { name: taken.driver.fullNameEn });
   await db.$transaction(async (tx) => {
     const acc = await tx.platformAccount.create({ data: { companyId: driver.companyId, platformId: run.platformId, driverId: driver.id, externalId: input.externalId } });
-    await audit(tx, { ...actor, action: "create", entity: "PlatformAccount", entityId: acc.id, data: { from: "payroll" } });
+    await audit(tx, { ...actor, action: "create", entity: "PlatformAccount", entityId: acc.id, data: { name: driver.fullNameEn } });
   });
   await recalculatePayrollRun(actor, run.id);
 }
@@ -137,18 +138,19 @@ export async function importHungerStationReport(
   input: { companyId: string; fileName: string; bytes: Buffer; periodOverride?: string },
 ) {
   const company = await db.company.findFirst({ where: { id: input.companyId, organizationId: actor.organizationId } });
-  if (!company) throw new Error("Company not found");
+  if (!company) throw new UserError("companyRequired");
   const platform = await db.platform.findFirst({ where: { organizationId: actor.organizationId, code: "HUNGERSTATION" } });
-  if (!platform) throw new Error("HungerStation is not set up as an app");
+  if (!platform) throw new UserError("payrollNoApp");
 
-  const report = await parseHungerStationReport(input.bytes);
+  const report = await parseHungerStationReport(input.bytes).catch(() => { throw new UserError("payrollFile"); });
+  if (!report.riders.length) throw new UserError("payrollFile");
   const period = input.periodOverride || report.period;
-  if (!period) throw new Error("Could not read the report month. Please choose the month.");
+  if (!period) throw new UserError("payrollNoMonth");
 
   const existing = await db.payrollRun.findFirst({
     where: { companyId: company.id, platformId: platform.id, period, status: { in: ["DRAFT", "APPROVED", "POSTED"] } },
   });
-  if (existing) throw new Error(`A ${period} HungerStation payroll already exists for ${company.code}. Cancel it first to re-import.`);
+  if (existing) throw new UserError("payrollExists", { period, company: company.code });
 
   const file = await storeFile(actor.organizationId, input.fileName, input.bytes);
   const config = await getHsConfig(company.id, platform.id, period);
@@ -192,10 +194,10 @@ export async function postPayrollRun(actor: Actor, runId: string) {
         where: { id: runId, company: { organizationId: actor.organizationId } },
         include: { lines: true },
       });
-      if (!run) throw new Error("Payroll run not found");
-      if (run.status !== "DRAFT" && run.status !== "APPROVED") throw new Error("This run is already posted or cancelled");
+      if (!run) throw new UserError("payrollNotFound");
+      if (run.status !== "DRAFT" && run.status !== "APPROVED") throw new UserError("payrollPosted");
       const unlinked = run.lines.filter((l) => !l.driverId);
-      if (unlinked.length) throw new Error(`${unlinked.length} app IDs are not linked to drivers. Link them first.`);
+      if (unlinked.length) throw new UserError("payrollUnlinked", { n: unlinked.length });
 
       const { end } = periodRange(run.period);
       const date = toDateOnly(end);
@@ -221,7 +223,7 @@ export async function postPayrollRun(actor: Actor, runId: string) {
         data: { status: "POSTED", approvedAt: new Date(), approvedBy: actor.userId, postedAt: new Date() },
       });
       await tx.importBatch.updateMany({ where: { id: run.importBatchId ?? "" }, data: { status: "APPLIED" } });
-      await audit(tx, { ...actor, action: "post", entity: "PayrollRun", entityId: run.id });
+      await audit(tx, { ...actor, action: "post", entity: "PayrollRun", entityId: run.id, data: { period: run.period } });
       return posted;
     },
     { timeout: 60_000 },
@@ -233,11 +235,11 @@ export async function cancelPayrollRun(actor: Actor, runId: string) {
   return db.$transaction(
     async (tx) => {
       const run = await tx.payrollRun.findFirst({ where: { id: runId, company: { organizationId: actor.organizationId } } });
-      if (!run) throw new Error("Payroll run not found");
+      if (!run) throw new UserError("payrollNotFound");
       if (run.status === "CANCELLED") return run;
       if (run.status === "POSTED") {
         const posted = await tx.driverTransaction.findMany({ where: { payrollLine: { runId: run.id }, type: { not: "REVERSAL" } } });
-        const today = toDateOnly(new Date());
+        const today = todayUTC();
         for (const t of posted) {
           await tx.driverTransaction.create({
             data: {
@@ -250,7 +252,7 @@ export async function cancelPayrollRun(actor: Actor, runId: string) {
         }
       }
       const r = await tx.payrollRun.update({ where: { id: run.id }, data: { status: "CANCELLED" } });
-      await audit(tx, { ...actor, action: "cancel", entity: "PayrollRun", entityId: run.id });
+      await audit(tx, { ...actor, action: "cancel", entity: "PayrollRun", entityId: run.id, data: { period: run.period } });
       return r;
     },
     { timeout: 60_000 },

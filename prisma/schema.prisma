@@ -14,15 +14,20 @@ datasource db {
 
 /// A customer of the SaaS. One organization can own several companies.
 model Organization {
-  id        String   @id @default(cuid())
-  name      String
-  createdAt DateTime @default(now())
+  id         String   @id @default(cuid())
+  name       String
+  brand      String   @default("cobalt") // colour theme, see src/lib/brand.ts
+  logoFileId String?
+  createdAt  DateTime @default(now())
 
-  companies Company[]
-  users     User[]
-  platforms Platform[]
-  files     FileAsset[]
-  auditLogs AuditLog[]
+  companies     Company[]
+  users         User[]
+  platforms     Platform[]
+  files         FileAsset[]
+  auditLogs     AuditLog[]
+  cashBoxes     CashBox[]
+  cashHandovers CashHandover[]
+  cashEntries   CashEntry[]
 }
 
 model Company {
@@ -59,9 +64,11 @@ model Company {
 
 enum UserRole {
   OWNER
-  ADMIN
+  ADMIN // kept for accounts made before MANAGER existed; same rights as MANAGER
+  MANAGER
   ACCOUNTANT
   SUPERVISOR
+  DOCUMENTS // looks after iqamas, licences and other papers
   VIEWER
 }
 
@@ -70,14 +77,28 @@ model User {
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id])
   email          String       @unique
+  phone          String?      @unique
   name           String
   passwordHash   String
   role           UserRole     @default(VIEWER)
+  /// Rights ticked by hand. Only used when customRights is true; otherwise the role decides.
+  rights         String[]     @default([])
+  customRights   Boolean      @default(false)
   locale         String       @default("en")
   active         Boolean      @default(true)
+  photoFileId    String?
+  failedLogins   Int          @default(0)
+  lockedUntil    DateTime?
+  lastSeenAt     DateTime?
   createdAt      DateTime     @default(now())
 
-  auditLogs AuditLog[]
+  auditLogs    AuditLog[]
+  cashBoxes    CashBox[]         @relation("CashBoxHolder")
+  closedBoxes  CashBox[]         @relation("CashBoxCloser")
+  cashGiven    CashHandover[]    @relation("CashGiver")
+  cashReceived CashHandover[]    @relation("CashReceiver")
+  cashEntries  CashEntry[]
+  carHandovers VehicleHandover[]
 }
 
 // ─── Drivers ────────────────────────────────────────────────────────────────
@@ -99,16 +120,16 @@ enum NafathStatus {
 }
 
 model Driver {
-  id                    String        @id @default(cuid())
+  id                    String       @id @default(cuid())
   companyId             String
-  company               Company       @relation(fields: [companyId], references: [id])
+  company               Company      @relation(fields: [companyId], references: [id])
   employeeCode          String? // company's own staff number
   fullNameEn            String
   fullNameAr            String?
   iqamaNumber           String? // full 10-digit number when known
   iqamaLast4            String? // from folder names when the full number is unknown
   nationality           String?
-  dateOfBirth           DateTime?     @db.Date
+  dateOfBirth           DateTime?    @db.Date
   gender                String?
   phone                 String?
   whatsapp              String?
@@ -118,20 +139,20 @@ model Driver {
   passportNumber        String?
   bankName              String?
   iban                  String?
-  status                DriverStatus  @default(ONBOARDING)
+  status                DriverStatus @default(ONBOARDING)
   statusNote            String?
-  nafathStatus          NafathStatus  @default(NOT_STARTED)
-  joinDate              DateTime?     @db.Date
-  exitDate              DateTime?     @db.Date
+  nafathStatus          NafathStatus @default(NOT_STARTED)
+  joinDate              DateTime?    @db.Date
+  exitDate              DateTime?    @db.Date
   emergencyContactName  String?
   emergencyContactPhone String?
   homeAddress           String?
   photoFileId           String?
   notes                 String?
-  needsReview           Boolean       @default(false)
+  needsReview           Boolean      @default(false)
   reviewReason          String?
-  createdAt             DateTime      @default(now())
-  updatedAt             DateTime      @updatedAt
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
 
   documents          DriverDocument[]
   platformAccounts   PlatformAccount[]
@@ -141,6 +162,7 @@ model Driver {
   payrollLines       PayrollLine[]
   vehicleExpenses    VehicleExpense[]
   statusHistory      DriverStatusChange[]
+  cashEntries        CashEntry[]
 
   @@unique([companyId, iqamaNumber])
   @@index([companyId, status])
@@ -148,13 +170,13 @@ model Driver {
 }
 
 model DriverStatusChange {
-  id         String       @id @default(cuid())
+  id         String        @id @default(cuid())
   driverId   String
-  driver     Driver       @relation(fields: [driverId], references: [id])
+  driver     Driver        @relation(fields: [driverId], references: [id])
   fromStatus DriverStatus?
   toStatus   DriverStatus
   note       String?
-  changedAt  DateTime     @default(now())
+  changedAt  DateTime      @default(now())
   changedBy  String?
 }
 
@@ -181,9 +203,12 @@ model DriverDocument {
   issueDate  DateTime?    @db.Date
   expiryDate DateTime?    @db.Date
   fileId     String?
-  file       FileAsset?   @relation(fields: [fileId], references: [id])
+  file       FileAsset?   @relation("DocumentFront", fields: [fileId], references: [id])
+  backFileId String? // other side of the card
+  backFile   FileAsset?   @relation("DocumentBack", fields: [backFileId], references: [id])
   verified   Boolean      @default(false)
   notes      String?
+  replacedAt DateTime? // set when a renewed document takes its place; kept as history
   createdAt  DateTime     @default(now())
   updatedAt  DateTime     @updatedAt
 
@@ -202,11 +227,20 @@ model FileAsset {
   sha256         String
   createdAt      DateTime     @default(now())
 
-  driverDocuments DriverDocument[]
-  vehicleExpenses VehicleExpense[]
-  importBatches   ImportBatch[]
+  driverDocuments     DriverDocument[] @relation("DocumentFront")
+  driverDocumentBacks DriverDocument[] @relation("DocumentBack")
+  vehicleExpenses     VehicleExpense[]
+  importBatches       ImportBatch[]
+  cashEntries         CashEntry[]
+  handoverPhotos      HandoverPhoto[]
 
   @@index([organizationId, sha256])
+}
+
+/// File bytes, used only when STORAGE_DRIVER=database (servers without a permanent disk).
+model FileContent {
+  storageKey String @id
+  bytes      Bytes
 }
 
 // ─── Delivery apps ──────────────────────────────────────────────────────────
@@ -275,6 +309,7 @@ model Vehicle {
   model              String?
   year               Int?
   color              String?
+  bodyType           String        @default("SEDAN") // SEDAN, HATCHBACK, SUV, VAN, PICKUP, MOTORCYCLE
   registrationType   String?
   seats              Int?
   weightKg           Int?
@@ -291,6 +326,7 @@ model Vehicle {
 
   assignments VehicleAssignment[]
   expenses    VehicleExpense[]
+  cashEntries CashEntry[]
 
   @@unique([companyId, plateNumber])
 }
@@ -307,8 +343,52 @@ model VehicleAssignment {
   notes     String?
   createdAt DateTime  @default(now())
 
+  handovers VehicleHandover[]
+
   @@index([vehicleId, startDate])
   @@index([driverId, startDate])
+}
+
+enum HandoverKind {
+  GIVEN // the car was given to the driver
+  CHECK // condition looked at while the driver has it
+  RETURNED // the driver gave the car back
+}
+
+enum VehicleCondition {
+  GOOD
+  MINOR // small marks
+  DAMAGED
+}
+
+/// Condition of a car at one moment: when it was given, checked, or taken back.
+model VehicleHandover {
+  id           String            @id @default(cuid())
+  assignmentId String
+  assignment   VehicleAssignment @relation(fields: [assignmentId], references: [id])
+  kind         HandoverKind
+  at           DateTime          @default(now())
+  condition    VehicleCondition  @default(GOOD)
+  odometerKm   Int?
+  note         String?
+  createdById  String?
+  createdBy    User?             @relation(fields: [createdById], references: [id])
+  createdAt    DateTime          @default(now())
+
+  photos HandoverPhoto[]
+
+  @@index([assignmentId, at])
+}
+
+model HandoverPhoto {
+  id         String          @id @default(cuid())
+  handoverId String
+  handover   VehicleHandover @relation(fields: [handoverId], references: [id])
+  fileId     String
+  file       FileAsset       @relation(fields: [fileId], references: [id])
+  position   Int             @default(0)
+
+  @@index([handoverId])
 }
 
 enum VehicleExpenseCategory {
@@ -341,8 +421,12 @@ model VehicleExpense {
   chargeToDriver Decimal                @default(0) @db.Decimal(14, 2) // part recovered from the driver
   fileId         String?
   file           FileAsset?             @relation(fields: [fileId], references: [id])
+  voidedAt       DateTime? // undone by mistake correction; kept, but no longer counted
+  voidReason     String?
   createdAt      DateTime               @default(now())
   createdBy      String?
+
+  cashEntry CashEntry?
 
   @@index([vehicleId, date])
 }
@@ -390,29 +474,31 @@ enum PaymentMethod {
 }
 
 model DriverTransaction {
-  id             String          @id @default(cuid())
-  companyId      String
-  company        Company         @relation(fields: [companyId], references: [id])
-  driverId       String
-  driver         Driver          @relation(fields: [driverId], references: [id])
-  date           DateTime        @db.Date
-  type           TransactionType
-  account        LedgerAccount   @default(CURRENT)
-  amount         Decimal         @db.Decimal(14, 2)
-  method         PaymentMethod?
-  paidByStaff    String?
-  period         String? // YYYY-MM the entry relates to
-  description    String?
-  reference      String?
-  loanId         String?
-  loan           Loan?           @relation(fields: [loanId], references: [id])
-  payrollLineId  String?
-  payrollLine    PayrollLine?    @relation(fields: [payrollLineId], references: [id])
-  reversesId     String?         @unique
-  reverses       DriverTransaction?  @relation("Reversal", fields: [reversesId], references: [id])
-  reversedBy     DriverTransaction?  @relation("Reversal")
-  createdAt      DateTime        @default(now())
-  createdBy      String?
+  id            String             @id @default(cuid())
+  companyId     String
+  company       Company            @relation(fields: [companyId], references: [id])
+  driverId      String
+  driver        Driver             @relation(fields: [driverId], references: [id])
+  date          DateTime           @db.Date
+  type          TransactionType
+  account       LedgerAccount      @default(CURRENT)
+  amount        Decimal            @db.Decimal(14, 2)
+  method        PaymentMethod?
+  paidByStaff   String?
+  period        String? // YYYY-MM the entry relates to
+  description   String?
+  reference     String?
+  loanId        String?
+  loan          Loan?              @relation(fields: [loanId], references: [id])
+  payrollLineId String?
+  payrollLine   PayrollLine?       @relation(fields: [payrollLineId], references: [id])
+  reversesId    String?            @unique
+  reverses      DriverTransaction? @relation("Reversal", fields: [reversesId], references: [id])
+  reversedBy    DriverTransaction? @relation("Reversal")
+  createdAt     DateTime           @default(now())
+  createdBy     String?
+
+  cashEntry CashEntry?
 
   @@index([driverId, date])
   @@index([companyId, type, date])
@@ -433,24 +519,137 @@ enum LoanStatus {
 }
 
 model Loan {
-  id                String     @id @default(cuid())
-  companyId         String
-  company           Company    @relation(fields: [companyId], references: [id])
-  driverId          String
-  driver            Driver     @relation(fields: [driverId], references: [id])
-  type              LoanType
-  principal         Decimal    @db.Decimal(14, 2)
-  issueDate         DateTime   @db.Date
-  monthlyInstalment Decimal?   @db.Decimal(14, 2)
+  id                   String         @id @default(cuid())
+  companyId            String
+  company              Company        @relation(fields: [companyId], references: [id])
+  driverId             String
+  driver               Driver         @relation(fields: [driverId], references: [id])
+  type                 LoanType
+  principal            Decimal        @db.Decimal(14, 2)
+  issueDate            DateTime       @db.Date
+  monthlyInstalment    Decimal?       @db.Decimal(14, 2)
   firstDeductionPeriod String? // YYYY-MM
-  method            PaymentMethod?
-  paidByStaff       String?
-  reason            String?
-  status            LoanStatus @default(ACTIVE)
-  createdAt         DateTime   @default(now())
-  createdBy         String?
+  method               PaymentMethod?
+  paidByStaff          String?
+  reason               String?
+  status               LoanStatus     @default(ACTIVE)
+  createdAt            DateTime       @default(now())
+  createdBy            String?
 
   transactions DriverTransaction[]
+}
+
+// ─── Petty cash ─────────────────────────────────────────────────────────────
+
+enum CashBoxStatus {
+  OPEN
+  COUNTED // the holder counted the cash and asked for the month to be closed
+  CLOSED
+}
+
+/// One person's petty cash for one month. A month starts with what was left in that person's earlier months.
+/// Left before + confirmed handovers + sum(entries) = cash that must be in the box.
+model CashBox {
+  id             String        @id @default(cuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id])
+  holderId       String
+  holder         User          @relation("CashBoxHolder", fields: [holderId], references: [id])
+  period         String // YYYY-MM
+  status         CashBoxStatus @default(OPEN)
+  countedAmount  Decimal?      @db.Decimal(14, 2) // cash really in the box when counted
+  countNotes     Json? // how many of each banknote and coin
+  countComment   String?
+  countedAt      DateTime?
+  difference     Decimal?      @db.Decimal(14, 2) // counted − expected; negative = short
+  leftover       String? // KEEP (stays in the box for next month) or RETURN (back to the manager)
+  closedAt       DateTime?
+  closedById     String?
+  closedBy       User?         @relation("CashBoxCloser", fields: [closedById], references: [id])
+  createdAt      DateTime      @default(now())
+
+  handovers CashHandover[]
+  entries   CashEntry[]
+
+  @@unique([holderId, period])
+  @@index([organizationId, period])
+}
+
+enum CashHandoverStatus {
+  REQUESTED // the holder asked for money
+  PENDING // the manager gave it; waiting for the holder to confirm
+  CONFIRMED
+  REJECTED // the holder says it did not arrive or the amount is wrong
+  DECLINED // the manager said no to a request
+  CANCELLED // the manager took it back before it was confirmed
+}
+
+/// Money given by a manager to the person who keeps the box. Counts only once confirmed.
+model CashHandover {
+  id             String             @id @default(cuid())
+  organizationId String
+  organization   Organization       @relation(fields: [organizationId], references: [id])
+  boxId          String
+  box            CashBox            @relation(fields: [boxId], references: [id])
+  fromUserId     String?
+  fromUser       User?              @relation("CashGiver", fields: [fromUserId], references: [id])
+  toUserId       String
+  toUser         User               @relation("CashReceiver", fields: [toUserId], references: [id])
+  amount         Decimal            @db.Decimal(14, 2)
+  method         PaymentMethod      @default(CASH)
+  date           DateTime           @db.Date
+  note           String?
+  status         CashHandoverStatus @default(PENDING)
+  answeredAt     DateTime?
+  answerNote     String?
+  createdAt      DateTime           @default(now())
+
+  @@index([boxId, status])
+  @@index([toUserId, status])
+}
+
+enum CashEntryKind {
+  DRIVER_BORROWED // money lent to a driver
+  DRIVER_SALARY // salary paid to a driver in cash
+  DRIVER_REPAID // a driver gave money back into the box
+  OFFICE // something bought for the office
+  VEHICLE // spent on a car
+  DIFFERENCE // short or over, found when the month was closed
+  RETURNED // left-over money given back to the manager
+  REVERSAL
+}
+
+/// Every riyal in or out of a cash box. Never edited or deleted; mistakes are reversed.
+model CashEntry {
+  id               String             @id @default(cuid())
+  organizationId   String
+  organization     Organization       @relation(fields: [organizationId], references: [id])
+  boxId            String
+  box              CashBox            @relation(fields: [boxId], references: [id])
+  kind             CashEntryKind
+  category         String? // office purchases: SUPPLIES, FOOD, BILLS, GOVERNMENT, TRANSPORT, REPAIRS, OTHER
+  amount           Decimal            @db.Decimal(14, 2) // > 0 into the box, < 0 out of it
+  date             DateTime           @db.Date
+  description      String?
+  driverId         String?
+  driver           Driver?            @relation(fields: [driverId], references: [id])
+  vehicleId        String?
+  vehicle          Vehicle?           @relation(fields: [vehicleId], references: [id])
+  fileId           String? // receipt
+  file             FileAsset?         @relation(fields: [fileId], references: [id])
+  transactionId    String?            @unique // matching entry on the driver's account
+  transaction      DriverTransaction? @relation(fields: [transactionId], references: [id])
+  vehicleExpenseId String?            @unique
+  vehicleExpense   VehicleExpense?    @relation(fields: [vehicleExpenseId], references: [id])
+  reversesId       String?            @unique
+  reverses         CashEntry?         @relation("CashReversal", fields: [reversesId], references: [id])
+  reversedBy       CashEntry?         @relation("CashReversal")
+  createdById      String?
+  createdBy        User?              @relation(fields: [createdById], references: [id])
+  createdAt        DateTime           @default(now())
+
+  @@index([boxId, date])
+  @@index([driverId])
 }
 
 // ─── Payroll from app reports ───────────────────────────────────────────────

@@ -1,170 +1,79 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { MONEY_ROLES, requireUser } from "@/lib/auth";
+import { notFound, redirect } from "next/navigation";
+import type { Dict } from "@/i18n";
+import { requireUser } from "@/lib/auth";
+import { fill, fmtNumber, fmtPeriod, plural, sar } from "@/lib/format";
 import { getI18n } from "@/lib/i18n";
-import { D, formatSAR, sum } from "@/lib/money";
-import { Badge, Button, Card, LinkButton, Notice, Stat, Table, statusTone } from "@/components/ui";
-import { Flash } from "@/components/flash";
-import { cancelRunAction, linkRiderAction, postRunAction, recalculateAction } from "../actions";
+import { loadRun } from "@/lib/payroll/view";
+import { Avatar } from "@/components/avatar";
+import { CheckCircleIcon, FilesIcon, WarningIcon } from "@/components/icons";
+import { LinkIds, RunButtons } from "@/components/payroll/forms";
+import { Money } from "@/components/riyal";
+import { Chip, PageHead, Section } from "@/components/ui";
 
-type Check = { name: string; report: number; ours: number; ok: boolean };
-type Ded = { penalties: Record<string, number>; cashHeld: number; carRent: number; carRentDays: number; carRentSource?: string; supervisor: number; loans: { loanId: string; amount: number }[] };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getI18n()).t.payroll.title };
+}
 
-const n2 = (v: number | undefined | null) => (v == null ? "—" : Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+/** The stored notes are fixed English sentences. Here they are said in the language of the reader. */
+function note(w: string, t: Dict): string {
+  const n = t.payroll.warn;
+  const to = (re: RegExp, text: string) => { const m = w.match(re); return m ? fill(text, { a: m[1], b: m[2], c: m[3] }) : null; };
+  return to(/^Basic pay (\S+) does not equal (\S+) orders × (\S+)\.$/, n.basic) ?? to(/^Rate per order is (\S+) but .* is (\S+)\.$/, n.rate) ?? to(/^Distance pay works out to (\S+) SAR per km, expected (\S+)\.$/, n.km)
+    ?? to(/^Car rent charged for (\S+) days but the rider worked (\S+) days\.$/, n.rent) ?? (/^Net pay is negative/.test(w) ? n.negative : /not linked/.test(w) ? n.noDriver : /different company/.test(w) ? n.otherCompany : w);
+}
 
-export default async function RunPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
+export default async function RunPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
-  const { t, label, locale } = await getI18n();
-  const { id } = await params;
-  const sp = await searchParams;
-  const run = await db.payrollRun.findFirst({
-    where: { id, company: { organizationId: user.organizationId } },
-    include: {
-      company: true,
-      platform: true,
-      importBatch: { include: { file: { select: { id: true, originalName: true } } } },
-      lines: { include: { driver: { select: { id: true, fullNameEn: true } } }, orderBy: { net: "asc" } },
-    },
-  });
-  if (!run) notFound();
-  const canMoney = MONEY_ROLES.includes(user.role);
-  const totals = (run.totals ?? {}) as { checks?: Check[]; problems?: string[] };
-  const checks = totals.checks ?? [];
-  const unlinked = run.lines.filter((l) => !l.driverId);
-  const linkedIds = new Set(run.lines.map((l) => l.driverId).filter(Boolean));
-  const drivers = unlinked.length
-    ? await db.driver.findMany({
-        where: { company: { organizationId: user.organizationId }, id: { notIn: [...linkedIds] as string[] } },
-        select: { id: true, fullNameEn: true, iqamaLast4: true, company: { select: { code: true } } },
-        orderBy: { fullNameEn: "asc" },
-      })
-    : [];
-  const gross = sum(run.lines.map((l) => l.grossEarnings));
-  const ded = sum(run.lines.map((l) => l.totalDeductions));
-  const net = sum(run.lines.map((l) => l.net));
-  const negatives = run.lines.filter((l) => D(l.net).lt(0));
-  const withWarnings = run.lines.filter((l) => ((l.warnings as string[] | null) ?? []).length > 0).length;
-  const editable = run.status === "DRAFT" || run.status === "APPROVED";
-
+  if (!user.can("payroll.edit") && !user.can("money.view")) redirect("/?denied=1");
+  const [{ t, locale }, r] = await Promise.all([getI18n(), params.then((x) => loadRun(user, x.id))]);
+  if (!r) notFound();
+  const p = t.payroll;
+  const edit = user.can("payroll.edit");
+  const unlinked = r.lines.filter((l) => !l.driver);
+  const below = r.lines.filter((l) => l.net < 0);
+  const col = (v: number) => (v ? <Money value={-v} /> : <span className="text-ink-3">–</span>);
   return (
-    <div className="space-y-6">
-      <Flash ok={sp.ok} error={sp.error} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">{run.platform.name} · <span className="num">{run.period}</span> · {run.company.code}</h1>
-          <div className="mt-1 flex items-center gap-2 text-sm text-slate-600">
-            <Badge className={statusTone[run.status]}>{label(run.status)}</Badge>
-            {run.importBatch?.file && <a className="text-teal-700 underline" href={`/files/${run.importBatch.file.id}`}>{run.importBatch.file.originalName}</a>}
-          </div>
-        </div>
-        <LinkButton href="/payroll">{t.back}</LinkButton>
+    <>
+      <PageHead title={fmtPeriod(r.period, locale)} sub={<span className="flex flex-wrap items-center gap-2">{locale === "ar" && r.company.nameAr ? r.company.nameAr : r.company.nameEn}<Chip tone={r.status === "POSTED" ? "good" : r.status === "DRAFT" ? "warn" : "plain"}>{t.labels.payroll[r.status]}</Chip></span>}>
+        {r.fileId ? <a href={`/files/${r.fileId}?download=1`} className="btn btn-quiet"><FilesIcon size={19} weight="duotone" />{p.source}</a> : null}
+        {edit ? <RunButtons run={{ id: r.id, period: r.period, status: r.status, drivers: r.lines.length, unlinked: unlinked.length }} /> : null}
+      </PageHead>
+      <div className="grid grid-cols-1 gap-5">
+        {edit && r.status === "DRAFT" && unlinked.length ? <Section title={plural(p.unlinked, unlinked.length, locale)}><p className="-mt-2 mb-4 text-ink-2">{p.linkText}</p><LinkIds runId={r.id} ids={unlinked.map((l) => l.externalId)} /></Section> : null}
+        {r.checks.length ? (
+          <Section title={p.checks}>
+            <p className={`-mt-1 mb-3 flex items-center gap-2 font-[560] ${r.ok ? "text-good" : "text-warn"}`}>{r.ok ? <CheckCircleIcon size={19} weight="fill" /> : <WarningIcon size={19} weight="fill" />}{r.ok ? p.allMatch : p.someDiffer}</p>
+            <div className="overflow-x-auto"><table className="table">
+              <thead><tr><th>{p.checkItem}</th><th className="!text-end">{p.checkApp}</th><th className="!text-end">{p.checkOurs}</th><th /></tr></thead>
+              <tbody>{r.checks.map((c) => <tr key={c.name}><td>{c.name}</td>{[c.report, c.ours].map((v, i) => <td key={i} className="text-end">{/orders/i.test(c.name) ? <span className="tnum">{fmtNumber(v)}</span> : <Money value={v} />}</td>)}<td className="w-10">{c.ok ? <CheckCircleIcon size={19} weight="fill" className="text-good-mark" /> : <WarningIcon size={19} weight="fill" className="text-warn-mark" />}</td></tr>)}</tbody>
+            </table></div>
+          </Section>
+        ) : null}
+        <Section title={p.lines}>
+          {below.length ? <p className="-mt-1 mb-3 rounded-2xl bg-warn-soft px-4 py-3 text-warn">{plural(p.negative, below.length, locale, { amount: sar(Math.abs(below.reduce((a, l) => a + l.net, 0)), locale) })}</p> : null}
+          <div className="-mx-2 overflow-x-auto px-2"><table className="table min-w-[980px]">
+            <thead><tr><th>{t.docs.kinds.drivers}</th>{[p.orders, p.daysWorked, p.km, p.earned, p.penalties, p.cashHeld, p.carRent, p.loans, p.fines, p.net].map((h) => <th key={h} className="!text-end">{h}</th>)}</tr></thead>
+            <tbody>
+              {r.lines.map((l) => (
+                <tr key={l.id}>
+                  <td className="min-w-[230px]">
+                    <span className="flex items-center gap-3">
+                      <Avatar name={l.driver?.name ?? "?"} photoId={l.driver?.photoId} size={36} />
+                      <span className="leading-snug">{l.driver ? <Link className="font-[600] hover:underline" href={`/drivers/${l.driver.id}?tab=money`}>{locale === "ar" && l.driver.nameAr ? l.driver.nameAr : l.driver.name}</Link> : <span className="font-[600] text-warn">{p.noDriver}</span>}<span className="num block text-[13px] text-ink-3">{l.externalId}</span></span>
+                    </span>
+                    {l.warnings.map((w) => <span key={w} className="mt-1 block text-[13px] text-warn">{note(w, t)}</span>)}
+                  </td>
+                  <td className="tnum text-end">{fmtNumber(l.orders)}</td><td className="tnum text-end">{l.days ?? "–"}</td><td className="tnum text-end">{l.km === null ? "–" : fmtNumber(l.km)}</td>
+                  <td className="text-end"><Money value={l.gross} /></td><td className="text-end">{col(l.penalties)}</td><td className="text-end">{col(l.cash)}</td><td className="text-end">{col(l.rent)}</td><td className="text-end">{col(l.loans)}</td><td className="text-end">{col(l.fines)}</td>
+                  <td className="text-end"><Money value={l.net} className={`font-[680] ${l.net < 0 ? "text-bad" : ""}`} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table></div>
+        </Section>
       </div>
-
-      <div className="grid gap-4 sm:grid-cols-4">
-        <Stat label={t.drivers} value={run.lines.length} />
-        <Stat label={t.gross} value={formatSAR(gross, locale)} />
-        <Stat label={t.deductions} value={formatSAR(ded, locale)} tone="amber" />
-        <Stat label={t.net} value={formatSAR(net, locale)} tone={net.lt(0) ? "red" : "emerald"} />
-      </div>
-
-      {run.reconciled ? (
-        <Notice tone="emerald">Every total in this file matches HungerStation&apos;s own company totals.</Notice>
-      ) : (
-        <Notice tone="red">Some totals do not match HungerStation&apos;s company totals. Check the rows marked below before posting.</Notice>
-      )}
-      {negatives.length > 0 && (
-        <Notice tone="amber">{negatives.length} drivers have negative pay this month (total {formatSAR(sum(negatives.map((l) => l.net)), locale)}). When posted, this is carried forward as money they owe.</Notice>
-      )}
-      {totals.problems?.length ? <Notice tone="amber">{totals.problems.join(" · ")}</Notice> : null}
-
-      {unlinked.length > 0 && editable && canMoney && (
-        <Card title={`${t.unknownRider} (${unlinked.length})`}>
-          <div className="space-y-3">
-            {unlinked.map((l) => (
-              <form key={l.id} action={linkRiderAction} className="flex flex-wrap items-center gap-3">
-                <input type="hidden" name="runId" value={run.id} />
-                <input type="hidden" name="externalId" value={l.externalId} />
-                <span className="num w-40 font-medium">{l.externalId}</span>
-                <span className="num w-32 text-sm text-slate-600">{t.net}: {formatSAR(l.net, locale)}</span>
-                <select name="driverId" required className="min-w-72 rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                  <option value="">Choose the driver…</option>
-                  {drivers.map((d) => <option key={d.id} value={d.id}>{d.fullNameEn}{d.iqamaLast4 ? ` (${d.iqamaLast4})` : ""} · {d.company.code}</option>)}
-                </select>
-                <Button variant="secondary">Link</Button>
-              </form>
-            ))}
-          </div>
-        </Card>
-      )}
-
-      <Card title="Check against HungerStation totals">
-        <Table head={["Item", "HungerStation", "Our calculation", ""]}>
-          {checks.map((c) => (
-            <tr key={c.name} className={c.ok ? "" : "bg-red-50"}>
-              <td className="px-3 py-2">{c.name}</td>
-              <td className="px-3 py-2 num">{n2(c.report)}</td>
-              <td className="px-3 py-2 num">{n2(c.ours)}</td>
-              <td className="px-3 py-2">{c.ok ? <span className="text-emerald-700">✓</span> : <span className="font-medium text-red-700">✗ {n2(c.ours - c.report)}</span>}</td>
-            </tr>
-          ))}
-        </Table>
-      </Card>
-
-      <Card title={`${t.drivers} (${withWarnings} with ${t.warnings.toLowerCase()})`}>
-        <Table head={[t.name, t.externalId, "Orders", "Days", "Km", t.gross, "Penalties", "Cash held", "Car rent", "Loans", t.net, t.warnings]}>
-          {run.lines.map((l) => {
-            const m = l.metrics as Record<string, number | boolean | string | null>;
-            const d = l.deductions as Ded;
-            const pen = Object.values(d.penalties ?? {}).reduce((a, v) => a + v, 0);
-            const loans = (d.loans ?? []).reduce((a, v) => a + v.amount, 0);
-            const w = (l.warnings as string[] | null) ?? [];
-            return (
-              <tr key={l.id} className="align-top">
-                <td className="px-3 py-2">{l.driver ? <Link className="font-medium text-teal-800 hover:underline" href={`/drivers/${l.driver.id}?tab=payroll`}>{l.driver.fullNameEn}</Link> : <span className="text-amber-700">{t.unknownRider}</span>}</td>
-                <td className="px-3 py-2 num text-xs">{l.externalId}{m.isActive === false ? <Badge className="ms-1 bg-slate-100 text-slate-600">inactive</Badge> : null}</td>
-                <td className="px-3 py-2 num">{String(m.completedOrders ?? "—")}</td>
-                <td className="px-3 py-2 num">{String(m.workingDays ?? "—")}</td>
-                <td className="px-3 py-2 num">{m.distanceKm != null ? n2(Number(m.distanceKm)) : "—"}</td>
-                <td className="px-3 py-2 num">{n2(Number(l.grossEarnings))}</td>
-                <td className="px-3 py-2 num text-red-700">{pen ? n2(pen) : "—"}</td>
-                <td className="px-3 py-2 num">{d.cashHeld ? n2(d.cashHeld) : "—"}</td>
-                <td className="px-3 py-2 num">{d.carRent ? <>{n2(d.carRent)}<div className="text-xs text-slate-500">{d.carRentDays} days{d.carRentSource ? ` · ${d.carRentSource}` : ""}</div></> : "—"}</td>
-                <td className="px-3 py-2 num">{loans ? n2(loans) : "—"}</td>
-                <td className={`px-3 py-2 num font-semibold ${D(l.net).lt(0) ? "text-red-700" : "text-emerald-700"}`}>{n2(Number(l.net))}</td>
-                <td className="max-w-72 px-3 py-2 text-xs text-amber-800">{w.map((x) => <div key={x}>• {x}</div>)}</td>
-              </tr>
-            );
-          })}
-        </Table>
-      </Card>
-
-      {canMoney && editable && (
-        <Card title="Approve">
-          <div className="flex flex-wrap items-center gap-3">
-            <form action={recalculateAction}>
-              <input type="hidden" name="runId" value={run.id} />
-              <Button variant="secondary">Recalculate (after linking riders, cars or loans)</Button>
-            </form>
-            <form action={postRunAction}>
-              <input type="hidden" name="runId" value={run.id} />
-              <Button>{t.approveAndPost}</Button>
-            </form>
-          </div>
-          {unlinked.length > 0 && <p className="mt-2 text-sm text-amber-800">Link all riders before posting.</p>}
-        </Card>
-      )}
-      {canMoney && run.status !== "CANCELLED" && (
-        <details className="rounded-xl border border-red-200 bg-white p-4">
-          <summary className="cursor-pointer text-sm font-medium text-red-700">Cancel this run</summary>
-          <form action={cancelRunAction} className="mt-3 flex flex-wrap items-center gap-3">
-            <input type="hidden" name="runId" value={run.id} />
-            <p className="text-sm text-slate-700">{run.status === "POSTED" ? "Every entry this run posted will be reversed. Nothing is deleted." : "The draft will be closed. You can import the file again."} Type CANCEL to confirm.</p>
-            <input name="confirm" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            <Button variant="danger">{t.cancel}</Button>
-          </form>
-        </details>
-      )}
-    </div>
+    </>
   );
 }

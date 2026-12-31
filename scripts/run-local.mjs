@@ -4,14 +4,15 @@
  *
  *   Windows: double-click start-windows.bat
  *   Any OS:  npm run local
+ *   Sample company with made-up data: start-demo-windows.bat, or npm run local -- --demo
  *
  * First run: creates .env, starts a private PostgreSQL database inside ./local-data (no install, no admin
  * rights), creates the tables and the owner login, asks for the rider documents folder to import, builds the
  * app, then opens http://localhost:3000. Later runs just start the database and the app.
  */
 import { spawn, spawnSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash, randomBytes } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { stdin, stdout } from "node:process";
 import readline from "node:readline/promises";
@@ -23,6 +24,7 @@ const ENV_FILE = path.join(ROOT, ".env");
 const DB_PORT = 5433; // not 5432, so it never clashes with a PostgreSQL the computer may already have
 const APP_PORT = Number(process.env.PORT ?? 3000);
 const isWin = process.platform === "win32";
+const DEMO = process.argv.includes("--demo");
 
 const say = (msg = "") => console.log(msg);
 const step = (msg) => say(`\n=== ${msg}`);
@@ -57,6 +59,17 @@ function run(cmd, args, env) {
   if (r.status !== 0) throw new Error(`"${cmd} ${args.join(" ")}" failed. Scroll up for the error.`);
 }
 
+/** Changes when any file of the app changes, so an update is built again and an unchanged app starts at once. */
+function sourceHash() {
+  const h = createHash("sha1");
+  const walk = (p) => {
+    if (statSync(p).isDirectory()) for (const f of readdirSync(p).sort()) walk(path.join(p, f));
+    else h.update(path.relative(ROOT, p)).update(readFileSync(p));
+  };
+  for (const f of ["src", "prisma/schema.prisma", "next.config.ts", "package-lock.json"]) if (existsSync(path.join(ROOT, f))) walk(path.join(ROOT, f));
+  return h.digest("hex");
+}
+
 const marker = (name) => path.join(DATA, `.${name}-done`);
 const done = (name) => existsSync(marker(name));
 const markDone = (name) => writeFileSync(marker(name), new Date().toISOString());
@@ -70,10 +83,12 @@ async function startDatabase() {
     await pg.initialise();
   }
   await pg.start();
-  try {
-    await pg.createDatabase("erp");
-  } catch {
-    // already exists
+  for (const name of ["erp", "erp_demo"]) {
+    try {
+      await pg.createDatabase(name);
+    } catch {
+      // already exists
+    }
   }
   return pg;
 }
@@ -99,6 +114,10 @@ function openBrowser(url) {
 async function main() {
   mkdirSync(DATA, { recursive: true });
   const env = ensureEnv();
+  if (DEMO) {
+    if (env.LOCAL_DB !== "embedded") throw new Error("The sample company needs the private database. Remove .env and start again.");
+    Object.assign(env, { DATABASE_URL: `postgresql://erp:erp@localhost:${DB_PORT}/erp_demo?schema=public`, STORAGE_DIR: "./storage-demo", DEMO_MODE: "1", SEED_OWNER_EMAIL: "manager@rimal.example", SEED_OWNER_PASSWORD: "demo1234" });
+  }
   let pg = null;
   if (env.LOCAL_DB === "embedded") {
     step("Starting the database");
@@ -114,13 +133,19 @@ async function main() {
   step("Preparing the tables");
   run("npx", ["prisma", "migrate", "deploy"], env);
 
-  if (!done("seed")) {
+  if (DEMO) {
+    if (!done("demo")) {
+      step("Filling the sample company with made-up drivers, cars and petty cash");
+      run("npx", ["tsx", "prisma/demo/index.ts"], env);
+      markDone("demo");
+    }
+  } else if (!done("seed")) {
     step("Creating your companies, apps and owner login");
     run("npx", ["tsx", "prisma/seed.ts"], env);
     markDone("seed");
   }
 
-  if (!done("import")) {
+  if (!DEMO && !done("import")) {
     let folder = argValue("folder");
     let report = argValue("hs-report");
     if (!folder && stdin.isTTY) {
@@ -144,9 +169,13 @@ async function main() {
     markDone("import");
   }
 
-  if (!existsSync(path.join(ROOT, ".next", "BUILD_ID")) || process.argv.includes("--rebuild")) {
-    step("Building the app (first run only, takes a minute or two)");
+  const hash = sourceHash();
+  const built = done("build") ? readFileSync(marker("build"), "utf8") : "";
+  if (!existsSync(path.join(ROOT, ".next", "BUILD_ID")) || built !== hash || process.argv.includes("--rebuild")) {
+    step("Building the app (first run and after an update, takes a minute or two)");
+    run("npx", ["prisma", "generate"], env);
     run("npx", ["next", "build"], env);
+    writeFileSync(marker("build"), hash);
   }
 
   step("Starting the app");

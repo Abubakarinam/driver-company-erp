@@ -9,6 +9,23 @@ export const EXPIRING_TYPES: DocumentType[] = [
   "TGA_DRIVER_CARD", "MEDICAL", "INSURANCE", "WORK_CONTRACT",
 ];
 
+export const DOC_TYPES: DocumentType[] = [
+  "IQAMA", "PRIVATE_LICENSE", "LIGHT_TRANSPORT_LICENSE", "LICENSE_UNCLASSIFIED", "TGA_DRIVER_CARD", "PASSPORT",
+  "WORK_CONTRACT", "MEDICAL", "INSURANCE", "PHOTO", "OTHER",
+];
+
+export const LICENCE_TYPES: DocumentType[] = ["PRIVATE_LICENSE", "LIGHT_TRANSPORT_LICENSE", "LICENSE_UNCLASSIFIED"];
+
+/** The papers every driver file should hold, in the order they are shown. Any licence type fills the licence place. */
+export const FILE_SLOTS: { key: string; types: DocumentType[]; required: boolean }[] = [
+  { key: "IQAMA", types: ["IQAMA"], required: true },
+  { key: "LICENCE", types: LICENCE_TYPES, required: true },
+  { key: "TGA_DRIVER_CARD", types: ["TGA_DRIVER_CARD"], required: true },
+  { key: "PASSPORT", types: ["PASSPORT"], required: false },
+  { key: "WORK_CONTRACT", types: ["WORK_CONTRACT"], required: false },
+  { key: "MEDICAL", types: ["MEDICAL"], required: false },
+];
+
 export const SOON_DAYS = 60;
 
 export function expiryState(type: DocumentType, expiry: Date | null, today: Date = todayUTC()): ExpiryState {
@@ -20,10 +37,12 @@ export function expiryState(type: DocumentType, expiry: Date | null, today: Date
   return "valid";
 }
 
-export const expiryBadge: Record<ExpiryState, string> = {
-  expired: "bg-red-100 text-red-800",
-  soon: "bg-amber-100 text-amber-800",
-  valid: "bg-emerald-100 text-emerald-800",
-  missing: "bg-slate-200 text-slate-700",
-  not_applicable: "bg-slate-100 text-slate-500",
-};
+export type SlotState = ExpiryState | "absent";
+
+/** State of each place in a driver's file, for the small health bar and the profile. */
+export function fileHealth(docs: { type: DocumentType; expiryDate: Date | null }[], today: Date = todayUTC()) {
+  return FILE_SLOTS.map((slot) => {
+    const doc = docs.find((d) => slot.types.includes(d.type));
+    return { key: slot.key, required: slot.required, state: (doc ? expiryState(doc.type, doc.expiryDate, today) : "absent") as SlotState };
+  });
+}

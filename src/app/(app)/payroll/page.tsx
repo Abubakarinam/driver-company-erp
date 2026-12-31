@@ -1,65 +1,49 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { requireUser } from "@/lib/auth";
+import { dayInRiyadh } from "@/lib/dates";
 import { db } from "@/lib/db";
-import { MONEY_ROLES, requireUser } from "@/lib/auth";
+import { fmtPeriod, plural } from "@/lib/format";
 import { getI18n } from "@/lib/i18n";
-import { D, formatSAR, sum } from "@/lib/money";
-import { Badge, Button, Card, Field, Select, Table, statusTone } from "@/components/ui";
-import { Flash } from "@/components/flash";
-import { importReportAction } from "./actions";
+import { loadRuns, loadUnpaid } from "@/lib/payroll/view";
+import { CheckCircleIcon, MoneyWavyIcon, WarningIcon } from "@/components/icons";
+import { ImportButton, PayList } from "@/components/payroll/forms";
+import { Money } from "@/components/riyal";
+import { Chip, Empty, PageHead, Section, type Tone } from "@/components/ui";
 
-export default async function PayrollPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getI18n()).t.payroll.title };
+}
+
+const TONE: Record<string, Tone> = { DRAFT: "warn", APPROVED: "brand", POSTED: "good", CANCELLED: "plain" };
+
+export default async function PayrollPage() {
   const user = await requireUser();
-  const { t, label, locale } = await getI18n();
-  const sp = await searchParams;
-  const [runs, companies] = await Promise.all([
-    db.payrollRun.findMany({
-      where: { company: { organizationId: user.organizationId } },
-      include: { company: { select: { code: true } }, platform: { select: { name: true } }, lines: { select: { net: true, grossEarnings: true, driverId: true } } },
-      orderBy: [{ period: "desc" }, { createdAt: "desc" }],
-    }),
-    db.company.findMany({ where: { organizationId: user.organizationId }, orderBy: { code: "asc" } }),
-  ]);
-
+  if (!user.can("payroll.edit") && !user.can("money.view")) redirect("/?denied=1");
+  const [{ t, locale }, runs, unpaid, companies] = await Promise.all([getI18n(), loadRuns(user), loadUnpaid(user), db.company.findMany({ where: { organizationId: user.organizationId }, orderBy: { code: "asc" } })]);
+  const p = t.payroll;
+  const pick = companies.map((c) => ({ id: c.id, name: locale === "ar" && c.nameAr ? c.nameAr : c.nameEn }));
   return (
-    <div className="space-y-6">
-      <Flash ok={sp.ok} error={sp.error} />
-      <h1 className="text-2xl font-semibold">{t.payroll}</h1>
-
-      {MONEY_ROLES.includes(user.role) && (
-        <form action={importReportAction}>
-          <Card title={`${t.importReport}: HungerStation`} actions={<Button>{t.uploadFile}</Button>}>
-            <div className="grid gap-4 md:grid-cols-3">
-              <Select label={t.company} name="companyId" required options={companies.map((c) => ({ value: c.id, label: `${c.code} · ${c.nameEn}` }))} />
-              <label className="block">
-                <span className="mb-1 block text-xs font-medium text-slate-600">HungerStation salary file (.xlsx)</span>
-                <input type="file" name="file" accept=".xlsx" required className="block w-full text-sm" />
-              </label>
-              <Field label={t.period} name="period" type="month" hint="Leave empty to read it from the file" />
-            </div>
-            <p className="mt-3 text-xs text-slate-500">The file is checked against HungerStation&apos;s own totals before anything is posted. Driver balances change only when you approve.</p>
-          </Card>
-        </form>
-      )}
-
-      <Card title={t.runs}>
-        <Table head={[t.period, t.company, t.platform, t.drivers, t.gross, t.net, t.reconciled, t.status]} empty={t.none}>
-          {runs.map((r) => {
-            const unlinked = r.lines.filter((l) => !l.driverId).length;
-            return (
-              <tr key={r.id} className="hover:bg-slate-50">
-                <td className="px-3 py-2"><Link href={`/payroll/${r.id}`} className="num font-medium text-teal-800 hover:underline">{r.period}</Link></td>
-                <td className="px-3 py-2">{r.company.code}</td>
-                <td className="px-3 py-2">{r.platform.name}</td>
-                <td className="px-3 py-2 num">{r.lines.length}{unlinked ? <span className="text-xs text-amber-700"> ({unlinked} unlinked)</span> : null}</td>
-                <td className="px-3 py-2 num">{formatSAR(sum(r.lines.map((l) => l.grossEarnings)), locale)}</td>
-                <td className="px-3 py-2 num">{formatSAR(sum(r.lines.map((l) => D(l.net))), locale)}</td>
-                <td className="px-3 py-2">{r.reconciled ? <Badge className="bg-emerald-100 text-emerald-800">{t.reconciled}</Badge> : <Badge className="bg-red-100 text-red-800">{t.notReconciled}</Badge>}</td>
-                <td className="px-3 py-2"><Badge className={statusTone[r.status]}>{label(r.status)}</Badge></td>
-              </tr>
-            );
-          })}
-        </Table>
-      </Card>
-    </div>
+    <>
+      <PageHead title={p.title} sub={p.sub}>{user.can("payroll.edit") && runs.length ? <ImportButton companies={pick} /> : null}</PageHead>
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_430px]">
+        <div className="grid grid-cols-1 gap-4">
+          {runs.length ? runs.map((r) => (
+            <Link key={r.id} href={`/payroll/${r.id}`} className={`card block p-6 transition-transform hover:-translate-y-0.5 max-md:p-5 ${r.status === "CANCELLED" ? "opacity-60" : ""}`}>
+              <span className="flex flex-wrap items-center gap-2.5"><span className="display me-1 text-[23px]">{fmtPeriod(r.period, locale)}</span><Chip>{r.company}</Chip><Chip tone={TONE[r.status]}>{t.labels.payroll[r.status]}</Chip>{r.unlinked ? <Chip tone="warn">{plural(p.unlinked, r.unlinked, locale)}</Chip> : null}</span>
+              <span className="mt-4 flex flex-wrap gap-x-10 gap-y-3">
+                {([[p.earned, r.earned], [p.off, -Math.abs(r.off)], [p.net, r.net]] as const).map(([label, v], i) => <span key={label}><span className="block text-[14px] text-ink-2">{label}</span><Money value={v} className={`font-[680] ${i === 2 ? "text-[23px]" : "text-[19px]"}`} /></span>)}
+              </span>
+              <span className={`mt-4 flex items-center gap-2 border-t border-line pt-3.5 text-[14.5px] ${r.ok ? "text-good" : "text-warn"}`}>{r.ok ? <CheckCircleIcon size={18} weight="fill" /> : <WarningIcon size={18} weight="fill" />}{r.ok ? p.matches : p.matchesNot}<span className="ms-auto text-ink-2">{plural(p.drivers, r.drivers, locale)}</span></span>
+            </Link>
+          )) : <div className="card"><Empty icon={MoneyWavyIcon} title={p.empty} text={p.emptyText}>{user.can("payroll.edit") ? <ImportButton companies={pick} className="btn btn-primary btn-lg" /> : null}</Empty></div>}
+        </div>
+        <Section title={p.toPay} className="xl:sticky xl:top-[92px]">
+          <p className="-mt-2 mb-2 text-ink-2">{unpaid.length ? p.toPayText : p.toPayEmpty}</p>
+          {unpaid.length ? <PayList key={unpaid.map((d) => d.id + d.pay).join()} list={unpaid} today={dayInRiyadh()} canPay={user.can("money.edit")} /> : null}
+        </Section>
+      </div>
+    </>
   );
 }
