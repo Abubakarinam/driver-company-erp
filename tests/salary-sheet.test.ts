@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { driverNumber, readDriverNumber } from "@/lib/driver-number";
 import { checkDecision, checkRows, isOpen, outcome, split, type CheckDriver, type CheckRow } from "@/lib/salary/check";
 import { readMoney, readSalarySheet, sameName } from "@/lib/salary/read";
+import { monthIn } from "@/lib/salary/month";
 import { withNumbers } from "@/lib/salary/write";
 
 const D = (v: number | string) => new Prisma.Decimal(v);
@@ -126,5 +127,11 @@ describe("what is taken from a salary", () => {
     expect([a.pay.toFixed(2), a.owedAfter.toFixed(2)]).toEqual(["2800.00", "950.00"]);
     const b = outcome(D(-347), D(0), D(0), D(1650));
     expect([b.pay.toFixed(2), b.owedAfter.toFixed(2)]).toEqual(["0.00", "1997.00"]);
+  });
+});
+
+describe("the month in a file name", () => {
+  it("is found in the ways companies write it, and never made up", () => {
+    expect(["November 2026 salary (new management) (1).xlsx", "salary_2026-11.xlsx", "Dec-2026.xlsx", "Riders 2026.xlsx", "salary.xlsx"].map(monthIn)).toEqual(["2026-11", "2026-11", "2026-12", null, null]);
   });
 });

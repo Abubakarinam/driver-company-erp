@@ -8,6 +8,7 @@ import { isValidPeriod } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { UserError } from "@/lib/errors";
 import { fill, fmtPeriod, plural } from "@/lib/format";
+import { monthIn } from "@/lib/salary/month";
 import { D } from "@/lib/money";
 import { COLUMN_KEYS, sameName, type Columns } from "@/lib/salary/read";
 import { acceptPoint, approveSheet, cancelSheet, decide, setRowDriver, setSheetColumns, setSheetTotal, skipRow, uploadSalarySheet, type Decision } from "@/lib/salary/service";
@@ -22,6 +23,8 @@ export async function uploadSheetAction(fd: FormData): Promise<Result<{ id: stri
     if (file.size > 15 * 1024 * 1024) throw new UserError("fileTooBig");
     const period = str(fd, "month");
     if (!isValidPeriod(period)) throw new UserError("payrollNoMonth");
+    const named = monthIn(file.name);
+    if (named && named !== period && !flag(fd, "monthOk")) throw new UserError("monthDiffers", { file: fmtPeriod(named, c.locale), period });
     const s = await uploadSalarySheet(who(c), { companyId: str(fd, "companyId"), period, fileName: file.name, bytes: Buffer.from(await file.arrayBuffer()), note: opt(fd, "note") });
     return { message: c.t.salary.done.uploaded, data: { id: s.id } };
   });
