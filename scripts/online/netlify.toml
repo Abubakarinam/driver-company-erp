@@ -5,3 +5,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Without this line a project that is filled by upload is served as plain files, and every page answers 404. No version here, so it stays up to date.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
