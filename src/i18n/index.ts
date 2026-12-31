@@ -6,6 +6,7 @@ import { common } from "./common";
 import { costs } from "./costs";
 import { docs } from "./docs";
 import { drivers } from "./drivers";
+import { driverImport } from "./driver-import";
 import { errors } from "./errors";
 import { carMore } from "./car-more";
 import { hand } from "./handover";
@@ -18,7 +19,7 @@ import { salary } from "./salary";
 import { login, shell } from "./shell";
 import { activity, me, settings, team } from "./team";
 
-const SECTIONS = { common, errors, labels, shell, login, home, drivers, docs, money, cash, cars, payroll, salary, costs, hand, carMore, team, settings, activity, me, print };
+const SECTIONS = { common, errors, labels, shell, login, home, drivers, driverImport, docs, money, cash, cars, payroll, salary, costs, hand, carMore, team, settings, activity, me, print };
 
 type Sections = typeof SECTIONS;
 export type Dict = { [K in keyof Sections]: Sections[K]["en"] };

@@ -46,7 +46,6 @@ export function CheckStep({ s, canEdit }: { s: SheetFile; canEdit: boolean }) {
 
       {rows.length ? (
         <section>
-          <p className="mb-4 text-ink-2">{w.checkText}</p>
           <ul className="card divide-y divide-line overflow-hidden">
             {rows.map((r) => (
               <li key={r.id} className="flex">

@@ -3,10 +3,10 @@
 import { useMemo, useState, useTransition } from "react";
 import { allNewDriversAction, newDriverFromRowAction, rowDriverAction, skipRowAction } from "@/actions/salary";
 import type { SheetFile, SheetRowView } from "@/lib/salary/view";
-import { fill, plural } from "@/lib/format";
+import { fill, norm, plural } from "@/lib/format";
 import { Check, Choice, SheetForm, TextField } from "../form";
 import { useI18n } from "../i18n";
-import { CheckIcon, DotsThreeIcon, HashIcon, MagnifyingGlassIcon, ProhibitIcon, UserPlusIcon, UsersThreeIcon } from "../icons";
+import { CheckIcon, DotsThreeIcon, FileXlsIcon, HashIcon, MagnifyingGlassIcon, ProhibitIcon, UserPlusIcon, UsersThreeIcon } from "../icons";
 import { Menu, MenuItem } from "../menu";
 import { Picker } from "../picker";
 import { driverItem } from "../quick/items";
@@ -28,6 +28,13 @@ export function WhoStep({ s, canEdit }: { s: SheetFile; canEdit: boolean }) {
   const open = s.rows.filter((r) => !r.driver && !r.skip);
   const done = s.rows.filter((r) => r.driver || r.skip);
   const sure = open.filter((r) => r.sure);
+  // Rows that look like nobody in the system. Rows with a likely driver or a mistyped number are never added as new people in one press.
+  const strangers = open.filter((r) => r.name && !r.guesses.length && !r.numberText);
+  const people = new Set(strangers.map((r) => norm(r.name!).split(/\s+/).filter(Boolean).sort().join(" "))).size;
+  const many = canEdit ? (sure.length > 1 ? "sure" : strangers.length > 3 ? "new" : null) : null;
+  const [byHand, setByHand] = useState(false);
+  const shown = !many || byHand ? open : open.filter((r) => !(many === "sure" ? sure : strangers).includes(r) && !(many === "sure" && strangers.includes(r)));
+  const byNumber = done.every((r) => r.skip || r.how === "NUMBER");
   const go = (f: () => Promise<{ ok: boolean; message?: string; error?: string }>) => start(async () => { const r = await f(); if (!r.ok) toast(r.error ?? "", true); });
   const set = (rowId: string, driverId: string | null) => go(() => rowDriverAction([{ rowId, driverId }]));
 
@@ -35,13 +42,20 @@ export function WhoStep({ s, canEdit }: { s: SheetFile; canEdit: boolean }) {
     <div className="grid gap-6">
       {open.length ? (
         <section>
-          <div className="mb-4 flex flex-wrap items-center gap-3">
-            <p className="min-w-[260px] flex-1 text-ink-2">{w.whoText}</p>
-            {canEdit && sure.length > 1 ? <button type="button" disabled={busy} title={w.allSureText} className="btn btn-primary" onClick={() => go(() => rowDriverAction(sure.map((r) => ({ rowId: r.id, driverId: r.guesses[0].id }))))}><CheckIcon size={18} weight="bold" />{plural(w.allSure, sure.length, locale)}</button> : null}
-            {canEdit && open.length > 3 ? <button type="button" className="btn btn-plain" onClick={() => setAll(true)}><UsersThreeIcon size={20} weight="duotone" />{plural(w.allNew, open.length, locale)}</button> : null}
-          </div>
-          <ul className="card divide-y divide-line overflow-hidden">
-            {open.map((r) => (
+          {many ? (
+            <div className="mb-5 rounded-card bg-brand-soft p-7 max-md:p-5">
+              <h3 className="head text-[21px]">{plural(many === "sure" ? w.sureTitle : w.newOnesTitle, many === "sure" ? sure.length : people, locale)}</h3>
+              <p className="mt-1.5 max-w-[68ch] text-ink-2">{many === "sure" ? w.sureText : w.newOnesText}</p>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                {many === "sure"
+                  ? <button type="button" disabled={busy} className="btn btn-primary btn-lg" onClick={() => go(() => rowDriverAction(sure.map((r) => ({ rowId: r.id, driverId: r.guesses[0].id }))))}><CheckIcon size={20} weight="bold" />{plural(w.allSure, sure.length, locale)}</button>
+                  : <button type="button" className="btn btn-primary btn-lg" onClick={() => setAll(true)}><UsersThreeIcon size={23} weight="fill" />{plural(w.allNew, people, locale)}</button>}
+                <button type="button" aria-expanded={byHand} className="btn btn-quiet" onClick={() => setByHand((v) => !v)}>{byHand ? w.hideRows : w.byHand}</button>
+              </div>
+            </div>
+          ) : null}
+          {shown.length ? <ul className="card divide-y divide-line overflow-hidden">
+            {shown.map((r) => (
               <li key={r.id} className="flex">
                 <RowHead n={r.rowNo} />
                 <div className="grid min-w-0 flex-1 items-center gap-x-6 gap-y-3 px-5 py-4 lg:grid-cols-[minmax(0,1fr)_110px_minmax(0,2.2fr)]">
@@ -67,9 +81,14 @@ export function WhoStep({ s, canEdit }: { s: SheetFile; canEdit: boolean }) {
                 </div>
               </li>
             ))}
-          </ul>
+          </ul> : null}
         </section>
-      ) : <p className="flex items-center gap-2.5 rounded-2xl bg-good-soft px-5 py-4 font-[620] text-good"><CheckIcon size={20} weight="bold" />{w.whoDone}</p>}
+      ) : (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-card bg-good-soft px-6 py-5">
+          <div className="min-w-[260px] flex-1"><p className="flex items-center gap-2.5 font-[640] text-good"><CheckIcon size={20} weight="bold" />{w.whoDone}</p>{byNumber ? null : <p className="mt-1 max-w-[70ch] text-ink-2">{w.whoKeep}</p>}</div>
+          {byNumber ? null : <a href={`/salary-file?kind=numbers&id=${s.id}`} className="btn btn-plain"><FileXlsIcon size={20} weight="duotone" />{w.withNumbers}</a>}
+        </div>
+      )}
 
       {done.length ? (
         <ul className="card divide-y divide-line overflow-hidden">
@@ -89,7 +108,7 @@ export function WhoStep({ s, canEdit }: { s: SheetFile; canEdit: boolean }) {
 
       {pick ? <Choose key={`p${pick.r.id}`} r={pick.r} open={pick.on} onClose={() => setPick({ ...pick, on: false })} /> : null}
       {fresh ? <Fresh key={`f${fresh.r.id}`} r={fresh.r} open={fresh.on} onClose={() => setFresh({ ...fresh, on: false })} /> : null}
-      <SheetForm box open={all} onClose={() => setAll(false)} title={w.allNewTitle} sub={w.allNewText} action={allNewDriversAction} submit={plural(w.allNew, open.length, locale)}><input type="hidden" name="id" value={s.id} /></SheetForm>
+      <SheetForm box open={all} onClose={() => setAll(false)} title={w.allNewTitle} sub={w.allNewText} action={allNewDriversAction} submit={plural(w.allNew, people, locale)}><input type="hidden" name="id" value={s.id} /><input type="hidden" name="rows" value={strangers.map((r) => r.id).join()} /></SheetForm>
     </div>
   );
 }

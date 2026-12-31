@@ -23,7 +23,6 @@ export function ApproveStep({ s, open, canApprove }: { s: SheetFile; open: boole
   return (
     <section className="card grid gap-x-12 gap-y-6 p-7 max-md:p-5 lg:grid-cols-2">
       <div>
-        <p className="mb-3 text-ink-2">{w.approveText}</p>
         <dl>{line(w.sumNet, x.net)}{line(w.sumTake, -x.take)}{x.below ? line(w.sumBelow, s.lines.filter((l) => l.net < 0).reduce((a, l) => a - l.net, 0)) : null}{line(w.sumPay, x.pay, true)}</dl>
       </div>
       <div className="grid content-between gap-6">

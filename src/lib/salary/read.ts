@@ -52,12 +52,12 @@ const NAMES: Record<keyof Columns, RegExp[]> = {
 /** The columns that make up the Net in this kind of sheet. Used only to point out a row that does not add up. */
 const PARTS = [/^deduction$/, /^food/, /^basic/, /^extra orders/, /^less orders/, /^experience incentive deduction/, /^invalid per order/, /^advance/, /^vehicle rent/, /^hr /, /^traffic/, /^bonus/, /^old adj/, /^protection/];
 
-const clean = (s: string) => s.replace(/[\u200e\u200f\u2066-\u2069\u00a0]/g, " ").replace(/\s+/g, " ").trim();
-const key = (s: string) => norm(clean(s));
+export const clean = (s: string) => s.replace(/[\u200e\u200f\u2066-\u2069\u00a0]/g, " ").replace(/\s+/g, " ").trim();
+export const key = (s: string) => norm(clean(s));
 
 type Raw = { kind: "empty" } | { kind: "number"; n: number } | { kind: "text"; s: string } | { kind: "date"; d: Date } | { kind: "error"; s: string };
 
-function raw(v: ExcelJS.CellValue): Raw {
+export function raw(v: ExcelJS.CellValue): Raw {
   if (v === null || v === undefined || v === "") return { kind: "empty" };
   if (typeof v === "number") return { kind: "number", n: v };
   if (v instanceof Date) return { kind: "date", d: v };
@@ -75,7 +75,7 @@ function raw(v: ExcelJS.CellValue): Raw {
 /** The shortest text that means exactly the same number, without 1e+21 shapes. */
 const plain = (n: number) => D(String(n)).toFixed();
 
-function shown(v: ExcelJS.CellValue): string {
+export function shown(v: ExcelJS.CellValue): string {
   const r = raw(v);
   return r.kind === "empty" ? "" : r.kind === "number" ? plain(Math.abs(n8(r.n) - r.n) < 1e-7 ? n8(r.n) : r.n) : r.kind === "date" ? r.d.toISOString().slice(0, 10) : r.s;
 }
@@ -120,7 +120,7 @@ function findColumns(headers: Heading[]): Columns {
 }
 
 export class SheetError extends Error {
-  constructor(public why: "file" | "heading" | "empty") { super(why); }
+  constructor(public why: "file" | "heading" | "empty" | "salary") { super(why); }
 }
 
 export async function openWorkbook(bytes: Buffer) {

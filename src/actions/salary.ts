@@ -92,7 +92,7 @@ async function createDriver(c: Context, x: { companyId: string; name: string; ki
 /** First month only: everybody who is not known yet becomes a driver. The same name is taken as the same person, and is checked in the next step. */
 export async function allNewDriversAction(fd: FormData): Promise<Result> {
   return run("payroll.edit", async (c) => {
-    const sheet = await db.salarySheet.findFirst({ where: { id: str(fd, "id"), organizationId: c.actor.organizationId, status: "DRAFT" }, include: { rows: { where: { driverId: null, skip: false }, orderBy: { rowNo: "asc" } } } });
+    const sheet = await db.salarySheet.findFirst({ where: { id: str(fd, "id"), organizationId: c.actor.organizationId, status: "DRAFT" }, include: { rows: { where: { driverId: null, skip: false, id: { in: str(fd, "rows")?.split(",") ?? [] } }, orderBy: { rowNo: "asc" } } } });
     if (!sheet) throw new UserError("payrollOnlyDraft");
     const people: { name: string; kind: DriverKind; rows: string[] }[] = [];
     for (const r of sheet.rows) {

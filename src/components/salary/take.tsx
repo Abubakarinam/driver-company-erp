@@ -32,7 +32,6 @@ export function TakeStep({ s, canDecide }: { s: SheetFile; canDecide: boolean })
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center gap-3">
-        <p className="min-w-[260px] flex-1 text-ink-2">{canDecide ? w.takeText : w.takeReadOnly}</p>
         {canDecide && agreed.length ? <button type="button" disabled={busy} className="btn btn-plain" onClick={() => save(agreed.map((l) => ({ driverId: l.driver.id, already: null, take: text(Math.min(c(l.agreed), c(l.owed))) })))}>{w.restAgreed}</button> : null}
         {canDecide && simple.length > 1 ? <button type="button" disabled={busy} className="btn btn-plain" onClick={() => save(simple.map((l) => ({ driverId: l.driver.id, already: null, take: "0" })))}>{plural(w.restNothing, simple.length, locale)}</button> : null}
       </div>

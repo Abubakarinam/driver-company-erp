@@ -17,6 +17,8 @@ See [docs/PRODUCT_PROMPT.md](docs/PRODUCT_PROMPT.md) for the product brief and t
   to take this month. Nothing is added until every row is clear and the totals match the file. The same month can not be added twice.
 - **Driver costs**: transfer to the company, transfer to another company, iqama, work permit, licence, medical, visas and
   anything else, split between company, driver and others. The driver's part is taken at once or over months.
+- **Many drivers at once**: download a ready-made Excel or use an own list, see every row checked (same iqama, same mobile, wrong
+  dates and numbers), then add everybody with one button. Uploading the corrected file again never adds anybody twice.
 - **Joining and leaving**: a checklist for each, with the iqama time left, the other company, papers, things given back and what is still owed.
 - **Drivers**: a badge for each driver and a full file with iqama, driving licence and every other paper (front and back),
   what the driver borrowed and owes, the car, things given, pay and history.

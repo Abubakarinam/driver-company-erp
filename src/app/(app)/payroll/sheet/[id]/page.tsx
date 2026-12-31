@@ -10,7 +10,7 @@ import { RowHead, Who } from "@/components/salary/bits";
 import { CheckStep } from "@/components/salary/check";
 import { TakeStep } from "@/components/salary/take";
 import { WhoStep } from "@/components/salary/who";
-import { BankIcon, CaretLeftIcon, CheckIcon, PrinterIcon } from "@/components/icons";
+import { BankIcon, CaretLeftIcon, CaretRightIcon, CheckIcon, PrinterIcon } from "@/components/icons";
 import { Money } from "@/components/riyal";
 import { Chip, PageHead } from "@/components/ui";
 
@@ -34,7 +34,11 @@ export default async function SheetPage({ params, searchParams }: { params: Prom
     take: s.lines.filter((l) => l.needed && !l.decided).length, approve: 0,
   };
   const waiting = todo.who + todo.check + todo.take > 0;
-  const step = STEPS.find((x) => x === asked) ?? STEPS.find((x) => todo[x] > 0) ?? "approve";
+  // One step after the other: a later step stays closed until the ones before it are finished.
+  const first = STEPS.find((x) => todo[x] > 0) ?? "approve";
+  const reach = (x: (typeof STEPS)[number]) => STEPS.indexOf(x) <= STEPS.indexOf(first);
+  const step = STEPS.find((x) => x === asked && reach(x)) ?? first;
+  const next = todo[step] === 0 ? STEPS[STEPS.indexOf(step) + 1] : undefined;
   const at = (d: string | null) => (d ? fmtMoment(d, locale, true) : "");
   return (
     <>
@@ -51,17 +55,27 @@ export default async function SheetPage({ params, searchParams }: { params: Prom
       {draft ? (
         <>
           <nav aria-label={w.title} className="mb-6 grid grid-cols-4 overflow-hidden rounded-[20px] bg-surface shadow-card max-md:grid-cols-2">
-            {STEPS.map((x) => {
+            {STEPS.map((x, i) => {
               const on = x === step;
-              const ok = x === "approve" ? !waiting : todo[x] === 0;
+              const ok = x !== "approve" && reach(x) && todo[x] === 0;
+              if (!reach(x)) return (
+                <span key={x} aria-disabled className="flex min-h-[74px] items-center gap-3 px-5 py-3 text-ink-3">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-sunken text-[14px] font-[700]"><span className="num">{i + 1}</span></span>
+                  <span className="leading-tight"><span className="block font-[600]">{w.steps[x]}</span><span className="text-[13px]">{w.later}</span></span>
+                </span>
+              );
               return (
                 <Link key={x} href={`/payroll/sheet/${s.id}?step=${x}`} scroll={false} aria-current={on ? "step" : undefined} className={`flex min-h-[74px] items-center gap-3 px-5 py-3 transition-colors ${on ? "bg-ink text-surface" : "hover:bg-raised"}`}>
-                  <span className={`grid size-8 shrink-0 place-items-center rounded-full text-[14px] font-[700] ${ok ? "bg-good-mark text-white" : on ? "bg-surface text-ink" : "bg-warn-soft text-warn"}`}>{ok ? <CheckIcon size={17} weight="bold" /> : <span className="num">{x === "approve" ? "!" : todo[x]}</span>}</span>
-                  <span className="leading-tight"><span className="block font-[640]">{w.steps[x]}</span><span className={`text-[13px] ${on ? "opacity-75" : "text-ink-3"}`}>{ok ? w.ready : x === "approve" ? w.approveWaitShort : plural(w.toDo, todo[x], locale)}</span></span>
+                  <span className={`grid size-8 shrink-0 place-items-center rounded-full text-[14px] font-[700] ${ok ? "bg-good-mark text-white" : on ? "bg-surface text-ink" : "bg-warn-soft text-warn"}`}>{ok ? <CheckIcon size={17} weight="bold" /> : <span className="num">{i + 1}</span>}</span>
+                  <span className="leading-tight"><span className="block font-[640]">{w.steps[x]}</span><span className={`text-[13px] ${on ? "opacity-75" : "text-ink-3"}`}>{ok ? w.ready : x === "approve" ? w.lastStep : plural(w.toDo, todo[x], locale)}</span></span>
                 </Link>
               );
             })}
           </nav>
+          <header className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <div className="max-w-[72ch]"><h2 className="head text-[23px]">{w.ask[step][0]}</h2><p className="mt-1 text-ink-2">{step === "take" && !user.can("salary.decide") ? w.takeReadOnly : w.ask[step][1]}</p></div>
+            {next ? <Link href={`/payroll/sheet/${s.id}?step=${next}`} scroll={false} className="btn btn-primary btn-lg">{fill(w.next, { step: w.steps[next] })}<CaretRightIcon size={17} weight="bold" className="rtl:rotate-180" /></Link> : null}
+          </header>
           {step === "who" ? <WhoStep s={s} canEdit={edit} /> : step === "check" ? <CheckStep s={s} canEdit={edit} /> : step === "take" ? <TakeStep s={s} canDecide={user.can("salary.decide")} /> : <ApproveStep s={s} open={waiting} canApprove={user.can("salary.approve")} />}
         </>
       ) : (

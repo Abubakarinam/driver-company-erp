@@ -55,8 +55,9 @@ export async function blankSheet(title: string, last: { headers: Heading[]; colu
 export async function numberList(rows: BlankRow[]) {
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet("Drivers", { views: [{ state: "frozen", ySplit: 1 }] });
-  ws.addRow(["Driver Number", "Name", "Type", "Courier ID", "Owes now (SAR)"]).eachCell((x) => { x.style = HEAD; });
-  for (const r of rows) ws.addRow([driverNumber(r.number), r.name, r.kind, r.courierId ?? "", r.owes]);
+  const money = rows.some((r) => r.owes !== null);
+  ws.addRow(["Driver Number", "Name", "Type", "Courier ID", ...(money ? ["Owes now (SAR)"] : [])]).eachCell((x) => { x.style = HEAD; });
+  for (const r of rows) ws.addRow([driverNumber(r.number), r.name, r.kind, r.courierId ?? "", ...(money ? [r.owes] : [])]);
   [16, 34, 14, 24, 16].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
   return Buffer.from(await wb.xlsx.writeBuffer());
 }
