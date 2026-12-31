@@ -12,7 +12,7 @@
  */
 import { spawn, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { stdin, stdout } from "node:process";
 import readline from "node:readline/promises";
@@ -74,22 +74,43 @@ const marker = (name) => path.join(DATA, `.${name}-done`);
 const done = (name) => existsSync(marker(name));
 const markDone = (name) => writeFileSync(marker(name), new Date().toISOString());
 
+let database = null;
+
+/**
+ * Windows makes databases in the encoding of the computer, which has no Arabic letters, so UTF-8 is asked for by name.
+ * A database of the wrong kind is replaced only when it is empty or holds the made-up sample company.
+ */
+async function ensureDatabase(pg, name) {
+  const admin = pg.getPgClient();
+  await admin.connect();
+  try {
+    const { rows } = await admin.query("SELECT pg_encoding_to_char(encoding) AS encoding FROM pg_database WHERE datname = $1", [name]);
+    if (rows[0]?.encoding === "UTF8") return;
+    if (rows[0]) {
+      const inside = pg.getPgClient(name);
+      await inside.connect();
+      const tables = await inside.query("SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema = 'public'").finally(() => inside.end());
+      if (name !== "erp_demo" && tables.rows[0].n > 0) return;
+      await admin.query(`DROP DATABASE ${name}`);
+      rmSync(marker(name === "erp_demo" ? "demo" : "seed"), { force: true });
+    }
+    await admin.query(`CREATE DATABASE ${name} ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C' TEMPLATE template0`);
+  } finally {
+    await admin.end();
+  }
+}
+
 async function startDatabase() {
   const { default: EmbeddedPostgres } = await import("embedded-postgres");
   const dir = path.join(DATA, "postgres");
-  const pg = new EmbeddedPostgres({ databaseDir: dir, user: "erp", password: "erp", port: DB_PORT, persistent: true, onLog: () => {} });
+  const pg = new EmbeddedPostgres({ databaseDir: dir, user: "erp", password: "erp", port: DB_PORT, persistent: true, onLog: () => {}, initdbFlags: ["--encoding=UTF8", "--locale=C"] });
+  database = pg;
   if (!existsSync(path.join(dir, "PG_VERSION"))) {
     step("Creating the private database (first run only)");
     await pg.initialise();
   }
   await pg.start();
-  for (const name of ["erp", "erp_demo"]) {
-    try {
-      await pg.createDatabase(name);
-    } catch {
-      // already exists
-    }
-  }
+  for (const name of ["erp", "erp_demo"]) await ensureDatabase(pg, name);
   return pg;
 }
 
@@ -202,5 +223,6 @@ async function main() {
 
 main().catch(async (e) => {
   console.error(`\nSomething went wrong: ${e.message ?? e}`);
+  if (database) await database.stop().catch(() => {});
   process.exit(1);
 });
