@@ -5,6 +5,7 @@
  *   Windows: double-click start-windows.bat
  *   Any OS:  npm run local
  *   Sample company with made-up data: start-demo-windows.bat, or npm run local -- --demo
+ *   The same with new sample data (the old is kept under another name): npm run local -- --demo --fresh
  *   Put a daily copy back: restore-windows.bat, or npm run local -- --restore <folder of one day>
  *
  * Every day a full copy goes to local-data/backups. A second folder can be chosen in Settings.
@@ -15,7 +16,7 @@
  */
 import { spawn, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { stdin, stdout } from "node:process";
 import readline from "node:readline/promises";
@@ -104,18 +105,18 @@ async function ensureDatabase(pg, name) {
 }
 
 /** Before a copy is put back, today's data is only renamed. Nothing is deleted. */
-async function setAside(pg) {
+async function setAside(pg, name = "erp") {
   const admin = pg.getPgClient();
   await admin.connect();
   try {
-    const old = `erp_before_${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}`;
-    await admin.query("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'erp'");
-    await admin.query(`ALTER DATABASE erp RENAME TO ${old}`);
+    const old = `${name}_before_${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}`;
+    await admin.query("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = $1", [name]);
+    await admin.query(`ALTER DATABASE ${name} RENAME TO ${old}`);
     say(`The data of now is kept in the database ${old}.`);
   } finally {
     await admin.end();
   }
-  await ensureDatabase(pg, "erp");
+  await ensureDatabase(pg, name);
 }
 
 async function startDatabase() {
@@ -165,6 +166,12 @@ async function main() {
     step("Starting the database");
     pg = await startDatabase();
     if (restore) await setAside(pg);
+    if (DEMO && process.argv.includes("--fresh")) {
+      const files = path.join(ROOT, "storage-demo");
+      if (existsSync(files)) renameSync(files, `${files}-before-${Date.now()}`);
+      await setAside(pg, "erp_demo");
+      rmSync(marker("demo"), { force: true });
+    }
   }
   const stop = async () => {
     if (pg) await pg.stop().catch(() => {});
@@ -255,7 +262,7 @@ async function main() {
 }
 
 main().catch(async (e) => {
-  console.error(`\nSomething went wrong: ${e.message ?? e}`);
+  console.error(`\nSomething went wrong: ${e?.message ?? e ?? "the database did not start. Is the system already open in another black window? Close that one first."}`);
   if (database) await database.stop().catch(() => {});
   process.exit(1);
 });
