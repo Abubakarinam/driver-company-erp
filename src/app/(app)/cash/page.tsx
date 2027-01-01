@@ -12,7 +12,7 @@ import { BAR_COLOR } from "@/components/cash/colors";
 import { Entries } from "@/components/cash/entries";
 import { Envelopes, RejectedCard, RequestCard, WaitingCard } from "@/components/cash/envelope";
 import { MonthEnd } from "@/components/cash/close";
-import { InkFilter, Stamp } from "@/components/cash/stamp";
+import { InkFilter } from "@/components/cash/stamp";
 import { CheckIcon, HandArrowDownIcon, HandArrowUpIcon, PrinterIcon, ReceiptIcon, VaultIcon } from "@/components/icons";
 import { QuickButton } from "@/components/quick/provider";
 import { Tiles } from "@/components/quick/tiles";
@@ -38,9 +38,9 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
     <>
       <InkFilter />
       <PageHead title={box?.mine || !box ? t.cash.mine : fill(t.cash.boxOf, { name: box.holder.name })}>
-        {box ? <Link className="btn btn-plain" href={`/print/cash/${box.id}`} target="_blank"><PrinterIcon size={19} weight="duotone" />{t.cash.slip}</Link> : null}
-        <QuickButton q={{ kind: "askCash" }} className={`btn ${manages ? "hidden" : "btn-plain"}`}><HandArrowDownIcon size={20} weight="duotone" />{t.cash.ask}</QuickButton>
-        <QuickButton q={{ kind: "giveCash" }} className="btn btn-primary"><HandArrowUpIcon size={20} weight="fill" />{t.cash.give}</QuickButton>
+        {box ? <Link className="btn btn-plain" href={`/print/cash/${box.id}`} target="_blank"><PrinterIcon size={18} />{t.cash.slip}</Link> : null}
+        <QuickButton q={{ kind: "askCash" }} className={`btn ${manages ? "hidden" : "btn-plain"}`}><HandArrowDownIcon size={18} />{t.cash.ask}</QuickButton>
+        <QuickButton q={{ kind: "giveCash" }} className="btn btn-primary"><HandArrowUpIcon size={18} weight="fill" />{t.cash.give}</QuickButton>
       </PageHead>
 
       <Envelopes items={waiting.mine} />
@@ -58,13 +58,13 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
           {holders.map((h) => {
             const on = h.id === box?.holder.id;
             return (
-              <Link key={h.id} href={`/cash?box=${h.boxId}`} aria-current={on ? "page" : undefined} className={`flex items-center gap-3.5 rounded-[20px] px-4 py-3.5 transition-shadow ${on ? "bg-surface shadow-[0_0_0_2.5px_var(--brand-text)]" : "bg-surface/60 hover:bg-surface hover:shadow-card"}`}>
+              <Link key={h.id} href={`/cash?box=${h.boxId}`} aria-current={on ? "page" : undefined} className={`flex items-center gap-3.5 rounded-lg px-4 py-3.5 transition-shadow ${on ? "bg-surface shadow-[0_0_0_1.5px_var(--brand-text)]" : "bg-surface shadow-card hover:bg-raised"}`}>
                 <Avatar name={h.name} photoId={h.photoId} size={46} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-[620]">{h.name}</span>
-                  <span className="block truncate text-[13.5px] text-ink-2">{t.labels.role[h.role as keyof typeof t.labels.role]}{h.waiting ? ` · ${t.cash.stampWaiting}` : ""}</span>
+                  <span className="block truncate font-medium">{h.name}</span>
+                  <span className="block truncate text-sm text-ink-2">{t.labels.role[h.role as keyof typeof t.labels.role]}{h.waiting ? ` · ${t.cash.stampWaiting}` : ""}</span>
                 </span>
-                <Money value={h.left} whole={Number.isInteger(h.left)} className="text-[17px] font-[680]" />
+                <Money value={h.left} whole={Number.isInteger(h.left)} className="text-lg font-semibold" />
               </Link>
             );
           })}
@@ -85,16 +85,14 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
               label={t.cash.months} className="mb-3"
               items={box.months.slice(0, 12).map((m) => ({
                 href: `/cash?box=${m.id}`, on: m.id === box.id,
-                label: <>{m.status === "CLOSED" ? <CheckIcon size={15} weight="bold" className="opacity-70" /> : null}{fmtPeriod(m.period, locale, m.period.slice(0, 4) !== now.slice(0, 4))}</>,
+                label: <>{m.status === "CLOSED" ? <CheckIcon size={14} weight="bold" className="opacity-70" /> : null}{fmtPeriod(m.period, locale, m.period.slice(0, 4) !== now.slice(0, 4))}</>,
               }))}
             />
           ) : null}
+          {box.mine && box.status === "OPEN" ? <div className="mb-5"><Tiles keys={["borrow", "office", "carCost", "salary", "repaid"]} /></div> : null}
           <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_352px]">
             <div className="grid min-w-0 grid-cols-1 content-start gap-5">
               <Hero box={box} t={t} locale={locale} />
-              {box.mine && box.status === "OPEN" ? (
-                <Tiles keys={["borrow", "office", "carCost", "salary", "repaid"]} />
-              ) : null}
               <Section title={t.cash.entries}>
                 {box.entries.length ? <Entries entries={box.entries} open={box.status === "OPEN"} canUndo={box.mine || manages} period={fmtPeriod(box.period, locale)} /> : (
                   <Empty icon={ReceiptIcon} title={fill(t.cash.entriesEmpty, { period: fmtPeriod(box.period, locale) })} text={box.mine && box.status === "OPEN" ? t.cash.entriesEmptyText : undefined} className="py-8" />
@@ -112,11 +110,11 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
                     {box.handovers.filter((h) => h.status !== "CANCELLED").map((h) => (
                       <li key={h.id} className="flex items-center gap-3">
                         <div className="min-w-0 flex-1">
-                          <Money value={h.amount} className="text-[17px] font-[670]" />
-                          <p className="text-[13.5px] text-ink-2">{[h.from ? fill(t.cash.by, { name: h.from }) : null, fmtMoment(h.answeredAt ?? h.at, locale)].filter(Boolean).join(" · ")}</p>
-                          {h.note ? <p className="text-[13.5px] text-ink-3" dir="auto">{h.note}</p> : null}
+                          <Money value={h.amount} className="text-lg font-semibold" />
+                          <p className="text-sm text-ink-2">{[h.from ? fill(t.cash.by, { name: h.from }) : null, fmtMoment(h.answeredAt ?? h.at, locale)].filter(Boolean).join(" · ")}</p>
+                          {h.note ? <p className="text-sm text-ink-3" dir="auto">{h.note}</p> : null}
                         </div>
-                        {h.status === "CONFIRMED" ? <Stamp size="sm" text={t.cash.stamp} /> : h.status === "REJECTED" ? <Stamp size="sm" tone="bad" text={t.cash.stampRejected} /> : h.status === "DECLINED" ? <Chip>{t.cash.requestDecline}</Chip> : <Stamp size="sm" tone="wait" text={t.cash.stampWaiting} />}
+                        {h.status === "CONFIRMED" ? <Chip tone="good">{t.cash.stamp}</Chip> : h.status === "REJECTED" ? <Chip tone="bad">{t.cash.stampRejected}</Chip> : h.status === "DECLINED" ? <Chip>{t.cash.requestDecline}</Chip> : <Chip tone="warn">{t.cash.stampWaiting}</Chip>}
                       </li>
                     ))}
                   </ul>
@@ -137,18 +135,18 @@ function Hero({ box, t, locale }: Words) {
   const { totals } = box;
   const period = fmtPeriod(box.period, locale);
   return (
-    <section className="card p-7 max-md:p-5">
+    <section className="card p-5 max-md:p-4">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <div>
-          <p className="font-[580] text-ink-2">{period}</p>
+          <p className="text-ink-2">{period}</p>
           <p className="mt-1 flex flex-wrap items-baseline gap-x-3">
-            <BigMoney value={totals.left} className={`text-[clamp(44px,5.6vw,68px)] ${totals.left < 0 ? "text-bad" : ""}`} />
-            <span className="text-[17px] font-[560] text-ink-2">{totals.left < 0 ? t.cash.leftMinus : t.cash.left}</span>
+            <BigMoney value={totals.left} className={`text-3xl ${totals.left < 0 ? "text-bad" : ""}`} />
+            <span className="text-ink-2">{totals.left < 0 ? t.cash.leftMinus : t.cash.left}</span>
           </p>
         </div>
         {totals.waiting ? <Chip tone="warn"><Money value={totals.waiting} /> {t.cash.stampWaiting}</Chip> : null}
       </div>
-      <MoneyBar className="mt-6" height={34} label={fill(t.cash.barLabel, { period })} parts={{ ...totals.groups, left: Math.max(0, totals.left) }} />
+      <MoneyBar className="mt-5" height={32} label={fill(t.cash.barLabel, { period })} parts={{ ...totals.groups, left: Math.max(0, totals.left) }} />
     </section>
   );
 }
@@ -159,8 +157,8 @@ function Sum({ box, t, locale }: Words) {
   const before = addMonths(box.period, -1);
   const line = (label: string, value: number, color?: string, plus = false) => (
     <div className="flex items-baseline justify-between gap-4 py-[5px]">
-      <dt className="flex items-center gap-2.5 text-ink-2">{color ? <i className="size-3 shrink-0 translate-y-px rounded-[4px]" style={{ background: color }} /> : null}{label}</dt>
-      <dd><Money value={value} plus={plus} className="font-[600]" /></dd>
+      <dt className="flex items-center gap-2.5 text-ink-2">{color ? <i className="size-2.5 shrink-0 rounded-[3px]" style={{ background: color }} /> : null}{label}</dt>
+      <dd><Money value={value} plus={plus} className="font-medium" /></dd>
     </div>
   );
   return (
@@ -172,9 +170,9 @@ function Sum({ box, t, locale }: Words) {
       {(["drivers", "salaries", "office", "cars"] as const).map((g) => <div key={g}>{line(t.labels.group[g], -s.groups[g], BAR_COLOR[g])}</div>)}
       {s.difference ? line(t.cash.difference, s.difference, undefined, true) : null}
       {s.returned ? line(t.cash.returned, -s.returned) : null}
-      <div className="mt-2 flex items-baseline justify-between gap-4 border-t-2 border-ink pt-3">
-        <dt className="head flex items-center gap-2.5 text-[17px]"><i className="size-3 rounded-[4px]" style={{ background: BAR_COLOR.left }} />{t.cash.remaining}</dt>
-        <dd><Money value={s.left} className={`text-[21px] font-[720] ${s.left < 0 ? "text-bad" : ""}`} /></dd>
+      <div className="mt-2 flex items-baseline justify-between gap-4 border-t border-ink pt-3">
+        <dt className="head flex items-center gap-2.5 text-lg"><i className="size-2.5 rounded-[3px]" style={{ background: BAR_COLOR.left }} />{t.cash.remaining}</dt>
+        <dd><Money value={s.left} className={`text-xl font-semibold ${s.left < 0 ? "text-bad" : ""}`} /></dd>
       </div>
       <span className="sr-only">{sar(s.left, locale)}</span>
     </dl>
@@ -196,10 +194,10 @@ function Borrowers({ box, t, locale }: Words) {
       <ul className="-mx-2">
         {list.map(([id, d]) => (
           <li key={id}>
-            <Link href={`/drivers/${id}?tab=money`} className="row rounded-xl px-2 py-1.5 hover:bg-raised">
+            <Link href={`/drivers/${id}?tab=money`} className="row rounded-md px-2 py-1.5 hover:bg-raised">
               <Avatar name={d.name} photoId={d.photoId} size={36} />
-              <span className="min-w-0 flex-1 truncate font-[560]">{d.name}</span>
-              <Money value={d.total} className="font-[640]" />
+              <span className="min-w-0 flex-1 truncate font-medium">{d.name}</span>
+              <Money value={d.total} className="font-medium" />
             </Link>
           </li>
         ))}

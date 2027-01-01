@@ -27,12 +27,12 @@ export function CheckStep({ s, canEdit }: { s: SheetFile; canEdit: boolean }) {
   const diff = s.expected === null ? 0 : Math.abs(Math.round((s.total - s.expected) * 100)) / 100;
   return (
     <div className="grid gap-6">
-      <section className={`rounded-card p-6 ${same ? "bg-good-soft" : s.totalOk ? "card" : "bg-warn-soft"}`}>
+      <section className={`card p-5 ${same || s.totalOk ? "" : "!bg-warn-soft"}`}>
         <div className="flex flex-wrap items-end gap-x-14 gap-y-4">
-          <div><p className="text-[14px] text-ink-2">{w.totalExcel}</p>{s.expected !== null ? <Money value={s.expected} className="display text-[32px]" /> : <span className="display text-[32px] text-ink-3">?</span>}</div>
-          <span aria-hidden className="display pb-1 text-[28px] text-ink-3">{same ? "=" : "≠"}</span>
-          <div><p className="text-[14px] text-ink-2">{w.totalOurs}</p><Money value={s.total} className="display text-[32px]" /></div>
-          <p className={`flex min-w-[220px] flex-1 items-center gap-2 pb-1.5 font-[620] ${same ? "text-good" : "text-warn"}`}>{same ? <CheckCircleIcon size={24} weight="fill" /> : <WarningIcon size={24} weight="fill" className="shrink-0" />}{same ? w.totalOk : s.expected === null ? w.totalAsk : fill(w.totalOff, { amount: sar(diff, locale) })}</p>
+          <div><p className="text-sm text-ink-2">{w.totalExcel}</p>{s.expected !== null ? <Money value={s.expected} className="display text-2xl" /> : <span className="display text-2xl text-ink-3">?</span>}</div>
+          <span aria-hidden className="display pb-1 text-2xl text-ink-3">{same ? "=" : "≠"}</span>
+          <div><p className="text-sm text-ink-2">{w.totalOurs}</p><Money value={s.total} className="display text-2xl" /></div>
+          <p className={`flex min-w-[220px] flex-1 items-center gap-2 pb-1.5 font-medium ${same ? "text-good" : "text-warn"}`}>{same ? <CheckCircleIcon size={20} weight="fill" /> : <WarningIcon size={20} weight="fill" className="shrink-0" />}{same ? w.totalOk : s.expected === null ? w.totalAsk : fill(w.totalOff, { amount: sar(diff, locale) })}</p>
         </div>
         {!same && canEdit ? (
           <ActionForm action={sheetTotalAction} className="mt-5 flex flex-wrap items-end gap-3 [&_.input]:bg-surface">
@@ -51,15 +51,15 @@ export function CheckStep({ s, canEdit }: { s: SheetFile; canEdit: boolean }) {
               <li key={r.id} className="flex">
                 <RowHead n={r.rowNo} className={r.open ? "!bg-warn-soft !text-warn" : ""} />
                 <div className="grid min-w-0 flex-1 gap-x-6 gap-y-3 px-5 py-4 lg:grid-cols-[minmax(0,260px)_110px_minmax(0,1fr)]">
-                  {r.driver ? <Who p={r.driver} locale={locale} sub={r.name && r.name !== r.driver.name ? <bdi>{r.name}</bdi> : undefined} /> : <p className="font-[640]" dir="auto">{r.name ?? "–"}</p>}
-                  <span className="pt-2">{r.net !== null ? <Money value={r.net} className={`text-[17px] font-[680] ${r.net < 0 ? "text-bad" : ""}`} /> : <span className="text-ink-3">{r.netText ?? "–"}</span>}</span>
+                  {r.driver ? <Who p={r.driver} locale={locale} sub={r.name && r.name !== r.driver.name ? <bdi>{r.name}</bdi> : undefined} /> : <p className="font-medium" dir="auto">{r.name ?? "–"}</p>}
+                  <span className="pt-2">{r.net !== null ? <Money value={r.net} className={`text-lg font-semibold ${r.net < 0 ? "text-bad" : ""}`} /> : <span className="text-ink-3">{r.netText ?? "–"}</span>}</span>
                   <ul className="grid gap-2">
                     {r.points.map((p) => {
                       const by = r.accepted.find((x) => x.code === p.code);
                       const info = p.code === "ID_ROUNDED" || p.code === "NO_NAME";
                       return (
                         <li key={p.code} className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                          <span className={`min-w-[220px] flex-1 ${p.accepted || info ? "text-ink-2" : p.must ? "font-[600] text-bad" : "font-[600]"}`} dir="auto">{say(p)}{p.accepted && by ? <span className="block text-[13px] text-ink-3">{fill(w.acceptedBy, { name: by.by })}</span> : null}</span>
+                          <span className={`min-w-[220px] flex-1 ${p.accepted || info ? "text-ink-2" : p.must ? "font-medium text-bad" : "font-medium"}`} dir="auto">{say(p)}{p.accepted && by ? <span className="block text-sm text-ink-3">{fill(w.acceptedBy, { name: by.by })}</span> : null}</span>
                           {canEdit && !p.must && !info ? <button type="button" disabled={busy} className={`btn btn-sm ${p.accepted ? "btn-quiet" : "btn-ink"}`} onClick={() => accept(r.id, p.code, !p.accepted)}>{p.accepted ? w.rightUndo : <><CheckIcon size={16} weight="bold" />{w.right}</>}</button> : null}
                         </li>
                       );
@@ -71,8 +71,8 @@ export function CheckStep({ s, canEdit }: { s: SheetFile; canEdit: boolean }) {
             ))}
           </ul>
         </section>
-      ) : <p className="flex items-center gap-2.5 rounded-2xl bg-good-soft px-5 py-4 font-[620] text-good"><CheckIcon size={20} weight="bold" />{w.checkDone}</p>}
-      <p className="text-[14px] text-ink-3">{plural(w.rows, s.rows.filter((r) => !r.skip).length, locale)}</p>
+      ) : <p className="flex items-center gap-2.5 card px-5 py-4 font-medium text-good"><CheckIcon size={18} weight="bold" />{w.checkDone}</p>}
+      <p className="text-sm text-ink-3">{plural(w.rows, s.rows.filter((r) => !r.skip).length, locale)}</p>
     </div>
   );
 }

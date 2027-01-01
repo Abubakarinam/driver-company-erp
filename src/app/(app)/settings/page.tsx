@@ -28,7 +28,7 @@ export default async function SettingsPage() {
   const org = user.organization;
   return (
     <>
-      <PageHead title={t.settings.title} sub={t.settings.sub} />
+      <PageHead title={t.settings.title} />
       <div className="mb-5"><OwnLists lists={lists} /></div>
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         <div className="grid grid-cols-1 gap-5">

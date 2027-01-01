@@ -50,7 +50,7 @@ function PasswordField({ label, hint }: { label: string; hint: string }) {
     <Field label={label} hint={hint}>
       <span className="flex gap-2">
         <input name="password" value={v} onChange={(e) => setV(e.target.value)} className="input num" autoComplete="new-password" dir="ltr" spellCheck={false} />
-        <button type="button" className="btn btn-plain shrink-0" onClick={() => setV(newPassword())}><ArrowsClockwiseIcon size={17} weight="bold" />{t.team.suggest}</button>
+        <button type="button" className="btn btn-plain shrink-0" onClick={() => setV(newPassword())}><ArrowsClockwiseIcon size={16} weight="bold" />{t.team.suggest}</button>
       </span>
     </Field>
   );
@@ -86,7 +86,7 @@ function AccountSheet({ a, open, onClose, isOwner }: { a?: Account; open: boolea
       {a ? null : <PasswordField label={w.firstPassword} hint={w.passwordHint} />}
       <Choice name="locale" label={w.language} value={lang} onChange={setLang} options={[{ value: "en", label: "English" }, { value: "ar", label: "العربية" }]} />
       {role === "OWNER" ? null : (
-        <div className="rounded-[20px] bg-raised p-5">
+        <div className="rounded-lg bg-raised p-5">
           <Check name="customRights" checked={custom} onChange={(v) => { setCustom(v); if (!v) setRights(ROLE_RIGHTS[role]); }} label={w.custom} hint={w.customHint} />
           <div className="mt-3 grid grid-cols-2 gap-x-5 gap-y-1.5 border-t border-line pt-3 max-sm:grid-cols-1">
             {RIGHTS.map((r) => <Check key={r} name="rights" value={r} disabled={!custom} checked={rights.includes(r)} onChange={(v) => setRights((x) => (v ? [...x, r] : x.filter((y) => y !== r)))} label={w.rights[r]} />)}
@@ -97,7 +97,19 @@ function AccountSheet({ a, open, onClose, isOwner }: { a?: Account; open: boolea
   );
 }
 
-type Open = { kind: "new" | "edit" | "password" | "block"; a?: Account; on: boolean; n: number };
+type Open = { kind: "edit" | "password" | "block"; a?: Account; on: boolean; n: number };
+
+/** The button at the top of the page, with its own form. */
+export function NewAccount({ isOwner }: { isOwner: boolean }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState({ on: false, n: 0 });
+  return (
+    <>
+      <button type="button" onClick={() => setOpen((x) => ({ on: true, n: x.n + 1 }))} className="btn btn-primary"><UserPlusIcon size={18} />{t.team.new}</button>
+      {open.n ? <AccountSheet key={open.n} open={open.on} onClose={() => setOpen((x) => ({ ...x, on: false }))} isOwner={isOwner} /> : null}
+    </>
+  );
+}
 
 /** Everybody who can sign in, with what each person may do written out. */
 export function Accounts({ list, isOwner }: { list: Account[]; isOwner: boolean }) {
@@ -108,46 +120,39 @@ export function Accounts({ list, isOwner }: { list: Account[]; isOwner: boolean 
   const p = { open: Boolean(open?.on), onClose: () => setOpen((x) => (x ? { ...x, on: false } : x)) };
   return (
     <>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(316px,1fr))] gap-5 max-sm:grid-cols-1">
-        {list.map((a) => {
-          const I = ROLE_ICON[a.role];
-          const editable = isOwner || a.role !== "OWNER";
-          return (
-            <article key={a.id} className={`card flex flex-col p-5 ${a.active ? "" : "opacity-70"}`}>
-              <div className="flex items-start gap-4">
-                <Avatar name={a.name} photoId={a.photoId} size={66} square />
-                <div className="min-w-0 flex-1">
-                  <h2 className="head truncate text-[18px]">{a.name}</h2>
-                  <p className="mt-1 flex flex-wrap gap-1.5"><Chip tone="brand" icon={I}>{t.labels.role[a.role]}</Chip>{a.me ? <Chip>{w.you}</Chip> : null}{a.active ? null : <Chip tone="bad">{w.blocked}</Chip>}</p>
+      <section className="card">
+        <ul className="divide-y divide-line">
+          {list.map((a) => {
+            const editable = isOwner || a.role !== "OWNER";
+            const rights = a.role === "OWNER" ? w.everything : a.rights.some((r) => r !== "money.view")
+              ? a.rights.map((r, i) => (locale === "en" && i ? w.rights[r][0].toLowerCase() + w.rights[r].slice(1) : w.rights[r])).join(locale === "ar" ? "، " : ", ") : w.onlyLook;
+            return (
+              <li key={a.id} className={`grid items-start gap-x-6 gap-y-2 px-5 py-4 max-lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1.1fr)_150px_minmax(0,1.6fr)_170px_36px] ${a.active ? "" : "opacity-65"}`}>
+                <div className="flex min-w-0 items-center gap-3">
+                  <Avatar name={a.name} photoId={a.photoId} size={40} />
+                  <div className="min-w-0 leading-snug">
+                    <h3 className="flex items-center gap-2 font-medium"><span className="truncate">{a.name}</span>{a.me ? <span className="text-sm font-normal text-ink-3">{w.you}</span> : null}{a.active ? null : <Chip tone="bad">{w.blocked}</Chip>}</h3>
+                    {[a.email, a.phoneShown].filter(Boolean).map((x) => <span key={x} className="num block truncate text-sm text-ink-2">{x}</span>)}
+                  </div>
                 </div>
+                <p className="font-medium max-lg:order-3 max-lg:col-span-2">{t.labels.role[a.role]}{a.holds ? <span className="block text-sm font-normal text-ink-2">{fill(w.holds, { amount: sar(a.holds, locale) })}</span> : null}</p>
+                <p className="text-sm text-ink-2 max-lg:order-4 max-lg:col-span-2">{rights}</p>
+                <p className="text-sm text-ink-3 max-lg:order-5 max-lg:col-span-2">{a.seen ? fill(w.seen, { when: a.seen }) : w.never}</p>
                 {editable ? (
-                  <Menu label={`${t.common.more}: ${a.name}`} className="btn btn-quiet btn-icon btn-sm -me-1.5 -mt-1" button={<DotsThreeIcon size={22} weight="bold" />}>
+                  <Menu label={`${t.common.more}: ${a.name}`} className="btn btn-quiet btn-icon btn-sm max-lg:order-2" button={<DotsThreeIcon size={18} weight="bold" />}>
                     <MenuItem icon={PencilSimpleIcon} onClick={() => show("edit", a)}>{t.common.edit}</MenuItem>
                     <MenuItem icon={KeyIcon} onClick={() => show("password", a)}>{w.newPassword}</MenuItem>
                     {a.me ? null : <><MenuLine /><MenuItem icon={a.active ? LockIcon : LockOpenIcon} tone={a.active ? "bad" : undefined} onClick={() => show("block", a)}>{a.active ? w.block : w.unblock}</MenuItem></>}
                   </Menu>
-                ) : null}
-              </div>
-              <p className="mt-3.5 text-[14px] text-ink-2">{[a.email, a.phoneShown].filter(Boolean).map((x) => <span key={x} className="num block truncate">{x}</span>)}</p>
-              <div className="mt-4 flex-1 border-t border-line pt-3.5">
-                {a.role === "OWNER" ? <p className="flex items-center gap-2 font-[560]"><CheckIcon size={16} weight="bold" className="text-good-mark" />{w.everything}</p>
-                : a.rights.some((r) => r !== "money.view") ? (
-                  <ul className="grid gap-1 text-[14.5px]">{a.rights.map((r) => <li key={r} className="flex items-start gap-2"><CheckIcon size={16} weight="bold" className="mt-1 shrink-0 text-good-mark" />{w.rights[r]}</li>)}</ul>
-                ) : <p className="flex items-center gap-2 text-ink-2"><EyeIcon size={18} />{w.onlyLook}</p>}
-              </div>
-              {a.holds ? <p className="mt-4 flex items-center gap-2.5 rounded-2xl bg-brand-soft px-4 py-2.5 font-[580] text-brand-text"><VaultIcon size={21} weight="fill" />{fill(w.holds, { amount: sar(a.holds, locale) })}</p> : null}
-              <p className="mt-3.5 text-[13.5px] text-ink-3">{a.seen ? fill(w.seen, { when: a.seen }) : w.never}</p>
-            </article>
-          );
-        })}
-        <button type="button" onClick={() => show("new")} className="grid min-h-[220px] place-items-center content-center gap-2 rounded-card border-2 border-dashed border-line-strong text-center hover:border-brand-text hover:bg-surface">
-          <span className="grid size-14 place-items-center rounded-[20px] bg-brand-soft text-brand-text"><UserPlusIcon size={29} weight="duotone" /></span>
-          <span className="head text-[16.5px]">{w.new}</span>
-        </button>
-      </div>
+                ) : <span className="max-lg:order-2" />}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
       {open ? (
         <div key={open.n} className="contents">
-          {open.kind === "new" || open.kind === "edit" ? <AccountSheet {...p} a={open.a} isOwner={isOwner} />
+          {open.kind === "edit" ? <AccountSheet {...p} a={open.a} isOwner={isOwner} />
           : open.kind === "password" ? (
             <SheetForm {...p} box title={w.newPassword} sub={fill(w.newPasswordSub, { name: open.a!.name })} action={setPasswordAction} submit={w.newPasswordSubmit}>
               <input type="hidden" name="id" value={open.a!.id} />
@@ -172,18 +177,18 @@ export function RoleTable() {
   const roles: Role[] = ["OWNER", "MANAGER", "ACCOUNTANT", "SUPERVISOR", "DOCUMENTS", "VIEWER"];
   return (
     <section className="card mt-6 p-6 max-md:p-5">
-      <h2 className="head text-[19px]">{w.rolesTitle}</h2>
-      <p className="mt-1 mb-4 text-ink-2">{w.rolesText}</p>
+      <h2 className="head text-lg">{w.rolesTitle}</h2>
+      <p className="mt-1 mb-4 text-sm text-ink-2">{w.rolesText}</p>
       <div className="-mx-2 overflow-x-auto px-2">
         <table className="table min-w-[820px]">
           <thead>
-            <tr><th><span className="sr-only">{w.canDo}</span></th>{roles.map((r) => { const I = ROLE_ICON[r]; return <th key={r} className="!text-center !text-ink"><I size={24} weight="duotone" className="mx-auto mb-1 text-brand-text" />{t.labels.role[r]}</th>; })}</tr>
+            <tr><th><span className="sr-only">{w.canDo}</span></th>{roles.map((r) => <th key={r} className="!text-center !text-ink">{t.labels.role[r]}</th>)}</tr>
           </thead>
           <tbody>
             {RIGHTS.map((r) => (
               <tr key={r}>
-                <th scope="row" className="border-t border-line !py-2.5 !text-[14.5px] !font-[520] !text-ink">{w.rights[r]}</th>
-                {roles.map((x) => <td key={x} className="!py-2.5 text-center">{ROLE_RIGHTS[x].includes(r) ? <CheckIcon size={18} weight="bold" aria-label={t.common.yes} className="mx-auto text-good-mark" /> : <span className="text-line-strong" aria-label={t.common.no}>–</span>}</td>)}
+                <th scope="row" className="border-t border-line !py-2.5 !text-sm !font-medium !text-ink">{w.rights[r]}</th>
+                {roles.map((x) => <td key={x} className="!py-2.5 text-center">{ROLE_RIGHTS[x].includes(r) ? <CheckIcon size={18} weight="bold" aria-label={t.common.yes} className="mx-auto text-ink" /> : <span className="text-line-strong" aria-label={t.common.no}>–</span>}</td>)}
               </tr>
             ))}
           </tbody>

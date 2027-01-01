@@ -21,7 +21,7 @@ export function Copy({ value, label, size = 17, className = "" }: { value: strin
           setTimeout(() => setDone(false), 1600);
         } catch { /* The browser refused. The number can still be selected by hand. */ }
       }}
-      className={`relative z-[1] -my-1 inline-grid size-8 shrink-0 place-items-center rounded-lg align-middle text-ink-3 hover:bg-raised hover:text-ink ${className}`}
+      className={`relative z-[1] -my-1 inline-grid size-8 shrink-0 place-items-center rounded-md align-middle text-ink-3 hover:bg-raised hover:text-ink ${className}`}
     >
       {done ? <CheckIcon size={size} weight="bold" className="text-good" /> : <CopyIcon size={size} />}
       <span className="sr-only" role="status">{done ? t.common.copied : ""}</span>

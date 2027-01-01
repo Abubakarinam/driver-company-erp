@@ -10,15 +10,15 @@ type Line = { label: string; value: string | null | undefined; num?: boolean; co
 function Block({ title, lines, empty }: { title: string; lines: Line[]; empty: string }) {
   return (
     <section className="card p-6 max-md:p-5">
-      <h2 className="head mb-3 text-[19px]">{title}</h2>
+      <h2 className="head mb-3 text-lg">{title}</h2>
       <dl className="grid gap-x-6 sm:grid-cols-2">
         {lines.map((x) => (
           <div key={x.label} className={`border-t border-line py-2.5 [&:nth-child(1)]:border-t-0 ${x.wide ? "sm:col-span-2" : "sm:[&:nth-child(2)]:border-t-0"}`}>
-            <dt className="text-[13.5px] text-ink-3">{x.label}</dt>
-            <dd className={`flex min-h-7 items-center gap-1 font-[560] break-words ${x.value ? "" : "font-normal text-ink-3"}`}>
+            <dt className="text-sm text-ink-3">{x.label}</dt>
+            <dd className={`flex min-h-7 items-center gap-1 font-medium break-words ${x.value ? "" : "font-normal text-ink-3"}`}>
               {x.value ? (x.href ? <a href={x.href} className="num tnum hover:underline">{x.value}</a> : <span className={x.num ? "num tnum" : ""} dir={x.num ? undefined : "auto"}>{x.value}</span>) : empty}
               {x.value && x.copy !== undefined ? <Copy value={x.copy ?? x.value} label={x.label} /> : null}
-              {x.sub ? <span className="ms-1 text-[14px] font-normal text-ink-2">{x.sub}</span> : null}
+              {x.sub ? <span className="ms-1 text-sm font-normal text-ink-2">{x.sub}</span> : null}
             </dd>
           </div>
         ))}
@@ -60,7 +60,7 @@ export function Details({ d, t, locale, own }: { d: DriverFile; t: Dict; locale:
         <Block title={s.emergency} empty={t.common.notSet} lines={[{ label: f.emergencyContactName, value: v.emergencyContactName }, { label: f.emergencyContactPhone, value: phone(v.emergencyContactPhone), num: true, copy: v.emergencyContactPhone, href: tel(v.emergencyContactPhone) }]} />
       </div>
       {own.length ? <div className="lg:col-span-2"><Block title={t.drivers.extraTitle} empty={t.common.notSet} lines={own.map((x) => ({ label: wordOf(x, locale), value: v.extra[x.key] ?? null }))} /></div> : null}
-      {v.notes ? <section className="card p-6 max-md:p-5 lg:col-span-2"><h2 className="head mb-2 text-[19px]">{s.notes}</h2><p dir="auto" className="whitespace-pre-line text-ink-2">{v.notes}</p></section> : null}
+      {v.notes ? <section className="card p-6 max-md:p-5 lg:col-span-2"><h2 className="head mb-2 text-lg">{s.notes}</h2><p dir="auto" className="whitespace-pre-line text-ink-2">{v.notes}</p></section> : null}
     </div>
   );
 }

@@ -51,14 +51,14 @@ export function IncidentSheet({ open, onClose, vehicleId, plate, driverId }: { o
         </>
       ) : null}
       <AmountField autoFocus={false} name="cost" label={w.cost[kind]} value={cost} onChange={setCost} quick={[]} />
-      <p className="-mt-3 text-[14px] text-ink-2">{w.costHint}</p>
+      <p className="-mt-3 text-sm text-ink-2">{w.costHint}</p>
       {can("money.edit") ? (
         <div className="grid gap-3">
           <Check name="charge" label={w.charge} checked={charge} onChange={setCharge} />
           {charge ? <TextField key={cost} label={w.chargeHow} name="chargeAmount" inputMode="decimal" ltr defaultValue={cost} className="max-w-[260px]" /> : null}
         </div>
       ) : null}
-      {kind === "FINE" ? null : driverId ? <p className="text-[14px] text-ink-2">{w.notReturned}</p> : <Check name="toWorkshop" label={w.toWorkshop} />}
+      {kind === "FINE" ? null : driverId ? <p className="text-sm text-ink-2">{w.notReturned}</p> : <Check name="toWorkshop" label={w.toWorkshop} />}
       <PhotosField name="photos" label={w.photos} max={12} />
     </SheetForm>
   );
@@ -94,17 +94,17 @@ export function Incidents({ list, by }: { list: IncidentView[]; by: "car" | "dri
           const I = KIND_ICON[x.kind];
           return (
             <li key={x.id} className="flex items-start gap-3.5 py-3.5">
-              <span className={`grid size-11 shrink-0 place-items-center rounded-2xl ${x.closed ? "bg-raised text-ink-2" : "bg-bad-soft text-bad"}`}><I size={23} weight="duotone" /></span>
+              <span className={`grid size-11 shrink-0 place-items-center rounded-lg ${x.closed ? "bg-raised text-ink-2" : "bg-bad-soft text-bad"}`}><I size={20} /></span>
               <div className="min-w-0 flex-1 leading-snug">
-                <p className="flex flex-wrap items-center gap-x-2 gap-y-1"><span className="font-[640]">{w.kinds[x.kind]}</span>{x.closed ? <Chip>{w.closed}</Chip> : <Chip tone="warn">{w.open}</Chip>}{x.injured ? <Chip tone="bad">{w.hurt}</Chip> : null}</p>
-                <p className="text-[14px] text-ink-2">{[fmtDate(x.at, locale), x.place].filter(Boolean).join(" · ")}{by === "car" && x.driver ? <> · <Link href={`/drivers/${x.driver.id}?tab=car`} className="hover:underline">{locale === "ar" && x.driver.nameAr ? x.driver.nameAr : x.driver.name}</Link></> : by === "driver" ? <> · <Link href={`/cars?car=${x.car.id}`} className="num hover:underline">{x.car.plate}</Link></> : null}</p>
+                <p className="flex flex-wrap items-center gap-x-2 gap-y-1"><span className="font-medium">{w.kinds[x.kind]}</span>{x.closed ? <Chip>{w.closed}</Chip> : <Chip tone="warn">{w.open}</Chip>}{x.injured ? <Chip tone="bad">{w.hurt}</Chip> : null}</p>
+                <p className="text-sm text-ink-2">{[fmtDate(x.at, locale), x.place].filter(Boolean).join(" · ")}{by === "car" && x.driver ? <> · <Link href={`/drivers/${x.driver.id}?tab=car`} className="hover:underline">{locale === "ar" && x.driver.nameAr ? x.driver.nameAr : x.driver.name}</Link></> : by === "driver" ? <> · <Link href={`/cars?car=${x.car.id}`} className="num hover:underline">{x.car.plate}</Link></> : null}</p>
                 {x.text ? <p dir="auto" className="mt-1 whitespace-pre-line">{x.text}</p> : null}
-                <p className="mt-1 text-[14px] text-ink-2">{[x.report ? `${w.report[x.kind]}: ${x.report}` : null, x.claim ? `${w.claim}: ${x.claim}` : null, x.fault !== null ? fill(w.faultOf, { n: x.fault }) : null, x.cost ? sar(x.cost, locale) : null].filter(Boolean).join(" · ")}</p>
-                {x.charged ? <p className="mt-0.5 text-[14px] font-[600]">{fill(w.charged, { amount: sar(x.charged, locale) })}</p> : null}
-                {x.closed ? <p dir="auto" className="mt-1 text-[14px] text-good">{fmtDate(x.closed, locale)}{x.closedNote ? `: ${x.closedNote}` : ""}</p> : null}
+                <p className="mt-1 text-sm text-ink-2">{[x.report ? `${w.report[x.kind]}: ${x.report}` : null, x.claim ? `${w.claim}: ${x.claim}` : null, x.fault !== null ? fill(w.faultOf, { n: x.fault }) : null, x.cost ? sar(x.cost, locale) : null].filter(Boolean).join(" · ")}</p>
+                {x.charged ? <p className="mt-0.5 text-sm font-medium">{fill(w.charged, { amount: sar(x.charged, locale) })}</p> : null}
+                {x.closed ? <p dir="auto" className="mt-1 text-sm text-good">{fmtDate(x.closed, locale)}{x.closedNote ? `: ${x.closedNote}` : ""}</p> : null}
                 <div className="mt-2 flex flex-wrap items-center gap-2 empty:hidden">
                   {x.files.length ? x.files.map((f, i) => (
-                    <button key={f.id} type="button" aria-label={w.photos} onClick={() => viewer.open(x.files.map((y) => ({ id: y.id, pdf: y.pdf, title: w.kinds[x.kind] })), i)} className="relative grid h-12 w-16 place-items-center overflow-hidden rounded-xl bg-sunken text-[12px] font-[600]">
+                    <button key={f.id} type="button" aria-label={w.photos} onClick={() => viewer.open(x.files.map((y) => ({ id: y.id, pdf: y.pdf, title: w.kinds[x.kind] })), i)} className="relative grid h-12 w-16 place-items-center overflow-hidden rounded-md bg-sunken text-xs font-medium">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       {f.pdf ? "PDF" : <img src={`/files/${f.id}?w=240`} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />}
                     </button>

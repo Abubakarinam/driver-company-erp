@@ -71,11 +71,11 @@ export function PhotosField({ name, label, hint, max = 8 }: { name: string; labe
         onDrop={(e) => { e.preventDefault(); setOver(false); void add(e.dataTransfer.files); }}
       >
         {files.map((f, i) => (
-          <span key={`${f.name}-${f.lastModified}-${i}`} className="rise relative aspect-square overflow-hidden rounded-2xl bg-sunken">
+          <span key={`${f.name}-${f.lastModified}-${i}`} className="rise relative aspect-square overflow-hidden rounded-lg bg-sunken">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {urls[i] ? <img src={urls[i]} alt="" className="size-full object-cover" /> : null}
             <button type="button" aria-label={t.common.removePhoto} onClick={() => setList((l) => l.filter((_, k) => k !== i))} className="absolute end-1.5 top-1.5 grid size-8 place-items-center rounded-full bg-black/60 text-white">
-              <XIcon size={15} weight="bold" />
+              <XIcon size={14} weight="bold" />
             </button>
           </span>
         ))}
@@ -83,11 +83,11 @@ export function PhotosField({ name, label, hint, max = 8 }: { name: string; labe
           <button
             type="button"
             onClick={() => pick.current?.click()}
-            className={`grid place-items-center content-center gap-1.5 rounded-2xl border-2 border-dashed px-3 text-center transition-colors ${files.length ? "aspect-square" : "col-span-full min-h-[116px]"} ${over ? "border-brand-text bg-brand-soft" : "border-line-strong hover:border-brand-text hover:bg-raised"}`}
+            className={`grid place-items-center content-center gap-1.5 rounded-lg border-2 border-dashed px-3 text-center transition-colors ${files.length ? "aspect-square" : "col-span-full min-h-[116px]"} ${over ? "border-brand-text bg-brand-soft" : "border-line-strong hover:border-brand-text hover:bg-raised"}`}
           >
-            <CameraIcon size={files.length ? 26 : 30} weight="duotone" className="text-brand-text" />
-            {files.length ? null : <span className="font-[590]">{t.common.takePhoto}</span>}
-            {files.length || !hint ? null : <span className="text-[13px] text-ink-3">{hint}</span>}
+            <CameraIcon size={files.length ? 26 : 30} className="text-brand-text" />
+            {files.length ? null : <span className="font-medium">{t.common.takePhoto}</span>}
+            {files.length || !hint ? null : <span className="text-sm text-ink-3">{hint}</span>}
           </button>
         ) : null}
       </div>
@@ -120,24 +120,24 @@ export function FileField({ name, label, text, pdf = true, currentId, onFile, cl
     <div className="field">
       <span>{label}</span>
       <div
-        className={`relative overflow-hidden rounded-[18px] ${className} ${over ? "bg-brand-soft" : "bg-raised"}`}
+        className={`relative overflow-hidden rounded-lg ${className} ${over ? "bg-brand-soft" : "bg-raised"}`}
         onDragOver={(e) => { e.preventDefault(); setOver(true); }}
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); void take(e.dataTransfer.files); }}
       >
-        <button type="button" onClick={() => input.current?.click()} className={`absolute inset-0 grid place-items-center content-center gap-1.5 rounded-[18px] px-4 text-center ${shown ? "" : "border-2 border-dashed border-line-strong hover:border-brand-text"}`}>
+        <button type="button" onClick={() => input.current?.click()} className={`absolute inset-0 grid place-items-center content-center gap-1.5 rounded-lg px-4 text-center ${shown ? "" : "border-2 border-dashed border-line-strong hover:border-brand-text"}`}>
           {shown ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={shown} alt="" className="absolute inset-0 size-full object-cover" />
           ) : file[0] ? (
             <>
-              <FilePdfIcon size={36} weight="duotone" className="text-bad" />
-              <span className="max-w-full truncate text-[13.5px] font-[560]" dir="ltr">{file[0].name}</span>
+              <FilePdfIcon size={24} className="text-bad" />
+              <span className="max-w-full truncate text-sm font-medium" dir="ltr">{file[0].name}</span>
             </>
           ) : (
             <>
-              <UploadSimpleIcon size={28} weight="duotone" className="text-brand-text" />
-              <span className="text-[13.5px] text-ink-2">{text}</span>
+              <UploadSimpleIcon size={20} className="text-brand-text" />
+              <span className="text-sm text-ink-2">{text}</span>
             </>
           )}
         </button>
@@ -148,7 +148,7 @@ export function FileField({ name, label, text, pdf = true, currentId, onFile, cl
             onClick={() => { setFiles(input.current, []); setFile([]); onFile?.(null); }}
             className="absolute end-2 top-2 grid size-9 place-items-center rounded-full bg-black/60 text-white"
           >
-            <TrashIcon size={17} weight="bold" />
+            <TrashIcon size={16} weight="bold" />
           </button>
         ) : null}
       </div>

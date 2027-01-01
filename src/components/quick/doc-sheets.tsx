@@ -100,19 +100,19 @@ export function ManyDocumentsSheet({ open, onClose, driverId, files: first }: { 
         onClick={() => pick.current?.click()}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => { e.preventDefault(); void add([...e.dataTransfer.files]); }}
-        className="grid min-h-[116px] place-items-center content-center gap-1.5 rounded-[20px] border-2 border-dashed border-line-strong px-4 text-center hover:border-brand-text hover:bg-raised"
+        className="grid min-h-[116px] place-items-center content-center gap-1.5 rounded-lg border-2 border-dashed border-line-strong px-4 text-center hover:border-brand-text hover:bg-raised"
       >
-        <UploadSimpleIcon size={30} weight="duotone" className="text-brand-text" />
-        <span className="font-[590]">{t.docs.manyDrop}</span>
+        <UploadSimpleIcon size={20} className="text-brand-text" />
+        <span className="font-medium">{t.docs.manyDrop}</span>
       </button>
       {files.map((x, i) => (
-        <div key={`${x.file.name}-${i}`} className="row rounded-2xl bg-raised p-2.5">
-          <span className="grid h-14 w-[88px] shrink-0 place-items-center overflow-hidden rounded-xl bg-sunken">
+        <div key={`${x.file.name}-${i}`} className="row rounded-lg bg-raised p-2.5">
+          <span className="grid h-14 w-[88px] shrink-0 place-items-center overflow-hidden rounded-md bg-sunken">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {urls[i] ? <img src={urls[i]} alt="" className="size-full object-cover" /> : <FilePdfIcon size={28} weight="duotone" className="text-bad" />}
+            {urls[i] ? <img src={urls[i]} alt="" className="size-full object-cover" /> : <FilePdfIcon size={20} className="text-bad" />}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[13px] text-ink-2" dir="ltr">{x.file.name}</span>
+            <span className="block truncate text-sm text-ink-2" dir="ltr">{x.file.name}</span>
             <select
               name="types" aria-label={t.docs.type} value={x.type}
               onChange={(e) => setList((l) => l.map((y, k) => (k === i ? { ...y, type: e.target.value as DocKey } : y)))}

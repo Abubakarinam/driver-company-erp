@@ -21,7 +21,7 @@ export function UploadButton({ companies, className = "btn btn-primary btn-lg" }
   const [named, setNamed] = useState<string | null>(null); // the month in the file name
   return (
     <>
-      <button type="button" className={className} onClick={() => setOpen((x) => ({ on: true, n: x.n + 1 }))}><FileXlsIcon size={23} weight="fill" />{w.upload}</button>
+      <button type="button" className={className} onClick={() => setOpen((x) => ({ on: true, n: x.n + 1 }))}><FileXlsIcon size={20} weight="fill" />{w.upload}</button>
       {open.n ? (
         <SheetForm key={open.n} open={open.on} onClose={() => setOpen((x) => ({ ...x, on: false }))} title={w.uploadTitle} sub={w.uploadSub} action={uploadSheetAction} submit={w.uploadSubmit} onDone={(r) => { const id = (r.data as { id: string } | undefined)?.id; if (id) router.push(`/payroll/sheet/${id}`); }}>
           <Field label={w.file} hint={w.fileHint}>
@@ -29,8 +29,8 @@ export function UploadButton({ companies, className = "btn btn-primary btn-lg" }
           </Field>
           <TextField label={w.month} name="month" type="month" value={month} onChange={(e) => { setMonth(e.target.value); setRead(false); }} hint={read ? w.monthFromName : undefined} />
           {named && month && named !== month ? (
-            <div className="rounded-2xl bg-warn-soft px-4 py-3.5">
-              <p className="mb-2 font-[600] text-warn">{fill(w.monthDiffers, { file: fmtPeriod(named, locale), month: fmtPeriod(month, locale) })}</p>
+            <div className="rounded-lg bg-warn-soft px-4 py-3.5">
+              <p className="mb-2 font-medium text-warn">{fill(w.monthDiffers, { file: fmtPeriod(named, locale), month: fmtPeriod(month, locale) })}</p>
               <Check key={month} name="monthOk" label={fill(w.monthYes, { month: fmtPeriod(month, locale) })} />
             </div>
           ) : null}
@@ -46,8 +46,8 @@ export function SalaryFiles() {
   const { t } = useI18n();
   const w = t.salary;
   return (
-    <Menu label={w.more} className="btn btn-plain btn-lg" button={<>Excel<CaretDownIcon size={15} weight="bold" /></>}>
-      <MenuItem icon={TableIcon} href="/salary-file?kind=blank" newTab>{w.blank}<span className="block text-[13px] font-normal text-ink-3">{w.blankSub}</span></MenuItem>
+    <Menu label={w.more} className="btn btn-plain btn-lg" button={<>Excel<CaretDownIcon size={14} weight="bold" /></>}>
+      <MenuItem icon={TableIcon} href="/salary-file?kind=blank" newTab>{w.blank}<span className="block text-sm font-normal text-ink-3">{w.blankSub}</span></MenuItem>
       <MenuItem icon={HashIcon} href="/salary-file?kind=list" newTab>{w.list}</MenuItem>
     </Menu>
   );

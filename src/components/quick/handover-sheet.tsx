@@ -84,7 +84,7 @@ function Handover({ kind, open, onClose, title, action, submit, vehicleId, who, 
         {steps.map((s, k) => (
           <button key={s} type="button" aria-current={s === step ? "step" : undefined} onClick={() => setStep(s)} className="min-w-[92px] flex-1 pt-1 text-start">
             <span aria-hidden className={`block h-1.5 rounded-full ${k < i ? "bg-good-mark" : s === step ? "bg-brand" : "bg-sunken"}`} />
-            <span className={`mt-1.5 block truncate text-[13.5px] ${s === step ? "font-[640]" : "text-ink-2"}`}>{w.steps[s]}</span>
+            <span className={`mt-1.5 block truncate text-sm ${s === step ? "font-medium" : "text-ink-2"}`}>{w.steps[s]}</span>
           </button>
         ))}
       </nav>
@@ -93,7 +93,7 @@ function Handover({ kind, open, onClose, title, action, submit, vehicleId, who, 
         footer={
           <div className="flex shrink-0 items-center gap-3 border-t border-line px-7 pt-4 pb-6 max-sm:px-5 max-sm:pb-[max(20px,env(safe-area-inset-bottom))]">
             {i > 0 ? <button type="button" className="btn btn-plain btn-lg" onClick={() => setStep(steps[i - 1])}>{w.back}</button> : null}
-            {i < steps.length - 1 ? <button key="next" type="button" className="btn btn-ink btn-lg min-w-0 flex-1" onClick={() => setStep(steps[i + 1])}><span className="truncate">{fill(w.next, { step: w.steps[steps[i + 1]] })}</span></button>
+            {i < steps.length - 1 ? <button key="next" type="button" className="btn btn-primary btn-lg min-w-0 flex-1" onClick={() => setStep(steps[i + 1])}><span className="truncate">{fill(w.next, { step: w.steps[steps[i + 1]] })}</span></button>
               : <Submit key="save" className="btn-primary btn-lg min-w-0 flex-1 whitespace-normal">{submit}</Submit>}
           </div>
         }
@@ -110,15 +110,15 @@ function Handover({ kind, open, onClose, title, action, submit, vehicleId, who, 
           <div className={show("look")}>
             <DamageBoard body={car?.body ?? "SEDAN"} color={car?.color ?? null} marks={marks} before={since} onChange={setMarks} />
             <fieldset>
-              <legend className="mb-2 flex w-full items-center justify-between"><span className="head text-[17px]">{w.parts}</span></legend>
+              <legend className="mb-2 flex w-full items-center justify-between"><span className="head text-lg">{w.parts}</span></legend>
               <button type="button" className="btn btn-plain btn-sm mb-2" onClick={() => setParts(Object.fromEntries(lists.PART.filter((p) => p.on).map((p) => [p.key, "GOOD" as const])))}><CheckIcon size={16} weight="bold" />{w.allGood}</button>
               <ul className="grid gap-x-8 sm:grid-cols-2">
                 {lists.PART.filter((p) => p.on).map((p) => (
                   <li key={p.key} className="flex items-center justify-between gap-3 border-b border-line py-2">
-                    <span className="min-w-0 leading-tight font-[560]">{wordOf(p, locale)}</span>
+                    <span className="min-w-0 leading-tight font-medium">{wordOf(p, locale)}</span>
                     <input type="hidden" name={`part:${p.key}`} value={parts[p.key] ?? ""} />
-                    <span role="group" aria-label={wordOf(p, locale)} className="flex shrink-0 rounded-xl bg-raised p-1">
-                      {PART_STATES.map((x) => <button key={x} type="button" aria-pressed={parts[p.key] === x} onClick={() => setParts((v) => ({ ...v, [p.key]: x }))} className={`min-h-8 rounded-lg px-2.5 text-[13px] font-[600] ${parts[p.key] === x ? (x === "GOOD" ? "bg-good-mark text-white" : x === "MINOR" ? "bg-warn-mark text-white" : "bg-bad-mark text-white") : "text-ink-2 hover:text-ink"}`}>{w.partStates[x]}</button>)}
+                    <span role="group" aria-label={wordOf(p, locale)} className="flex shrink-0 rounded-md bg-raised p-1">
+                      {PART_STATES.map((x) => <button key={x} type="button" aria-pressed={parts[p.key] === x} onClick={() => setParts((v) => ({ ...v, [p.key]: x }))} className={`min-h-8 rounded-md px-2.5 text-sm font-medium ${parts[p.key] === x ? (x === "GOOD" ? "bg-good-mark text-white" : x === "MINOR" ? "bg-warn-mark text-white" : "bg-bad-mark text-white") : "text-ink-2 hover:text-ink"}`}>{w.partStates[x]}</button>)}
                     </span>
                   </li>
                 ))}
@@ -132,22 +132,22 @@ function Handover({ kind, open, onClose, title, action, submit, vehicleId, who, 
           </div>
 
           <div className={show("items")}>
-            <div className="grid gap-6 rounded-[22px] bg-raised p-5 sm:grid-cols-2 [&_.input]:bg-surface">
+            <div className="grid gap-6 rounded-lg bg-raised p-5 sm:grid-cols-2 [&_.input]:bg-surface">
               <div className="grid content-start gap-3">
-                <TextField label={w.km} name="km" inputMode="numeric" ltr value={km} onChange={(e) => setKm(e.target.value)} hint={state?.km ? fill(w.kmLast, { n: fmtNumber(state.km) }) : undefined} className="[&_.input]:min-h-[58px] [&_.input]:text-[24px] [&_.input]:font-[680]" />
-                {lower ? <div className="rounded-2xl bg-warn-soft px-4 py-2.5 text-warn"><p className="font-[600]">{fill(w.kmLower, { n: fmtNumber(state!.km!) })}</p><Check name="kmOk" label={w.kmOk} /></div> : null}
+                <TextField label={w.km} name="km" inputMode="numeric" ltr value={km} onChange={(e) => setKm(e.target.value)} hint={state?.km ? fill(w.kmLast, { n: fmtNumber(state.km) }) : undefined} className="[&_.input]:min-h-[58px] [&_.input]:text-xl [&_.input]:font-semibold" />
+                {lower ? <div className="rounded-lg bg-warn-soft px-4 py-2.5 text-warn"><p className="font-medium">{fill(w.kmLower, { n: fmtNumber(state!.km!) })}</p><Check name="kmOk" label={w.kmOk} /></div> : null}
               </div>
               <FuelGauge value={fuel} onChange={setFuel} />
               <input type="hidden" name="fuel" value={fuel ?? ""} />
             </div>
             <Choice name="clean" label={w.clean} value={clean} onChange={setClean} options={CLEAN.map((x) => ({ value: x as string, label: w.cleans[x] }))} />
             <fieldset>
-              <legend className="mb-1 flex w-full items-center justify-between gap-3"><span className="head text-[17px]">{kind === "give" ? w.items : w.itemsBack}</span></legend>
-              <button type="button" className="link mb-2 text-[14px]" onClick={() => setItems(Object.fromEntries(allItems.map((x) => [x.key, true])))}>{w.itemsAll}</button>
+              <legend className="mb-1 flex w-full items-center justify-between gap-3"><span className="head text-lg">{kind === "give" ? w.items : w.itemsBack}</span></legend>
+              <button type="button" className="link mb-2 text-sm" onClick={() => setItems(Object.fromEntries(allItems.map((x) => [x.key, true])))}>{w.itemsAll}</button>
               <div className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
                 {allItems.map((x) => <div key={x.key}><input type="hidden" name="itemAsked" value={x.key} /><Check name="item" value={x.key} label={wordOf(x, locale)} checked={has(x.key)} onChange={(v) => setItems((y) => ({ ...y, [x.key]: v }))} /></div>)}
               </div>
-              {missing.length ? <p className="mt-3 rounded-2xl bg-bad-soft px-4 py-3 font-[600] text-bad">{fill(w.missing, { what: missing.map((x) => wordOf(x, locale)).join(", ") })}</p> : null}
+              {missing.length ? <p className="mt-3 rounded-lg bg-bad-soft px-4 py-3 font-medium text-bad">{fill(w.missing, { what: missing.map((x) => wordOf(x, locale)).join(", ") })}</p> : null}
             </fieldset>
             {kind === "give" ? null : (
               <div className="grid grid-cols-2 gap-3">
@@ -166,7 +166,7 @@ function Handover({ kind, open, onClose, title, action, submit, vehicleId, who, 
             </dl>
             {finish?.(fresh)}
             <div className="grid gap-4 sm:grid-cols-2"><SignPad name="driverSign" label={w.signDriver} /><SignPad name="staffSign" label={w.signStaff} /></div>
-            <p className="text-[14px] text-ink-3">{w.signLater}{onNew ? ` ${onNew}` : ""}</p>
+            <p className="text-sm text-ink-3">{w.signLater}{onNew ? ` ${onNew}` : ""}</p>
           </div>
         </div>
       </ActionForm>
@@ -174,7 +174,7 @@ function Handover({ kind, open, onClose, title, action, submit, vehicleId, who, 
   );
 }
 
-const Tag = ({ icon: I, on, bad, children }: { icon?: typeof CheckIcon; on?: boolean; bad?: boolean; children: React.ReactNode }) => <span className={`chip min-h-9 px-3.5 text-[14px] ${bad ? "chip-bad" : on ? "chip-good" : "chip-warn"}`}>{I ? <I size={17} weight="bold" /> : null}{children}</span>;
+const Tag = ({ icon: I, on, bad, children }: { icon?: typeof CheckIcon; on?: boolean; bad?: boolean; children: React.ReactNode }) => <span className={`chip min-h-9 px-3.5 text-sm ${bad ? "chip-bad" : on ? "chip-good" : "chip-warn"}`}>{I ? <I size={16} weight="bold" /> : null}{children}</span>;
 
 function Place({ places }: { places: string[] }) {
   const { t } = useI18n();
@@ -199,7 +199,7 @@ export function GiveCarSheet({ open, onClose, vehicleId, driverId }: { open: boo
       who={
         <>
           {vehicleId && v ? (
-            <div className="row justify-between rounded-[20px] bg-raised px-5 py-4"><input type="hidden" name="vehicleId" value={car} /><CarPicture id={`give${v.id}`} body={v.body} color={v.color} width={168} /><Plate plate={v.plate} width={124} /></div>
+            <div className="row justify-between rounded-lg bg-raised px-5 py-4"><input type="hidden" name="vehicleId" value={car} /><CarPicture id={`give${v.id}`} body={v.body} color={v.color} width={168} /><Plate plate={v.plate} width={124} /></div>
           ) : (
             <Picker name="vehicleId" label={t.cars.whichCar} placeholder={t.cash.form.searchCar} value={car} onChange={setCar} items={o ? o.cars.map((x) => carItem(x, t, x.driver ? `${t.labels.carStatus.ASSIGNED}: ${x.driver.name}` : undefined)) : null} />
           )}
@@ -232,9 +232,9 @@ export function TakeCarSheet({ open, onClose, assignmentId, vehicleId, plate, dr
     <Handover
       kind="take" open={open} onClose={onClose} title={fill(t.cars.takeTitle, { plate, name: driver })} action={takeCarAction} submit={t.cars.takeSubmit} vehicleId={vehicleId}
       finish={(fresh) => (
-        <div className="grid gap-2 rounded-[20px] bg-raised px-5 py-4">
+        <div className="grid gap-2 rounded-lg bg-raised px-5 py-4">
           <input type="hidden" name="assignmentId" value={assignmentId} /><input type="hidden" name="plate" value={plate} />
-          {fresh.length ? <p className="font-[620] text-bad">{plural(t.hand.damageNew, fresh.length, locale)}</p> : null}
+          {fresh.length ? <p className="font-medium text-bad">{plural(t.hand.damageNew, fresh.length, locale)}</p> : null}
           <Check name="toWorkshop" label={t.cars.toWorkshop} />
           {canCharge ? <Check name="charge" label={t.cars.chargeAsk} checked={charge} onChange={setCharge} /> : null}
           {charge ? <TextField label={t.cars.chargeHow} name="chargeAmount" inputMode="decimal" ltr className="max-w-[260px] pb-1 [&_.input]:bg-surface" /> : null}

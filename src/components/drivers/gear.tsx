@@ -27,17 +27,17 @@ export function Gear({ driverId, name, gear, canEdit, canMoney }: { driverId: st
   return (
     <section className="card p-6 max-md:p-5">
       <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
-        <h2 className="head text-[19px]">{w.gear}</h2>
+        <h2 className="head text-lg">{w.gear}</h2>
         {canEdit ? <button type="button" className="btn btn-plain btn-sm" onClick={() => { setPicked([]); setGive((x) => ({ on: true, n: x.n + 1 })); }}><PlusIcon size={16} weight="bold" />{w.gearGive}</button> : null}
       </div>
       {gear.length ? (
         <ul className="grid gap-x-8 md:grid-cols-2">
           {gear.map((g) => (
             <li key={g.id} className={`flex items-center gap-4 border-b border-line py-3 ${g.back ? "opacity-60" : ""}`}>
-              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-raised text-ink-2"><TShirtIcon size={23} weight="duotone" /></span>
+              <TShirtIcon size={18} className="shrink-0 text-ink-2" />
               <span className="min-w-0 flex-1 leading-snug">
-                <span className="block font-[620]">{g.quantity > 1 ? `${g.quantity} × ` : ""}{g.label}</span>
-                <span className="block text-[13.5px] text-ink-2">{[g.serial, g.value ? sar(g.value, locale) : null, g.back ? fill(w.gearReturned, { date: fmtDate(g.back, locale) }) : fill(w.gearSince, { date: fmtDate(g.since, locale) })].filter(Boolean).join(" · ")}</span>
+                <span className="block font-medium">{g.quantity > 1 ? `${g.quantity} × ` : ""}{g.label}</span>
+                <span className="block text-sm text-ink-2">{[g.serial, g.value ? sar(g.value, locale) : null, g.back ? fill(w.gearReturned, { date: fmtDate(g.back, locale) }) : fill(w.gearSince, { date: fmtDate(g.since, locale) })].filter(Boolean).join(" · ")}</span>
               </span>
               {g.back ? <Chip tone={g.state === "GOOD" ? "good" : "bad"}>{w.gearStates[(g.state ?? "GOOD") as "GOOD"]}</Chip> : canEdit ? <button type="button" className="btn btn-quiet btn-sm" onClick={() => { setState("GOOD"); setCharge(false); setBack({ g, on: true }); }}>{w.gearBack}</button> : null}
             </li>
@@ -52,7 +52,7 @@ export function Gear({ driverId, name, gear, canEdit, canMoney }: { driverId: st
             {items.map((x) => {
               const on = picked.includes(x.key);
               return (
-                <div key={x.key} className={`rounded-2xl px-4 py-2.5 ${on ? "bg-brand-soft" : "bg-raised"}`}>
+                <div key={x.key} className={`rounded-lg px-4 py-2.5 ${on ? "bg-brand-soft" : "bg-raised"}`}>
                   <Check name="item" value={x.key} label={wordOf(x, locale)} checked={on} onChange={(v) => setPicked((l) => (v ? [...l, x.key] : l.filter((k) => k !== x.key)))} />
                   {on ? (
                     <div className="mt-2 mb-1.5 grid grid-cols-[84px_1fr_1fr] gap-2.5 [&_.input]:bg-surface">

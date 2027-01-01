@@ -36,11 +36,15 @@ const P2 = addMonths(P, -2);
 const started = Date.now();
 const pair = (list: "PHOTO" | "ITEM" | "PART" | "GEAR", key: string) => { const [, label, labelAr] = BUILT_IN[list].find(([k]) => k === key)!; return { key, label, labelAr }; };
 const day = (n: number) => new Date(today.getTime() + n * DAY);
+/** The day each date was meant to be, so that what is pressed into one day still happens in its order. */
+const meant = new WeakMap<Date, number>();
 /** Day `d` of a month, never after today. In a young month the days are pressed together. */
 const on = (period: string, d: number) => {
   const now = today.getUTCDate();
   const real = period === P && now < 30 ? Math.max(1, Math.round((d * now) / 30)) : d;
-  return new Date(`${period}-${String(real).padStart(2, "0")}T00:00:00.000Z`);
+  const date = new Date(`${period}-${String(real).padStart(2, "0")}T00:00:00.000Z`);
+  meant.set(date, d);
+  return date;
 };
 const jpeg = (svg: string, width?: number) => {
   const s = sharp(Buffer.from(svg));
@@ -194,10 +198,10 @@ async function main() {
   }
 
   // ─── What happened, day by day ────────────────────────────────────────────
-  const events: { at: Date; run: () => Promise<unknown> }[] = [];
+  const events: { at: Date; date: number; order: number; run: (at: Date) => Promise<unknown> }[] = [];
   const at = (date: Date, hour: number, run: (at: Date) => Promise<unknown>) => {
     const t = new Date(Math.min(date.getTime() + hour * 3_600_000, started - 60_000 - Math.random() * 600_000));
-    events.push({ at: t, run: () => run(t) });
+    events.push({ at: t, date: date.getTime(), order: (meant.get(date) ?? 0) * 24 + hour, run });
   };
   const who = (k: string) => drivers.get(k)!.id;
 
@@ -462,11 +466,12 @@ async function main() {
   at(on(P, 30), 11, () => askForCash(staff.supervisor, { amount: D(400), note: "Fuel and washing for two car handovers" }));
 
   // Run everything in the right order, then give each row the time it is meant to have.
-  events.sort((a, b) => a.at.getTime() - b.at.getTime());
+  events.sort((a, b) => a.date - b.date || a.order - b.order);
+  for (let i = 1; i < events.length; i++) if (events[i].at <= events[i - 1].at) events[i].at = new Date(events[i - 1].at.getTime() + 1000);
   const tables = ["AuditLog", "CashBox", "CashEntry", "CashHandover", "DriverTransaction", "Loan", "VehicleAssignment", "VehicleHandover", "VehicleExpense", "DriverCost", "DriverMove", "SalarySheet", "VehicleIncident"];
   for (const [i, e] of events.entries()) {
     const t0 = new Date();
-    await e.run();
+    await e.run(e.at);
     const t = new Date(e.at.getTime() + i);
     await db.$transaction(tables.map((name) => db.$executeRawUnsafe(`UPDATE "${name}" SET "createdAt" = $1 WHERE "createdAt" >= $2`, t, t0)));
   }

@@ -28,7 +28,7 @@ export default async function CarsPage({ searchParams }: { searchParams: Promise
       <div className={chosen ? "max-lg:hidden" : ""}>
         <PageHead title={t.cars.title} sub={cars.length ? plural(t.cars.count, mine, locale) : undefined}>
           {add}
-          <QuickButton q={{ kind: "giveCar" }} className="btn btn-primary"><KeyIcon size={20} weight="fill" />{t.shell.actions.giveCar}</QuickButton>
+          <QuickButton q={{ kind: "giveCar" }} className="btn btn-primary"><KeyIcon size={18} weight="fill" />{t.shell.actions.giveCar}</QuickButton>
         </PageHead>
       </div>
       {car ? (

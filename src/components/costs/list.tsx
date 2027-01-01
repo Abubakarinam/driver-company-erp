@@ -35,9 +35,9 @@ export function Costs({ list, driverId, canEdit }: { list: CostView[]; driverId?
     <section>
       {driverId && list.length < 6 ? null : (
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <label className="relative min-w-[230px] flex-1"><MagnifyingGlassIcon size={19} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-ink-3" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={w.search} aria-label={w.search} className="input min-h-[48px] bg-surface ps-11" /></label>
-          <div className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
-            {FILTERS.map((f) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className="min-h-10 shrink-0 rounded-full px-4 font-[590] text-ink-2 hover:bg-sunken aria-pressed:bg-ink aria-pressed:text-surface">{w.filters[f]}</button>)}
+          <label className="relative min-w-[230px] flex-1"><MagnifyingGlassIcon size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-ink-3" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={w.search} aria-label={w.search} className="input ps-9" /></label>
+          <div className="tabs">
+            {FILTERS.map((f) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className="tab">{w.filters[f]}</button>)}
           </div>
         </div>
       )}
@@ -45,11 +45,11 @@ export function Costs({ list, driverId, canEdit }: { list: CostView[]; driverId?
         <ul className="card divide-y divide-line px-6 max-md:px-4">
           {shown.map((c) => (
             <li key={c.id} className={`grid grid-cols-[52px_minmax(0,1.25fr)_minmax(170px,1fr)_auto_36px] items-center gap-x-5 gap-y-2 py-4 max-md:grid-cols-[44px_minmax(0,1fr)_auto_32px] max-md:gap-x-3 ${c.undone !== null ? "opacity-55" : ""}`}>
-              {driverId ? <span className="grid size-[52px] place-items-center rounded-2xl bg-raised text-ink-2 max-md:size-11"><StampIcon size={26} weight="duotone" /></span> : <Link href={`/drivers/${c.driver.id}?tab=costs`}><Avatar name={c.driver.name} photoId={c.driver.photoId} size={52} /></Link>}
+              {driverId ? <span className="grid size-10 place-items-center text-ink-3"><StampIcon size={18} /></span> : <Link href={`/drivers/${c.driver.id}?tab=costs`}><Avatar name={c.driver.name} photoId={c.driver.photoId} size={52} /></Link>}
               <div className="min-w-0 leading-snug">
-                <p className={`truncate font-[640] ${c.undone !== null ? "line-through" : ""}`} dir="auto">{c.label}</p>
-                {driverId ? null : <Link href={`/drivers/${c.driver.id}?tab=costs`} className="block truncate text-[14.5px] hover:underline">{locale === "ar" && c.driver.nameAr ? c.driver.nameAr : c.driver.name}</Link>}
-                <p className="flex flex-wrap items-center gap-x-2 text-[13.5px] text-ink-3">
+                <p className={`truncate font-medium ${c.undone !== null ? "line-through" : ""}`} dir="auto">{c.label}</p>
+                {driverId ? null : <Link href={`/drivers/${c.driver.id}?tab=costs`} className="block truncate text-sm hover:underline">{locale === "ar" && c.driver.nameAr ? c.driver.nameAr : c.driver.name}</Link>}
+                <p className="flex flex-wrap items-center gap-x-2 text-sm text-ink-3">
                   <span>{fmtDate(c.date, locale)}</span>
                   {c.from && c.to ? <span>{fill(w.coversText, { from: fmtDate(c.from, locale, "short"), to: fmtDate(c.to, locale) })}</span> : null}
                   {c.reference ? <span className="num">{c.reference}</span> : null}
@@ -60,13 +60,13 @@ export function Costs({ list, driverId, canEdit }: { list: CostView[]; driverId?
               </div>
               <div className="min-w-0 max-md:order-last max-md:col-span-full">
                 <Parts c={c} />
-                <p className="mt-1.5 text-[13.5px] leading-snug text-ink-2">
+                <p className="mt-1.5 text-sm leading-snug text-ink-2">
                   {!c.driverPart ? w.companyAll : c.plan === "PAID" ? w.paidSelf : c.undone !== null ? null : c.left === 0 ? w.paidBack : fill(w.leftOf, { left: sar(c.left, locale), total: sar(c.driverPart, locale) })}
                   {c.left > 0 && c.monthly && c.first ? <span className="block text-ink-3">{c.monthly >= c.driverPart ? fill(w.planOne, { amount: sar(c.monthly, locale), from: fmtPeriod(c.first, locale) }) : fill(w.planLine, { amount: sar(c.monthly, locale), from: fmtPeriod(c.first, locale, false), to: fmtPeriod(addMonths(c.first, Math.ceil(c.driverPart / c.monthly) - 1), locale) })}</span> : null}
                 </p>
               </div>
-              <Money value={c.total} className={`min-w-[84px] justify-end text-end text-[19px] font-[690] ${c.undone !== null ? "line-through" : ""}`} />
-              <Menu label={t.common.more} className="btn btn-quiet btn-icon btn-sm" button={<DotsThreeIcon size={22} weight="bold" />}>
+              <Money value={c.total} className={`min-w-[84px] justify-end text-end text-lg font-semibold ${c.undone !== null ? "line-through" : ""}`} />
+              <Menu label={t.common.more} className="btn btn-quiet btn-icon btn-sm" button={<DotsThreeIcon size={18} weight="bold" />}>
                 {driverId ? null : <MenuItem icon={UserIcon} href={`/drivers/${c.driver.id}?tab=costs`}>{c.driver.name}</MenuItem>}
                 {c.driverPart ? <MenuItem icon={PrinterIcon} href={`/print/cost/${c.id}`} newTab>{w.print}</MenuItem> : null}
                 {canEdit && c.undone === null ? <MenuItem icon={ArrowUUpLeftIcon} onClick={() => setUndo({ c, on: true })}>{w.undo}</MenuItem> : null}
@@ -94,7 +94,7 @@ export function Parts({ c }: { c: Pick<CostView, "company" | "driverPart" | "oth
   return (
     <>
       <span aria-hidden className="flex h-2 gap-0.5 overflow-hidden rounded-full">{on.map(([l, v, k]) => <i key={l} className={`h-full ${k}`} style={{ width: `${(v / c.total) * 100}%` }} />)}</span>
-      {on.length > 1 ? <span className="mt-1.5 flex flex-wrap gap-x-4 text-[13.5px]">{on.map(([l, v, k]) => <span key={l} className="flex items-center gap-1.5"><i className={`size-2 rounded-full ${k}`} />{l} <Money value={v} className="font-[600]" /></span>)}</span> : null}
+      {on.length > 1 ? <span className="mt-1.5 flex flex-wrap gap-x-4 text-sm">{on.map(([l, v, k]) => <span key={l} className="flex items-center gap-1.5"><i className={`size-2 rounded-full ${k}`} />{l} <Money value={v} className="font-medium" /></span>)}</span> : null}
     </>
   );
 }
@@ -103,22 +103,21 @@ export function Parts({ c }: { c: Pick<CostView, "company" | "driverPart" | "oth
 export function ComingUp({ list }: { list: Coming[] }) {
   const { t, locale } = useI18n();
   const w = t.costs;
+  const [all, setAll] = useState(false);
   if (!list.length) return null;
   return (
-    <section className="card mb-6 p-6 max-md:p-5">
-      <h2 className="head text-[19px]">{w.coming}</h2>
-      <p className="mb-4 text-ink-2">{w.comingText}</p>
-      <ul className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-2">
-        {list.map((x) => (
-          <li key={x.id} className="grid w-[232px] shrink-0 gap-3 rounded-[20px] bg-raised p-4 shadow-[inset_0_0_0_1px_var(--line)]">
-            <Link href={`/drivers/${x.driver.id}`} className="row min-w-0"><Avatar name={x.driver.name} photoId={x.driver.photoId} size={42} /><span className="min-w-0 truncate font-[620]">{locale === "ar" && x.driver.nameAr ? x.driver.nameAr : x.driver.name}</span></Link>
-            <div className="flex items-center justify-between gap-2">
-              <span className="leading-tight"><span className="block text-[14px]">{fmtDate(x.expires, locale)}</span><Chip tone={x.days < 0 ? "bad" : x.days < 31 ? "warn" : "plain"} className="mt-1 -ms-1">{plural(x.days < 0 ? w.ago : w.inDays, Math.abs(x.days), locale)}</Chip></span>
-              <QuickButton q={{ kind: "cost", driverId: x.driver.id, type: "IQAMA" }} className="btn btn-ink btn-sm">{w.renew}</QuickButton>
-            </div>
+    <section className="card mb-6 p-5">
+      <h2 className="head text-lg">{w.coming}</h2>
+      <ul className="mt-2 grid gap-x-10 lg:grid-cols-2">
+        {list.slice(0, all ? undefined : 6).map((x) => (
+          <li key={x.id} className="flex min-h-14 items-center gap-4 border-t border-line py-2 lg:[&:nth-child(-n+2)]:border-t-0 max-lg:first:border-t-0">
+            <Link href={`/drivers/${x.driver.id}`} className="row min-w-0 flex-1 hover:underline"><Avatar name={x.driver.name} photoId={x.driver.photoId} size={32} /><span className="min-w-0 truncate font-medium">{locale === "ar" && x.driver.nameAr ? x.driver.nameAr : x.driver.name}</span></Link>
+            <span className={`text-sm ${x.days < 0 ? "text-bad" : x.days < 31 ? "text-warn" : "text-ink-2"}`} title={fmtDate(x.expires, locale)}>{plural(x.days < 0 ? w.ago : w.inDays, Math.abs(x.days), locale)}</span>
+            <QuickButton q={{ kind: "cost", driverId: x.driver.id, type: "IQAMA" }} className="btn btn-plain btn-sm">{w.renew}</QuickButton>
           </li>
         ))}
       </ul>
+      {list.length > 6 && !all ? <button type="button" className="link mt-2 text-sm" onClick={() => setAll(true)}>{t.common.seeAll} ({list.length})</button> : null}
     </section>
   );
 }

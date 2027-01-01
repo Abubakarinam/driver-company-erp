@@ -49,11 +49,11 @@ export function Picker({ name, label, placeholder, items, value, onChange, autoF
       <span id={`${id}l`}>{label}</span>
       <input type="hidden" name={name} value={value} />
       {chosen ? (
-        <div className="row rounded-2xl bg-brand-soft p-2.5 pe-3 shadow-[inset_0_0_0_2px_var(--brand-text)]">
+        <div className="row rounded-lg bg-brand-soft p-2.5 pe-3 shadow-[inset_0_0_0_1px_var(--brand-text)]">
           {face(chosen, 46)}
           <span className="min-w-0 flex-1">
-            <span className="block truncate font-[620]">{chosen.title}</span>
-            {chosen.sub ? <span className="block truncate text-[13.5px] text-ink-2">{chosen.sub}</span> : null}
+            <span className="block truncate font-medium">{chosen.title}</span>
+            {chosen.sub ? <span className="block truncate text-sm text-ink-2">{chosen.sub}</span> : null}
           </span>
           <button
             type="button"
@@ -67,9 +67,9 @@ export function Picker({ name, label, placeholder, items, value, onChange, autoF
           </button>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-[18px] bg-raised shadow-[inset_0_0_0_1px_var(--line)] focus-within:shadow-[inset_0_0_0_2px_var(--brand-text)]">
+        <div className="overflow-hidden rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--line)] focus-within:shadow-[inset_0_0_0_1px_var(--brand-text)]">
           <div className="relative">
-            <MagnifyingGlassIcon size={19} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-ink-3" />
+            <MagnifyingGlassIcon size={18} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-ink-3" />
             <input
               ref={input}
               value={q}
@@ -103,7 +103,7 @@ export function Picker({ name, label, placeholder, items, value, onChange, autoF
           <div ref={list} id={`${id}b`} role="listbox" aria-labelledby={`${id}l`} className="max-h-[252px] overflow-y-auto overscroll-contain border-t border-line p-1.5">
             {items === null ? (
               <div className="grid gap-1.5" aria-hidden>
-                {[0, 1, 2].map((i) => <div key={i} className="h-[52px] animate-pulse rounded-xl bg-sunken" />)}
+                {[0, 1, 2].map((i) => <div key={i} className="h-[52px] animate-pulse rounded-md bg-sunken" />)}
               </div>
             ) : found.length ? (
               found.map((x, i) => (
@@ -115,12 +115,12 @@ export function Picker({ name, label, placeholder, items, value, onChange, autoF
                   aria-disabled={Boolean(x.blocked)}
                   onPointerMove={() => setActive(i)}
                   onClick={() => pick(x)}
-                  className={`row rounded-xl px-2 py-1.5 ${x.blocked ? "opacity-55" : "cursor-pointer"} ${i === active && !x.blocked && q ? "bg-surface shadow-card" : x.blocked ? "" : "hover:bg-surface hover:shadow-card"}`}
+                  className={`row rounded-md px-2 py-1.5 ${x.blocked ? "opacity-55" : "cursor-pointer"} ${i === active && !x.blocked && q ? "bg-surface shadow-card" : x.blocked ? "" : "hover:bg-surface hover:shadow-card"}`}
                 >
                   {face(x, 40)}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-[590]">{x.title}</span>
-                    <span className="block truncate text-[13px] text-ink-2">{x.blocked ?? x.sub}</span>
+                    <span className="block truncate font-medium">{x.title}</span>
+                    <span className="block truncate text-sm text-ink-2">{x.blocked ?? x.sub}</span>
                   </span>
                   {x.end}
                 </div>

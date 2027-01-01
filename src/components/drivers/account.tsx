@@ -43,26 +43,26 @@ export function Statement({ rows, driverId, canEdit }: { rows: StatementRow[]; d
         const list = shown.filter((r) => r.date.startsWith(p));
         return (
           <section key={p} aria-label={fmtPeriod(p, locale)} className="mt-5 first:mt-0">
-            <h3 className="mb-1 flex items-baseline justify-between gap-4 border-b-2 border-ink pb-2 font-[640]">
+            <h3 className="mb-1 flex items-baseline justify-between gap-4 border-b border-line pb-2 font-medium">
               {fmtPeriod(p, locale)}
-              <span className="text-[13px] font-normal text-ink-3 max-sm:hidden">{m.columns.balance}</span>
+              <span className="text-sm font-normal text-ink-3 max-sm:hidden">{m.columns.balance}</span>
             </h3>
             <ul>
               {list.map((r) => {
                 const I = ICON[r.type] ?? ReceiptIcon;
                 return (
                   <li key={r.id} className={`grid grid-cols-[46px_40px_minmax(0,1fr)_auto_116px_36px] items-center gap-x-3 border-b border-line py-2.5 last:border-b-0 max-md:grid-cols-[34px_minmax(0,1fr)_auto_32px] max-md:gap-x-2.5 ${r.undone !== null ? "opacity-55" : ""}`}>
-                    <span className="text-center leading-none"><span className="num tnum block text-[18px] font-[660]">{Number(r.date.slice(8))}</span></span>
-                    <span className="grid size-10 place-items-center rounded-2xl bg-raised text-ink-2 max-md:hidden"><I size={22} weight="duotone" /></span>
+                    <span className="text-center leading-none"><span className="num tnum block text-lg font-semibold">{Number(r.date.slice(8))}</span></span>
+                    <span className="grid place-items-center text-ink-2 max-md:hidden"><I size={18} /></span>
                     <span className="min-w-0">
-                      <span className={`block truncate font-[600] ${r.undone !== null ? "line-through" : ""}`}>{name(r)}</span>
-                      <span className="block truncate text-[14px] text-ink-2" dir="auto">{r.undone !== null ? `${t.common.undone}: ${r.undone}` : sub(r)}</span>
+                      <span className={`block truncate font-medium ${r.undone !== null ? "line-through" : ""}`}>{name(r)}</span>
+                      <span className="block truncate text-sm text-ink-2" dir="auto">{r.undone !== null ? `${t.common.undone}: ${r.undone}` : sub(r)}</span>
                     </span>
-                    {r.change ? <Money value={r.change} plus className={`text-[16px] font-[650] ${r.undone !== null ? "line-through" : r.change > 0 ? "text-good" : ""}`} />
-                      : <span className="text-[15px] text-ink-3" title={t.labels.method.DEDUCTION}><Money value={r.size} /></span>}
-                    <span className="text-end text-[15px] text-ink-2 max-md:hidden">{r.undone === null ? <Money value={r.balance} /> : null}</span>
-                    <Menu label={t.common.more} className="btn btn-quiet btn-icon btn-sm" button={<DotsThreeIcon size={22} weight="bold" />}>
-                      <div className="px-3 pt-1 pb-2 text-[13px] text-ink-3 md:hidden">{m.columns.balance}: <Money value={r.balance} /></div>
+                    {r.change ? <Money value={r.change} plus className={`text-base font-semibold ${r.undone !== null ? "line-through" : r.change > 0 ? "text-good" : ""}`} />
+                      : <span className="text-base text-ink-3" title={t.labels.method.DEDUCTION}><Money value={r.size} /></span>}
+                    <span className="text-end text-base text-ink-2 max-md:hidden">{r.undone === null ? <Money value={r.balance} /> : null}</span>
+                    <Menu label={t.common.more} className="btn btn-quiet btn-icon btn-sm" button={<DotsThreeIcon size={18} weight="bold" />}>
+                      <div className="px-3 pt-1 pb-2 text-sm text-ink-3 md:hidden">{m.columns.balance}: <Money value={r.balance} /></div>
                       {r.cashBox ? <MenuItem icon={VaultIcon} href={`/cash?box=${r.cashBox.id}`}>{m.fromCash}</MenuItem> : null}
                       {r.payroll ? <MenuItem icon={MoneyWavyIcon} href={`/payroll/${r.payroll.id}`}>{m.fromPayroll}</MenuItem> : null}
                       <MenuItem icon={PrinterIcon} href={`/print/account/${driverId}`} newTab>{m.printStatement}</MenuItem>
@@ -99,7 +99,7 @@ export function ChargeButton({ driverId, className = "btn btn-plain" }: { driver
   const adds = type === "BONUS" || (type === "ADJUSTMENT" && way === "credit");
   return (
     <>
-      <button type="button" className={className} onClick={() => { setText(""); setOpen((x) => ({ on: true, n: x.n + 1 })); }}><ScalesIcon size={20} weight="duotone" />{m.charge}</button>
+      <button type="button" className={className} onClick={() => { setText(""); setOpen((x) => ({ on: true, n: x.n + 1 })); }}><ScalesIcon size={18} />{m.charge}</button>
       {open.n ? (
         <SheetForm key={open.n} open={open.on} onClose={() => setOpen((x) => ({ ...x, on: false }))} title={m.chargeTitle} sub={m.chargeSub} action={chargeAction} submit={m.chargeSubmit}>
           <input type="hidden" name="driverId" value={driverId} />
@@ -122,8 +122,8 @@ export const StatementLinks = ({ driverId }: { driverId: string }) => {
   const { t } = useI18n();
   return (
     <div className="flex gap-2">
-      <a className="btn btn-plain btn-sm" href={`/print/account/${driverId}`} target="_blank"><PrinterIcon size={18} weight="duotone" />{t.common.print}</a>
-      <a className="btn btn-plain btn-sm" href={`/drivers/${driverId}/account.csv`} download title={t.money.download}><DownloadSimpleIcon size={18} weight="duotone" />Excel</a>
+      <a className="btn btn-plain btn-sm" href={`/print/account/${driverId}`} target="_blank"><PrinterIcon size={18} />{t.common.print}</a>
+      <a className="btn btn-plain btn-sm" href={`/drivers/${driverId}/account.csv`} download title={t.money.download}><DownloadSimpleIcon size={18} />Excel</a>
     </div>
   );
 };

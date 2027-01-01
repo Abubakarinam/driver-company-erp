@@ -22,7 +22,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHead title={t.docs.title} sub={t.docs.sub}>
-        <QuickButton q={{ kind: "addDocument" }} className="btn btn-primary"><FilesIcon size={20} weight="fill" />{t.docs.addTitle}</QuickButton>
+        <QuickButton q={{ kind: "addDocument" }} className="btn btn-primary"><FilesIcon size={18} weight="fill" />{t.docs.addTitle}</QuickButton>
       </PageHead>
       <PaperList papers={papers} first={show} months={Array.from({ length: 12 }, (_, i) => addMonths(currentPeriod(), i))} />
     </>

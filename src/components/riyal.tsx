@@ -35,7 +35,7 @@ export function BigMoney({ value, className = "" }: { value: number; className?:
       <Riyal className="size-[0.68em] translate-y-[0.01em]" />
       <span>
         {riyals}
-        <span className="text-[0.48em] font-[600] opacity-60">.{halalas}</span>
+        <span className="text-[0.48em] font-medium opacity-60">.{halalas}</span>
       </span>
     </span>
   );

@@ -26,7 +26,7 @@ export function FuelGauge({ value, onChange, still }: { value: number | null; on
       {onChange ? (
         <label className="mt-1 grid w-full max-w-[230px] gap-1 text-center" dir="ltr">
           <input type="range" min={0} max={8} step={1} value={v} onChange={(e) => onChange(Number(e.target.value))} onPointerDown={() => value === null && onChange(v)} aria-label={w.fuel} className="w-full accent-[var(--brand)]" />
-          <span className="flex items-center justify-center gap-1.5 text-[14px] font-[600]"><GasPumpIcon size={17} weight="duotone" />{value === null ? w.fuel : value === 0 ? w.empty : value === 8 ? w.full : fill(w.fuelOf, { n: value })}</span>
+          <span className="flex items-center justify-center gap-1.5 text-sm font-medium"><GasPumpIcon size={16} />{value === null ? w.fuel : value === 0 ? w.empty : value === 8 ? w.full : fill(w.fuelOf, { n: value })}</span>
         </label>
       ) : null}
     </div>
@@ -58,9 +58,9 @@ export function SignPad({ name, label }: { name: string; label: string }) {
   };
   return (
     <div className="field">
-      <span className="flex items-center justify-between">{label}{signed ? <button type="button" className="link inline-flex items-center gap-1 text-[13.5px]" onClick={() => { const c = canvas.current!; c.getContext("2d")!.clearRect(0, 0, c.width, c.height); setSigned(false); setFiles(input.current, []); }}><EraserIcon size={15} />{t.hand.signClear}</button> : null}</span>
-      <div className="relative h-[136px] overflow-hidden rounded-[18px] bg-white shadow-[inset_0_0_0_1px_var(--line-strong)]">
-        {signed ? null : <span className="pointer-events-none absolute inset-0 grid place-items-center text-[14px] text-[#6b717c]">{t.hand.signHint}</span>}
+      <span className="flex items-center justify-between">{label}{signed ? <button type="button" className="link inline-flex items-center gap-1 text-sm" onClick={() => { const c = canvas.current!; c.getContext("2d")!.clearRect(0, 0, c.width, c.height); setSigned(false); setFiles(input.current, []); }}><EraserIcon size={14} />{t.hand.signClear}</button> : null}</span>
+      <div className="relative h-[136px] overflow-hidden rounded-lg bg-white shadow-[inset_0_0_0_1px_var(--line-strong)]">
+        {signed ? null : <span className="pointer-events-none absolute inset-0 grid place-items-center text-sm text-[#6b717c]">{t.hand.signHint}</span>}
         <span aria-hidden className="pointer-events-none absolute inset-x-6 bottom-8 border-b border-[#c9ccd3]" />
         <canvas
           ref={canvas} aria-label={label} className="absolute inset-0 size-full touch-none"

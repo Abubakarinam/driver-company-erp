@@ -21,7 +21,7 @@ export function ImportButton({ companies, className = "btn btn-primary" }: { com
   const p = t.payroll;
   return (
     <>
-      <button type="button" className={className} onClick={() => setOpen(true)}><UploadSimpleIcon size={20} weight="bold" />{p.import}</button>
+      <button type="button" className={className} onClick={() => setOpen(true)}><UploadSimpleIcon size={18} weight="bold" />{p.import}</button>
       <SheetForm open={open} onClose={() => setOpen(false)} title={p.importTitle} sub={p.importSub} action={importPayrollAction} submit={p.importSubmit} onDone={(r) => { const id = (r as { data?: { id: string } }).data?.id; if (id) router.push(`/payroll/${id}`); }}>
         <SelectField label={t.common.company} name="companyId" options={companies.map((c) => ({ value: c.id, label: c.name }))} />
         <Field label={p.file} hint={p.fileHint}><input type="file" name="file" accept=".xlsx" className="input !py-2.5" /></Field>
@@ -48,13 +48,13 @@ export function PayList({ list, today, canPay }: { list: Unpaid[]; today: string
             <label className={`row py-2.5 ${canPay ? "cursor-pointer" : ""}`}>
               {canPay ? <input type="checkbox" className="size-5 shrink-0 accent-[var(--brand)]" checked={!off.includes(d.id)} onChange={(e) => setOff((x) => (e.target.checked ? x.filter((y) => y !== d.id) : [...x, d.id]))} /> : null}
               <Avatar name={d.name} photoId={d.photoId} size={40} />
-              <span className="min-w-0 flex-1 leading-snug"><span className="block truncate font-[600]">{locale === "ar" && d.nameAr ? d.nameAr : d.name}</span><span className="num block truncate text-[13.5px] text-ink-3">{d.iban ?? ""}</span></span>
-              <Money value={d.pay} className="text-[16px] font-[660]" />
+              <span className="min-w-0 flex-1 leading-snug"><span className="block truncate font-medium">{locale === "ar" && d.nameAr ? d.nameAr : d.name}</span><span className="num block truncate text-sm text-ink-3">{d.iban ?? ""}</span></span>
+              <Money value={d.pay} className="text-base font-semibold" />
             </label>
           </li>
         ))}
       </ul>
-      {canPay ? <button type="button" disabled={!chosen.length} className="btn btn-primary btn-lg mt-4 w-full" onClick={() => setOpen(true)}><CheckIcon size={20} weight="bold" />{fill(p.payAll, { amount: sar(total, locale), n: chosen.length })}</button> : null}
+      {canPay ? <button type="button" disabled={!chosen.length} className="btn btn-primary btn-lg mt-4 w-full" onClick={() => setOpen(true)}><CheckIcon size={18} weight="bold" />{fill(p.payAll, { amount: sar(total, locale), n: chosen.length })}</button> : null}
       <SheetForm box open={open} onClose={() => setOpen(false)} title={p.payTitle} sub={p.paySub} action={paySalariesAction} submit={fill(p.paySubmit, { amount: sar(total, locale) })}>
         {chosen.map((d) => <input key={d.id} type="hidden" name="driverId" value={d.id} />)}
         <input type="hidden" name="amount" value={total} />
@@ -74,7 +74,7 @@ export function LinkIds({ runId, ids }: { runId: string; ids: string[] }) {
       {ids.map((id) => (
         <ActionForm key={id} action={linkRiderAction} className="grid grid-cols-[110px_minmax(0,1fr)_auto] items-end gap-4 max-md:grid-cols-1">
           <input type="hidden" name="runId" value={runId} /><input type="hidden" name="externalId" value={id} />
-          <span className="num tnum pb-2.5 text-[17px] font-[680]">{id}</span>
+          <span className="num tnum pb-2.5 text-lg font-semibold">{id}</span>
           <Picker name="driverId" label={t.payroll.linkTitle} placeholder={t.cash.form.searchDriver} value={who[id] ?? ""} onChange={(v) => setWho((x) => ({ ...x, [id]: v }))} items={o ? o.drivers.map((d) => ({ ...driverItem(d, locale, t), end: undefined })) : null} />
           <Submit className="btn-ink" disabled={!who[id]}>{t.payroll.link}</Submit>
         </ActionForm>
@@ -96,7 +96,7 @@ export function RunButtons({ run }: { run: Pick<RunFile, "id" | "period" | "stat
       {run.status === "DRAFT" ? (
         <>
           <ActionForm action={recalculateAction}>{id}<Submit className="btn-plain" icon={ArrowsClockwiseIcon}>{p.recalc}</Submit></ActionForm>
-          <button type="button" className="btn btn-primary" disabled={run.unlinked > 0} onClick={() => setOpen("post")}><CheckIcon size={19} weight="bold" />{p.post}</button>
+          <button type="button" className="btn btn-primary" disabled={run.unlinked > 0} onClick={() => setOpen("post")}><CheckIcon size={18} weight="bold" />{p.post}</button>
         </>
       ) : null}
       <SheetForm box open={open === "post"} onClose={() => setOpen(null)} title={fill(p.postTitle, { period })} sub={fill(p.postText, { n: run.drivers })} action={postPayrollAction} submit={p.post}>{id}</SheetForm>

@@ -98,7 +98,7 @@ export function MoneySheet({ kind, open, onClose, driverId: presetDriver, vehicl
           <Choice name="category" label={f.category} columns={3} value={category} onChange={setCategory} options={CAR.map(([k, icon]) => ({ value: k, icon, label: t.labels.carCost[k as keyof typeof t.labels.carCost] }))} />
           <Check name="driverPays" label={f.driverPays} checked={driverPays} onChange={setDriverPays} />
           {driverPays ? (
-            <div className="grid gap-4 rounded-[20px] bg-raised p-4">
+            <div className="grid gap-4 rounded-lg bg-raised p-4">
               <TextField key={text} label={f.driverPaysHow} name="chargeAmount" inputMode="decimal" ltr defaultValue={text} className="[&_.input]:bg-surface" />
               <Picker name="chargeDriverId" label={f.driver} placeholder={f.searchDriver} items={o ? o.drivers.map((x) => driverItem(x, locale, t)) : null} value={payerId} onChange={(x) => setPayer(x)} />
             </div>
@@ -154,8 +154,8 @@ export function MoneySheet({ kind, open, onClose, driverId: presetDriver, vehicl
         <input type="hidden" name="source" value={source} />
       )}
 
-      <details className="group rounded-[18px] bg-raised">
-        <summary className="flex min-h-12 items-center justify-between rounded-[18px] px-4 font-[560] text-ink-2">
+      <details className="group rounded-lg bg-raised">
+        <summary className="flex min-h-12 items-center justify-between rounded-lg px-4 font-medium text-ink-2">
           {f.moreOptions}
           <CaretDownIcon size={16} weight="bold" className="transition-transform group-open:rotate-180" />
         </summary>

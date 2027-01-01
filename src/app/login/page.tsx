@@ -26,26 +26,26 @@ export default async function LoginPage() {
     : [];
 
   return (
-    <Scene phase={phaseOf(riyadhHour())} cars={CARS} mode="drive" className="scene-login min-h-dvh">
-      <div className="relative z-10 mx-auto grid min-h-dvh max-w-[1500px] content-start gap-x-16 px-[clamp(16px,5vw,84px)] py-6 lg:grid-cols-[430px_1fr] lg:content-center">
-        <h1 className="display max-w-[13ch] self-start text-[clamp(30px,4.4vw,66px)] text-white max-lg:mt-2 max-lg:mb-6 lg:order-2 lg:mt-1">{t.login.welcome}</h1>
-        <div className="rounded-[34px] bg-surface p-9 shadow-float max-sm:p-6 lg:order-1">
-          <div className="mb-7 flex items-center gap-3">
-            <Mark size={46} />
-            <span className="head flex-1 text-[17px] leading-tight">{t.shell.product}</span>
-            <a href="/lang" className="btn btn-quiet btn-sm -me-2"><TranslateIcon size={18} weight="bold" />{t.shell.language}</a>
-          </div>
-          <h2 className="display mb-5 text-[32px]">{t.login.title}</h2>
+    <main className="grid min-h-dvh bg-surface lg:grid-cols-[440px_minmax(0,1fr)]">
+      <div className="flex flex-col px-10 py-8 max-lg:order-2 max-sm:px-5 max-sm:py-6">
+        <div className="flex items-center gap-2.5">
+          <Mark size={28} />
+          <span className="head flex-1">{t.shell.product}</span>
+          <a href="/lang" className="btn btn-quiet btn-sm -me-3"><TranslateIcon />{t.shell.language}</a>
+        </div>
+        <div className="my-auto py-10 max-lg:my-0 max-lg:py-7">
+          <h1 className="display mb-6 text-2xl">{t.login.title}</h1>
           <LoginForm />
           {demo.length ? (
-            <div className="mt-6 border-t border-line pt-5">
-              <p className="head mb-3 text-[16px]">{t.login.tryAs}</p>
+            <div className="mt-8">
+              <p className="mb-2 text-sm text-ink-2">{t.login.tryAs}</p>
               <DemoButtons users={demo.map((u) => ({ id: u.id, name: u.name, role: t.labels.role[u.role] }))} />
-              <p className="mt-3 text-[13.5px] text-ink-3">{t.login.tryNote}</p>
             </div>
-          ) : <p className="mt-5 text-[13.5px] text-ink-3">{process.env.ONLINE_SAMPLE === "1" ? t.login.onlineNote : t.login.forgot}</p>}
+          ) : null}
         </div>
+        <p className="text-sm text-ink-3">{demo.length ? t.login.tryNote : process.env.ONLINE_SAMPLE === "1" ? t.login.onlineNote : t.login.forgot}</p>
       </div>
-    </Scene>
+      <Scene phase={phaseOf(riyadhHour())} cars={CARS} mode="arrive" className="scene-login max-lg:h-[168px]" />
+    </main>
   );
 }

@@ -18,9 +18,9 @@ export const driverItem = (d: Driver, locale: string, t: Dict, blocked?: string)
   search: [d.number, d.number.replace(/\D/g, ""), d.name, d.nameAr, d.iqama, d.phone, d.car, d.car?.replace(" ", ""), d.company].filter(Boolean).join(" "),
   blocked,
   end: d.net !== null && d.net < 0 ? (
-    <span className="shrink-0 text-end text-[13px] leading-tight text-ink-2">
+    <span className="grid shrink-0 justify-items-end text-sm leading-tight text-ink-2">
       {t.drivers.owes}
-      <Money value={-d.net} className="block font-[620] text-bad" />
+      <Money value={-d.net} className="block font-medium text-bad" />
     </span>
   ) : undefined,
 });

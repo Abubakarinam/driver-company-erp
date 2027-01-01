@@ -35,7 +35,7 @@ export function CarCostSheet({ open, onClose, vehicleId, driverId }: { open: boo
       </Field>
       <Check name="driverPays" label={t.cash.form.driverPays} checked={pays} onChange={setPays} />
       {pays ? (
-        <div className="grid gap-4 rounded-[20px] bg-raised p-4">
+        <div className="grid gap-4 rounded-lg bg-raised p-4">
           <TextField key={text} label={t.cash.form.driverPaysHow} name="chargeAmount" inputMode="decimal" ltr defaultValue={text} className="[&_.input]:bg-surface" />
           <Picker name="chargeDriverId" label={t.cash.form.driver} placeholder={t.cash.form.searchDriver} items={o ? o.drivers.map((x) => driverItem(x, locale, t)) : null} value={payer} onChange={setPayer} />
         </div>
@@ -53,8 +53,8 @@ export interface CarValues {
 }
 
 const Group = ({ title, open, children }: { title: string; open?: boolean; children: React.ReactNode }) => (
-  <details className="rounded-[18px] bg-raised" open={open}>
-    <summary className="flex min-h-12 items-center px-4 font-[560] text-ink-2">{title}</summary>
+  <details className="rounded-lg bg-raised" open={open}>
+    <summary className="flex min-h-12 items-center px-4 font-medium text-ink-2">{title}</summary>
     <div className="grid grid-cols-2 gap-x-3 gap-y-4 px-4 pt-1 pb-4 [&_.input]:bg-surface">{children}</div>
   </details>
 );
@@ -76,7 +76,7 @@ export function CarSheet({ open, onClose, car, onDone }: { open: boolean; onClos
       action={saveCarAction} submit={car ? t.common.save : t.cars.createSubmit} onDone={(r) => onDone?.((r.data as { id: string }).id)}
     >
       {car ? <input type="hidden" name="id" value={car.id} /> : null}
-      <div className="flex min-h-[126px] items-center justify-between gap-4 rounded-[20px] bg-raised px-5 py-4">
+      <div className="flex min-h-[126px] items-center justify-between gap-4 rounded-lg bg-raised px-5 py-4">
         <CarPicture id="new" body={body} color={color} width={196} className="min-w-0 shrink" />
         <Plate plate={plate || "0000 AAA"} width={124} className={plate ? "" : "opacity-35"} />
       </div>

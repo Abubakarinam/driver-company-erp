@@ -91,8 +91,8 @@ export function CostSheet({ open, onClose, driverId, type: presetType, moveId, t
         <legend className="field-label mb-1.5">{w.what}</legend>
         <div className="grid grid-cols-6 gap-2 max-sm:grid-cols-3">
           {TILES.map(([k, I]) => (
-            <button key={k} type="button" aria-pressed={type === k} onClick={() => pick(k)} className="grid min-h-[92px] content-between justify-items-start rounded-2xl bg-raised p-3 text-start text-[13.5px] leading-tight font-[600] shadow-[inset_0_0_0_1px_var(--line)] transition-colors aria-pressed:bg-ink aria-pressed:text-surface aria-pressed:shadow-none">
-              <I size={25} weight="duotone" />{costKind(k)![locale === "ar" ? "ar" : "en"]}
+            <button key={k} type="button" aria-pressed={type === k} onClick={() => pick(k)} className="grid min-h-[92px] content-between justify-items-start rounded-lg bg-surface p-3 text-start text-sm leading-tight font-medium shadow-[inset_0_0_0_1px_var(--line)] transition-colors aria-pressed:bg-brand-soft aria-pressed:text-ink aria-pressed:shadow-[inset_0_0_0_1.5px_var(--brand-text)]">
+              <I size={20} />{costKind(k)![locale === "ar" ? "ar" : "en"]}
             </button>
           ))}
         </div>
@@ -113,7 +113,7 @@ export function CostSheet({ open, onClose, driverId, type: presetType, moveId, t
       ) : null}
 
       <AmountField value={text} onChange={setTyped} label={w.total} quick={[]} autoFocus={false} />
-      {usual && total !== usual * 100 ? <button type="button" onClick={() => setTyped(null)} className="link -mt-3 justify-self-start text-[14px]">{fill(w.usual, { amount: sar(usual, locale) })}</button> : null}
+      {usual && total !== usual * 100 ? <button type="button" onClick={() => setTyped(null)} className="link -mt-3 justify-self-start text-sm">{fill(w.usual, { amount: sar(usual, locale) })}</button> : null}
 
       <Choice
         name="split" label={w.split} value={split} onChange={chooseSplit} columns={4}
@@ -126,7 +126,7 @@ export function CostSheet({ open, onClose, driverId, type: presetType, moveId, t
             <div className={`grid gap-3 ${split === "three" ? "grid-cols-3 max-sm:grid-cols-1" : "grid-cols-2"}`}>
               <TextField label={w.driver} inputMode="decimal" ltr value={mine ?? (driverPart ? money(driverPart) : "")} onChange={(e) => setMine(e.target.value)} />
               {split === "three" ? <TextField label={type === "TRANSFER_OUT" ? w.newCompany : w.other} inputMode="decimal" ltr value={other} onChange={(e) => setOther(e.target.value)} placeholder="0" /> : null}
-              <Field label={w.company}><output className="input flex items-center bg-transparent"><Money value={companyPart / 100} className="font-[640]" /></output></Field>
+              <Field label={w.company}><output className="input flex items-center bg-transparent"><Money value={companyPart / 100} className="font-medium" /></output></Field>
               {split === "three" ? <TextField label={w.otherWho} name="otherName" className="col-span-full" autoComplete="off" /> : null}
             </div>
           )}
@@ -134,11 +134,11 @@ export function CostSheet({ open, onClose, driverId, type: presetType, moveId, t
       ) : null}
 
       {driverPart > 0 && kind?.law && !freelancer ? (
-        <p className="flex items-start gap-3 rounded-2xl bg-warn-soft px-4 py-3.5 text-[14.5px] leading-relaxed text-warn"><ScalesIcon size={23} weight="duotone" className="mt-0.5 shrink-0" />{type === "TRANSFER_OUT" ? w.lawOut : w.law}</p>
+        <p className="flex items-start gap-3 rounded-lg bg-warn-soft px-4 py-3.5 text-sm leading-relaxed text-warn"><ScalesIcon size={20} className="mt-0.5 shrink-0" />{type === "TRANSFER_OUT" ? w.lawOut : w.law}</p>
       ) : null}
 
       {driverPart > 0 ? (
-        <div className="grid gap-4 rounded-[22px] bg-raised p-5 [&_.input]:bg-surface">
+        <div className="grid gap-4 rounded-lg bg-raised p-5 [&_.input]:bg-surface">
           <Choice name="plan" label={fill(w.planAsk, { amount: sar(driverPart / 100, locale) })} columns={2} value={plan} onChange={setPlan} options={PLANS.map((p) => ({ value: p, label: w.plans[p], hint: w.planHints[p], icon: PLAN_ICON[p] }))} />
           {parts.length ? (
             <>
@@ -150,13 +150,13 @@ export function CostSheet({ open, onClose, driverId, type: presetType, moveId, t
                 <ol aria-hidden className="flex items-end gap-1">
                   {parts.map((c, i) => (
                     <li key={i} className="min-w-0 flex-1">
-                      <span className="block rounded-md bg-c-salaries" style={{ height: 10 + 26 * (c / parts[0]) }} />
-                      {parts.length <= 12 ? <span className="mt-1 block truncate text-center text-[11.5px] text-ink-3">{fmtPeriod(addMonths(first, i), locale, false).slice(0, locale === "ar" ? 12 : 3)}</span> : null}
+                      <span className="block rounded-sm bg-c-salaries" style={{ height: 10 + 26 * (c / parts[0]) }} />
+                      {parts.length <= 12 ? <span className="mt-1 block truncate text-center text-xs text-ink-3">{fmtPeriod(addMonths(first, i), locale, false).slice(0, locale === "ar" ? 12 : 3)}</span> : null}
                     </li>
                   ))}
                 </ol>
               ) : null}
-              <p className="font-[600]">{line}<span className="block text-[13.5px] font-normal text-ink-2">{w.planNote}</span></p>
+              <p className="font-medium">{line}<span className="block text-sm font-normal text-ink-2">{w.planNote}</span></p>
             </>
           ) : null}
         </div>
@@ -178,8 +178,8 @@ export function CostSheet({ open, onClose, driverId, type: presetType, moveId, t
       </div>
       {type === "IQAMA" ? <Check name="updateIqama" label={w.updateIqama} defaultChecked /> : null}
 
-      <details className="group rounded-[18px] bg-raised">
-        <summary className="flex min-h-12 items-center justify-between rounded-[18px] px-4 font-[560] text-ink-2">{w.more}<CaretDownIcon size={16} weight="bold" className="transition-transform group-open:rotate-180" /></summary>
+      <details className="group rounded-lg bg-raised">
+        <summary className="flex min-h-12 items-center justify-between rounded-lg px-4 font-medium text-ink-2">{w.more}<CaretDownIcon size={16} weight="bold" className="transition-transform group-open:rotate-180" /></summary>
         <div className="grid gap-4 px-4 pt-1 pb-4 [&_.input]:bg-surface">
           <TextField label={w.reference} name="reference" hint={w.referenceHint} ltr autoComplete="off" />
           <div className="grid grid-cols-2 gap-3">
@@ -208,13 +208,13 @@ export function Note({ company, driver, other, onCut, still }: { company: number
   const step = total >= 100_000 ? 5_000 : total >= 20_000 ? 1_000 : 100;
   const side = (c: number, label: string, I: Icon, background: string) => c > 0 ? (
     <div className="relative grid min-w-0 content-center overflow-hidden px-4 text-white transition-[width] duration-200" style={{ width: `${(c / total) * 100}%`, background }}>
-      <span className="flex items-center gap-1.5 text-[13px] font-[580] whitespace-nowrap opacity-90"><I size={17} weight="fill" className="shrink-0" />{label}</span>
-      <Money value={c / 100} className="text-[19px] font-[700] whitespace-nowrap" />
+      <span className="flex items-center gap-1.5 text-sm font-medium whitespace-nowrap opacity-90"><I size={16} weight="fill" className="shrink-0" />{label}</span>
+      <Money value={c / 100} className="text-lg font-semibold whitespace-nowrap" />
     </div>
   ) : null;
   return (
     <div className="relative">
-      <div className={`flex overflow-hidden rounded-[18px] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)] ${still ? "h-[66px]" : "h-[84px]"}`}>
+      <div className={`flex overflow-hidden rounded-lg shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)] ${still ? "h-[66px]" : "h-[84px]"}`}>
         {side(company, w.company, BuildingsIcon, "var(--brand)")}
         {side(driver, w.driver, UserIcon, "light-dark(#c9500f, #b9480c)")}
         {side(other, w.other, UsersThreeIcon, "light-dark(#007a63, #00705b)")}
@@ -222,7 +222,7 @@ export function Note({ company, driver, other, onCut, still }: { company: number
       {onCut ? (
         <>
           <span aria-hidden className="pointer-events-none absolute inset-y-[-7px] w-0 border-s-[2.5px] border-dashed border-surface" style={{ insetInlineStart: `calc(${(company / total) * 100}% - 1px)` }}>
-            <span className="absolute -top-2.5 -start-[17px] grid size-8 place-items-center rounded-full bg-ink text-surface shadow-float"><ScissorsIcon size={17} weight="fill" className="rotate-90" /></span>
+            <span className="absolute -top-2.5 -start-[17px] grid size-8 place-items-center rounded-full bg-ink text-surface shadow-float"><ScissorsIcon size={16} weight="fill" className="rotate-90" /></span>
           </span>
           <input type="range" aria-label={w.split} min={0} max={total} step={step} value={company} onChange={(e) => onCut(Math.min(total, Number(e.target.value)))} className="absolute inset-0 size-full cursor-ew-resize opacity-0" />
         </>

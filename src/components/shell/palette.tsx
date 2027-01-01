@@ -23,7 +23,7 @@ interface Hit {
 }
 
 const Tile = ({ icon: I }: { icon: Icon }) => (
-  <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand-text"><I size={22} weight="duotone" /></span>
+  <span className="grid size-11 shrink-0 place-items-center text-ink-3"><I size={18} /></span>
 );
 
 /**
@@ -42,7 +42,7 @@ export function Palette({ open, onClose, nav }: { open: boolean; onClose: () => 
       ref={ref}
       onClose={() => open && onClose()}
       onPointerDown={(e) => e.target === e.currentTarget && onClose()}
-      className="pop mt-[11dvh] w-[min(680px,calc(100vw-24px))] overflow-hidden rounded-[28px] bg-surface shadow-float max-sm:mt-3"
+      className="pop mt-[11dvh] w-[min(680px,calc(100vw-24px))] overflow-hidden rounded-lg bg-surface shadow-float max-sm:mt-3"
     >
       {open ? <Inner onClose={onClose} nav={nav} /> : null}
     </dialog>
@@ -120,7 +120,7 @@ function Inner({ onClose, nav }: { onClose: () => void; nav: NavItem[] }) {
   return (
     <div className="flex max-h-[74dvh] flex-col">
       <div className="relative flex shrink-0 items-center border-b border-line">
-        <MagnifyingGlassIcon size={24} className="pointer-events-none absolute start-6 text-ink-3" />
+        <MagnifyingGlassIcon size={20} className="pointer-events-none absolute start-6 text-ink-3" />
         <input
           ref={input}
           value={q}
@@ -139,34 +139,34 @@ function Inner({ onClose, nav }: { onClose: () => void; nav: NavItem[] }) {
           aria-controls="palette-list"
           aria-label={t.common.search}
           placeholder={t.shell.searchHint}
-          className="min-h-[72px] w-full bg-transparent ps-16 pe-14 text-[19px] outline-none placeholder:text-ink-3"
+          className="min-h-[72px] w-full bg-transparent ps-16 pe-14 text-lg outline-none placeholder:text-ink-3"
         />
         <button type="button" onClick={onClose} aria-label={t.common.close} className="btn btn-quiet btn-icon btn-sm absolute end-4"><XIcon size={18} weight="bold" /></button>
       </div>
       <div ref={list} id="palette-list" role="listbox" aria-label={t.common.search} className="overflow-y-auto overscroll-contain p-2.5">
         {hits.length ? hits.map((h, i) => (
           <div key={h.key}>
-            {i === 0 || hits[i - 1].group !== h.group ? <p className="px-3.5 pt-3 pb-1.5 text-[13px] font-[560] text-ink-3">{h.group}</p> : null}
+            {i === 0 || hits[i - 1].group !== h.group ? <p className="px-3.5 pt-3 pb-1.5 text-sm font-medium text-ink-3">{h.group}</p> : null}
             <div
               data-i={i}
               role="option"
               aria-selected={i === active}
               onPointerMove={() => i !== active && setActive(i)}
               onClick={h.go}
-              className={`row cursor-pointer rounded-2xl px-3 py-2 ${i === active ? "bg-raised" : ""}`}
+              className={`row cursor-pointer rounded-lg px-3 py-2 ${i === active ? "bg-raised" : ""}`}
             >
               {h.face}
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-[600]">{h.title}</span>
-                {h.sub ? <span className="block truncate text-[13.5px] text-ink-2">{h.sub}</span> : null}
+                <span className="block truncate font-medium">{h.title}</span>
+                {h.sub ? <span className="block truncate text-sm text-ink-2">{h.sub}</span> : null}
               </span>
               {h.end}
-              <ArrowRightIcon size={17} weight="bold" className={`shrink-0 text-ink-3 rtl:rotate-180 ${i === active ? "" : "opacity-0"}`} />
+              <ArrowRightIcon size={16} weight="bold" className={`shrink-0 text-ink-3 rtl:rotate-180 ${i === active ? "" : "opacity-0"}`} />
             </div>
           </div>
         )) : (
           <div className="px-6 py-12 text-center">
-            <p className="head text-[17px]">{o ? t.common.nothingFound : "…"}</p>
+            <p className="head text-lg">{o ? t.common.nothingFound : "…"}</p>
             {o ? <p className="mt-1 text-ink-2">{t.common.tryOther}</p> : null}
           </div>
         )}

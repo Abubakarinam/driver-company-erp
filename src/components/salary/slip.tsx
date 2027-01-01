@@ -12,15 +12,15 @@ export function Slip({ l, user }: { l: SlipData; user: CurrentUser }) {
   const w = (t: typeof EN) => t.salary.print;
   const paidOn = l.paid.at(-1)?.transaction.date;
   return (
-    <PrintSheet user={user} company={l.sheet.company} title={(t) => w(t).slip} sub={<p className="text-[17px] font-[680]">{fmtPeriod(l.sheet.period, "en")}<span dir="rtl" lang="ar" className="block text-[14px] font-[560]">{fmtPeriod(l.sheet.period, "ar")}</span></p>}>
+    <PrintSheet user={user} company={l.sheet.company} title={(t) => w(t).slip} sub={<p className="text-lg font-semibold">{fmtPeriod(l.sheet.period, "en")}<span dir="rtl" lang="ar" className="block text-sm font-medium">{fmtPeriod(l.sheet.period, "ar")}</span></p>}>
       <Facts items={[
         [(t) => t.docs.kinds.drivers, `${l.driver.fullNameEn}${l.driver.fullNameAr ? ` · ${l.driver.fullNameAr}` : ""}`], [(t) => w(t).driverNumber, <span key="n" className="num">{driverNumber(l.driver.number)}</span>],
         [(t) => t.drivers.fields.iqamaNumber, l.driver.iqamaNumber], [(t) => t.drivers.fields.iban, l.driver.iban ? <span key="i" className="num">{l.driver.iban}</span> : null],
       ]} />
       {l.rows.map((r) => (
         <section key={r.id} className="mt-6">
-          <h2 className="mb-2 text-[14.5px] font-[680]"><Both of={(t) => w(t).fromExcel} /></h2>
-          <dl className="grid grid-cols-3 gap-x-6">{(r.cells as unknown as { h: string; v: string }[]).filter((c) => c.v !== "" && c.v !== "0").map((c, i) => <div key={i} className="flex justify-between gap-3 border-b border-[#d9dbdf] py-1 text-[12.5px]"><dt className="text-[#5b606b]" dir="auto">{c.h}</dt><dd dir="auto" className="text-end font-[620]">{number.test(c.v) && c.v.length < 14 ? <Sar v={Number(c.v)} /> : c.v}</dd></div>)}</dl>
+          <h2 className="mb-2 text-sm font-semibold"><Both of={(t) => w(t).fromExcel} /></h2>
+          <dl className="grid grid-cols-3 gap-x-6">{(r.cells as unknown as { h: string; v: string }[]).filter((c) => c.v !== "" && c.v !== "0").map((c, i) => <div key={i} className="flex justify-between gap-3 border-b border-[#d9dbdf] py-1 text-xs"><dt className="text-[#5b606b]" dir="auto">{c.h}</dt><dd dir="auto" className="text-end font-medium">{number.test(c.v) && c.v.length < 14 ? <Sar v={Number(c.v)} /> : c.v}</dd></div>)}</dl>
         </section>
       ))}
       <div className="mt-7"><Table head={[{ of: (t) => t.salary.sumPay }, { of: (t) => t.common.amount, end: true }]} rows={[

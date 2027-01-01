@@ -54,23 +54,23 @@ function Viewer({ items, i, go, onClose }: { items: ViewItem[]; i: number; go: (
     >
       <div className="flex h-full flex-col">
         <div className="flex shrink-0 items-center gap-2 px-5 py-4 max-sm:px-3">
-          <p className="head min-w-0 flex-1 truncate text-[17px]">{x.title}{items.length > 1 ? <span className="num ms-3 text-[14px] font-normal opacity-70">{i + 1} / {items.length}</span> : null}</p>
+          <p className="head min-w-0 flex-1 truncate text-lg">{x.title}{items.length > 1 ? <span className="num ms-3 text-sm font-normal opacity-70">{i + 1} / {items.length}</span> : null}</p>
           {x.pdf ? null : (
             <>
-              <button type="button" className={`${key} max-sm:hidden`} aria-label={t.docs.viewer.zoomOut} disabled={zoom <= 1} onClick={() => setZoom((z) => Math.max(1, z - 0.5))}><MagnifyingGlassMinusIcon size={21} /></button>
-              <button type="button" className={key} aria-label={t.docs.viewer.zoomIn} onClick={() => setZoom((z) => (z >= 4 ? 1 : z + 0.5))}><MagnifyingGlassPlusIcon size={21} /></button>
-              <button type="button" className={key} aria-label={t.docs.viewer.rotate} onClick={() => setTurn((v) => v + 90)}><ArrowClockwiseIcon size={21} /></button>
+              <button type="button" className={`${key} max-sm:hidden`} aria-label={t.docs.viewer.zoomOut} disabled={zoom <= 1} onClick={() => setZoom((z) => Math.max(1, z - 0.5))}><MagnifyingGlassMinusIcon size={18} /></button>
+              <button type="button" className={key} aria-label={t.docs.viewer.zoomIn} onClick={() => setZoom((z) => (z >= 4 ? 1 : z + 0.5))}><MagnifyingGlassPlusIcon size={18} /></button>
+              <button type="button" className={key} aria-label={t.docs.viewer.rotate} onClick={() => setTurn((v) => v + 90)}><ArrowClockwiseIcon size={18} /></button>
             </>
           )}
-          <a className={key} aria-label={t.common.download} href={`/files/${x.id}?download=1`}><DownloadSimpleIcon size={21} /></a>
-          <button type="button" className={key} aria-label={t.common.close} onClick={onClose}><XIcon size={21} weight="bold" /></button>
+          <a className={key} aria-label={t.common.download} href={`/files/${x.id}?download=1`}><DownloadSimpleIcon size={18} /></a>
+          <button type="button" className={key} aria-label={t.common.close} onClick={onClose}><XIcon size={18} weight="bold" /></button>
         </div>
         <div className="relative min-h-0 flex-1">
           <div className="absolute inset-0 grid place-items-center overflow-auto p-4" onPointerDown={(e) => e.target === e.currentTarget && zoom === 1 && onClose()}>
             {x.pdf ? (
               <div className="grid justify-items-center gap-5 text-center">
-                <FilePdfIcon size={84} weight="duotone" className="opacity-80" />
-                <a className="btn btn-white btn-lg" href={`/files/${x.id}`} target="_blank" rel="noreferrer"><ArrowSquareOutIcon size={20} weight="bold" />{t.common.open} PDF</a>
+                <FilePdfIcon size={24} className="opacity-80" />
+                <a className="btn btn-white btn-lg" href={`/files/${x.id}`} target="_blank" rel="noreferrer"><ArrowSquareOutIcon size={18} weight="bold" />{t.common.open} PDF</a>
               </div>
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
@@ -80,14 +80,14 @@ function Viewer({ items, i, go, onClose }: { items: ViewItem[]; i: number; go: (
                 alt={x.title}
                 onDoubleClick={() => setZoom((z) => (z > 1 ? 1 : 2.5))}
                 style={{ transform: `rotate(${turn}deg)`, ...(zoom > 1 ? { width: `${zoom * 80}vw`, maxWidth: "none" } : { maxHeight: turn % 180 ? "88vw" : "calc(100dvh - 120px)", maxWidth: turn % 180 ? "calc(100dvh - 120px)" : "min(1100px, 94vw)" }) }}
-                className="m-auto rounded-2xl transition-transform"
+                className="m-auto rounded-lg transition-transform"
               />
             )}
           </div>
           {items.length > 1 ? (
             <>
-              <button type="button" aria-label={t.common.previous} className={`${key} absolute start-4 top-1/2`} onClick={() => step(-1)}><CaretLeftIcon size={22} weight="bold" className="rtl:rotate-180" /></button>
-              <button type="button" aria-label={t.common.next} className={`${key} absolute end-4 top-1/2`} onClick={() => step(1)}><CaretRightIcon size={22} weight="bold" className="rtl:rotate-180" /></button>
+              <button type="button" aria-label={t.common.previous} className={`${key} absolute start-4 top-1/2`} onClick={() => step(-1)}><CaretLeftIcon size={18} weight="bold" className="rtl:rotate-180" /></button>
+              <button type="button" aria-label={t.common.next} className={`${key} absolute end-4 top-1/2`} onClick={() => step(1)}><CaretRightIcon size={18} weight="bold" className="rtl:rotate-180" /></button>
             </>
           ) : null}
         </div>

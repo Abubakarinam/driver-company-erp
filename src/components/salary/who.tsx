@@ -43,13 +43,13 @@ export function WhoStep({ s, canEdit }: { s: SheetFile; canEdit: boolean }) {
       {open.length ? (
         <section>
           {many ? (
-            <div className="mb-5 rounded-card bg-brand-soft p-7 max-md:p-5">
-              <h3 className="head text-[21px]">{plural(many === "sure" ? w.sureTitle : w.newOnesTitle, many === "sure" ? sure.length : people, locale)}</h3>
+            <div className="mb-5 card p-5">
+              <h3 className="head text-lg">{plural(many === "sure" ? w.sureTitle : w.newOnesTitle, many === "sure" ? sure.length : people, locale)}</h3>
               <p className="mt-1.5 max-w-[68ch] text-ink-2">{many === "sure" ? w.sureText : w.newOnesText}</p>
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 {many === "sure"
-                  ? <button type="button" disabled={busy} className="btn btn-primary btn-lg" onClick={() => go(() => rowDriverAction(sure.map((r) => ({ rowId: r.id, driverId: r.guesses[0].id }))))}><CheckIcon size={20} weight="bold" />{plural(w.allSure, sure.length, locale)}</button>
-                  : <button type="button" className="btn btn-primary btn-lg" onClick={() => setAll(true)}><UsersThreeIcon size={23} weight="fill" />{plural(w.allNew, people, locale)}</button>}
+                  ? <button type="button" disabled={busy} className="btn btn-primary btn-lg" onClick={() => go(() => rowDriverAction(sure.map((r) => ({ rowId: r.id, driverId: r.guesses[0].id }))))}><CheckIcon size={18} weight="bold" />{plural(w.allSure, sure.length, locale)}</button>
+                  : <button type="button" className="btn btn-primary btn-lg" onClick={() => setAll(true)}><UsersThreeIcon size={20} weight="fill" />{plural(w.allNew, people, locale)}</button>}
                 <button type="button" aria-expanded={byHand} className="btn btn-quiet" onClick={() => setByHand((v) => !v)}>{byHand ? w.hideRows : w.byHand}</button>
               </div>
             </div>
@@ -60,21 +60,21 @@ export function WhoStep({ s, canEdit }: { s: SheetFile; canEdit: boolean }) {
                 <RowHead n={r.rowNo} />
                 <div className="grid min-w-0 flex-1 items-center gap-x-6 gap-y-3 px-5 py-4 lg:grid-cols-[minmax(0,1fr)_110px_minmax(0,2.2fr)]">
                   <div className="min-w-0 leading-snug">
-                    <p className="font-[640]" dir="auto">{r.name ?? "–"}</p>
-                    <p className="text-[13.5px] text-ink-2">{[r.name2 ? fill(w.worksOn, { name: r.name2 }) : null].filter(Boolean).join(" · ")} {r.courierId ? <span className="num tnum text-ink-3">{r.courierId}</span> : null}</p>
-                    {r.numberText ? <p className="text-[13.5px] text-bad"><HashIcon size={14} className="inline" /> <span className="num">{r.numberText}</span></p> : null}
+                    <p className="font-medium" dir="auto">{r.name ?? "–"}</p>
+                    <p className="text-sm text-ink-2">{[r.name2 ? fill(w.worksOn, { name: r.name2 }) : null].filter(Boolean).join(" · ")} {r.courierId ? <span className="num tnum text-ink-3">{r.courierId}</span> : null}</p>
+                    {r.numberText ? <p className="text-sm text-bad"><HashIcon size={14} className="inline" /> <span className="num">{r.numberText}</span></p> : null}
                   </div>
-                  {r.net !== null ? <Money value={r.net} className="font-[640]" /> : <span className="text-ink-3">–</span>}
+                  {r.net !== null ? <Money value={r.net} className="font-medium" /> : <span className="text-ink-3">–</span>}
                   {canEdit ? (
                     <div className="flex flex-wrap items-center gap-2 xl:flex-nowrap xl:whitespace-nowrap">
                       {r.guesses.map((g, i) => (
-                        <button key={g.id} type="button" disabled={busy} onClick={() => set(r.id, g.id)} className={`flex min-h-12 items-center gap-3 rounded-2xl py-1.5 ps-1.5 pe-4 text-start transition-shadow ${i === 0 && r.sure ? "bg-brand-soft shadow-[inset_0_0_0_2px_var(--brand-text)]" : "bg-raised shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_1px_var(--line-strong)]"}`}>
-                          <Who p={g} locale={locale} size={36} />{i === 0 && r.sure ? <CheckIcon size={17} weight="bold" className="text-brand-text" /> : null}
+                        <button key={g.id} type="button" disabled={busy} onClick={() => set(r.id, g.id)} className={`flex min-h-12 items-center gap-3 rounded-lg py-1.5 ps-1.5 pe-4 text-start transition-shadow ${i === 0 && r.sure ? "bg-brand-soft shadow-[inset_0_0_0_1px_var(--brand-text)]" : "bg-surface shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_1px_var(--line-strong)]"}`}>
+                          <Who p={g} locale={locale} size={36} />{i === 0 && r.sure ? <CheckIcon size={16} weight="bold" className="text-brand-text" /> : null}
                         </button>
                       ))}
-                      <button type="button" className="btn btn-plain btn-sm" onClick={() => setPick({ r, on: true })}><MagnifyingGlassIcon size={17} weight="bold" />{r.guesses.length ? w.other : w.choose}</button>
-                      <button type="button" className="btn btn-plain btn-sm" onClick={() => setFresh({ r, on: true })}><UserPlusIcon size={18} weight="duotone" />{w.newDriver}</button>
-                      <Menu label={w.more} className="btn btn-quiet btn-icon btn-sm" button={<DotsThreeIcon size={22} weight="bold" />}><MenuItem icon={ProhibitIcon} onClick={() => go(() => skipRowAction(r.id, true))}>{w.skip}</MenuItem></Menu>
+                      <button type="button" className="btn btn-plain btn-sm" onClick={() => setPick({ r, on: true })}><MagnifyingGlassIcon size={16} weight="bold" />{r.guesses.length ? w.other : w.choose}</button>
+                      <button type="button" className="btn btn-plain btn-sm" onClick={() => setFresh({ r, on: true })}><UserPlusIcon size={18} />{w.newDriver}</button>
+                      <Menu label={w.more} className="btn btn-quiet btn-icon btn-sm" button={<DotsThreeIcon size={18} weight="bold" />}><MenuItem icon={ProhibitIcon} onClick={() => go(() => skipRowAction(r.id, true))}>{w.skip}</MenuItem></Menu>
                     </div>
                   ) : null}
                   <Cells cells={r.cells} className="lg:col-span-3" />
@@ -84,9 +84,9 @@ export function WhoStep({ s, canEdit }: { s: SheetFile; canEdit: boolean }) {
           </ul> : null}
         </section>
       ) : (
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-card bg-good-soft px-6 py-5">
-          <div className="min-w-[260px] flex-1"><p className="flex items-center gap-2.5 font-[640] text-good"><CheckIcon size={20} weight="bold" />{w.whoDone}</p>{byNumber ? null : <p className="mt-1 max-w-[70ch] text-ink-2">{w.whoKeep}</p>}</div>
-          {byNumber ? null : <a href={`/salary-file?kind=numbers&id=${s.id}`} className="btn btn-plain"><FileXlsIcon size={20} weight="duotone" />{w.withNumbers}</a>}
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 card px-5 py-4">
+          <div className="min-w-[260px] flex-1"><p className="flex items-center gap-2.5 font-medium text-good"><CheckIcon size={18} weight="bold" />{w.whoDone}</p>{byNumber ? null : <p className="mt-1 max-w-[70ch] text-ink-2">{w.whoKeep}</p>}</div>
+          {byNumber ? null : <a href={`/salary-file?kind=numbers&id=${s.id}`} className="btn btn-plain"><FileXlsIcon size={18} />{w.withNumbers}</a>}
         </div>
       )}
 
@@ -97,8 +97,8 @@ export function WhoStep({ s, canEdit }: { s: SheetFile; canEdit: boolean }) {
               <RowHead n={r.rowNo} />
               <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_110px_auto] items-center gap-x-5 gap-y-1 px-5 py-2.5 max-md:grid-cols-[minmax(0,1fr)_auto]">
                 <span className="min-w-0 truncate text-ink-2" dir="auto">{r.name ?? "–"}</span>
-                {r.driver ? <Who p={r.driver} locale={locale} size={36} sub={r.how === "NUMBER" ? w.byNumber : fill(w.byPerson, { name: r.by ?? "" })} /> : <span className="text-[14px]">{fill(w.skipped, { name: r.by ?? "" })}</span>}
-                {r.net !== null ? <Money value={r.net} className="font-[600]" /> : <span>–</span>}
+                {r.driver ? <Who p={r.driver} locale={locale} size={36} sub={r.how === "NUMBER" ? w.byNumber : fill(w.byPerson, { name: r.by ?? "" })} /> : <span className="text-sm">{fill(w.skipped, { name: r.by ?? "" })}</span>}
+                {r.net !== null ? <Money value={r.net} className="font-medium" /> : <span>–</span>}
                 {canEdit ? <button type="button" disabled={busy} className="btn btn-quiet btn-sm" onClick={() => (r.skip ? go(() => skipRowAction(r.id, false)) : setPick({ r, on: true }))}>{r.skip ? w.unskip : w.change}</button> : <span />}
               </div>
             </li>

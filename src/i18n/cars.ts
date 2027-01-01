@@ -8,7 +8,7 @@ export const cars = section(
     filters: { all: "All", out: "With drivers", free: "Free", workshop: "Workshop" },
     empty: "No cars yet",
     emptyText: "Add the first car with its plate. Then give it to a driver and take a few photos.",
-    pick: "Choose a car to see who has it.",
+    pick: "Choose a car to see who has it",
     free: "Free",
     since: "Since {date}",
     nowWith: "Now with",
@@ -16,7 +16,7 @@ export const cars = section(
     freeSince: "Free since {date}",
     neverGiven: "Not given to anyone yet",
     before: "Who had it before",
-    beforeNone: "Nobody had this car before.",
+    beforeNone: "Nobody had this car before",
 
     give: "Give to a driver",
     giveTitle: "Give {plate} to a driver",
@@ -64,7 +64,7 @@ export const cars = section(
 
     editTitle: "Edit {plate}",
     createTitle: "New car",
-    createSub: "The plate is enough to start.",
+    createSub: "The plate is enough to start",
     createSubmit: "Add the car",
     makeFree: "It is ready again",
     markWorkshop: "Send to the workshop",
@@ -91,7 +91,7 @@ export const cars = section(
       dailyRent: "Rent per day",
       notes: "Notes",
     },
-    done: { given: "{plate} is now with {name}.", taken: "{plate} is back.", checked: "The condition of {plate} was saved.", created: "{plate} was added.", saved: "Saved.", cost: "Cost saved." },
+    done: { given: "{plate} is now with {name}", taken: "{plate} is back", checked: "The condition of {plate} was saved", created: "{plate} was added", saved: "Saved", cost: "Cost saved" },
   },
   {
     title: "السيارات",
@@ -99,8 +99,8 @@ export const cars = section(
     new: "سيارة جديدة",
     filters: { all: "الكل", out: "مع السائقين", free: "متاحة", workshop: "الورشة" },
     empty: "لا توجد سيارات بعد",
-    emptyText: "أضف أول سيارة برقم لوحتها، ثم سلّمها لسائق والتقط لها بعض الصور.",
-    pick: "اختر سيارة لترى مع من هي.",
+    emptyText: "أضف أول سيارة برقم لوحتها، ثم سلّمها لسائق والتقط لها بعض الصور",
+    pick: "اختر سيارة لترى مع من هي",
     free: "متاحة",
     since: "منذ {date}",
     nowWith: "الآن مع",
@@ -108,7 +108,7 @@ export const cars = section(
     freeSince: "متاحة منذ {date}",
     neverGiven: "لم تُسلّم لأحد بعد",
     before: "مع من كانت سابقًا",
-    beforeNone: "لم تكن هذه السيارة مع أحد من قبل.",
+    beforeNone: "لم تكن هذه السيارة مع أحد من قبل",
 
     give: "تسليم لسائق",
     giveTitle: "تسليم {plate} لسائق",
@@ -156,7 +156,7 @@ export const cars = section(
 
     editTitle: "تعديل {plate}",
     createTitle: "سيارة جديدة",
-    createSub: "يكفي رقم اللوحة للبداية.",
+    createSub: "يكفي رقم اللوحة للبداية",
     createSubmit: "إضافة السيارة",
     makeFree: "أصبحت جاهزة",
     markWorkshop: "إرسال إلى الورشة",
@@ -183,6 +183,6 @@ export const cars = section(
       dailyRent: "الإيجار اليومي",
       notes: "ملاحظات",
     },
-    done: { given: "السيارة {plate} الآن مع {name}.", taken: "تم استلام السيارة {plate}.", checked: "تم حفظ حالة السيارة {plate}.", created: "تمت إضافة السيارة {plate}.", saved: "تم الحفظ.", cost: "تم حفظ التكلفة." },
+    done: { given: "السيارة {plate} الآن مع {name}", taken: "تم استلام السيارة {plate}", checked: "تم حفظ حالة السيارة {plate}", created: "تمت إضافة السيارة {plate}", saved: "تم الحفظ", cost: "تم حفظ التكلفة" },
   },
 );

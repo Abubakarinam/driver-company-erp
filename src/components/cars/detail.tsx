@@ -41,7 +41,7 @@ function Service({ s, km }: { s: CarFile["service"]; km: number | null }) {
   return (
     <div className="mt-4">
       {part !== null ? <div className="h-3 overflow-hidden rounded-full bg-sunken" role="img" aria-label={m.service}><div className={`h-full rounded-full ${part >= 1 ? "bg-bad-mark" : part > 0.85 ? "bg-warn-mark" : "bg-brand"}`} style={{ width: `${Math.max(4, part * 100)}%` }} /></div> : null}
-      <p className={`mt-2 ${s.late ? "font-[620] text-bad" : "text-ink-2"}`}>{left !== null ? fill(left > 0 ? m.serviceLeft : m.serviceLate, { n: fmtNumber(Math.abs(left)) }) : s.date ? null : m.serviceNone}{s.date ? <span className="block">{fill(m.serviceOn, { date: fmtDate(s.date, locale) })}</span> : null}</p>
+      <p className={`mt-2 ${s.late ? "font-medium text-bad" : "text-ink-2"}`}>{left !== null ? fill(left > 0 ? m.serviceLeft : m.serviceLate, { n: fmtNumber(Math.abs(left)) }) : s.date ? null : m.serviceNone}{s.date ? <span className="block">{fill(m.serviceOn, { date: fmtDate(s.date, locale) })}</span> : null}</p>
     </div>
   );
 }
@@ -96,9 +96,9 @@ export function CarDetail({ car, own = [] }: { car: CarFile; own?: Entry[] }) {
     <div className={`grid min-w-0 grid-cols-1 content-start gap-5 ${busy ? "opacity-60" : ""}`}>
       <Link href="/cars" className="btn btn-quiet btn-sm -ms-2 w-fit lg:hidden"><CaretLeftIcon size={18} weight="bold" className="rtl:rotate-180" />{c.title}</Link>
       <section className="card overflow-hidden">
-        <div className="relative flex flex-wrap items-end gap-x-8 gap-y-4 bg-brand-soft px-7 pt-6 pb-5 max-sm:px-5">
+        <div className="relative flex flex-wrap items-end gap-x-8 gap-y-4 border-b border-line px-6 pt-5 pb-5 max-sm:px-5">
           {car.photoId ? (
-            <button type="button" aria-label={t.carMore.photo} onClick={() => viewer.open([{ id: car.photoId!, title: car.plate }])} className="absolute end-5 bottom-4 h-[68px] w-[92px] overflow-hidden rounded-2xl shadow-[0_0_0_3px_var(--surface)] max-sm:hidden">
+            <button type="button" aria-label={t.carMore.photo} onClick={() => viewer.open([{ id: car.photoId!, title: car.plate }])} className="absolute end-5 bottom-4 h-[68px] w-[92px] overflow-hidden rounded-lg shadow-[0_0_0_3px_var(--surface)] max-sm:hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/files/${car.photoId}?w=240`} alt="" className="size-full object-cover" />
             </button>
@@ -106,13 +106,13 @@ export function CarDetail({ car, own = [] }: { car: CarFile; own?: Entry[] }) {
           <CarPicture id="detail" body={car.body} color={car.color} width={car.body === "MOTORCYCLE" ? 170 : 268} className="max-sm:w-[210px]" />
           <div className="min-w-[180px] flex-1 pb-1">
             <Plate plate={car.plate} registrationType={car.registrationType} width={140} />
-            <p className="mt-2.5 font-[600]">{[car.title, color].filter(Boolean).join(" · ") || c.fields.plate}</p>
-            <p className="text-[14px] text-ink-2">{locale === "ar" && car.company.nameAr ? car.company.nameAr : car.company.nameEn}</p>
+            <p className="mt-2.5 font-medium">{[car.title, color].filter(Boolean).join(" · ") || c.fields.plate}</p>
+            <p className="text-sm text-ink-2">{locale === "ar" && car.company.nameAr ? car.company.nameAr : car.company.nameEn}</p>
           </div>
           <div className="absolute end-5 top-5 flex items-center gap-2">
             <Chip tone={TONE[car.status]} className="bg-surface">{t.labels.carStatus[car.status]}</Chip>
             {edit ? (
-              <Menu label={t.common.more} className="btn btn-icon btn-sm bg-surface" button={<DotsThreeIcon size={22} weight="bold" />}>
+              <Menu label={t.common.more} className="btn btn-icon btn-sm bg-surface" button={<DotsThreeIcon size={18} weight="bold" />}>
                 <MenuItem icon={PencilSimpleIcon} onClick={() => show("edit")}>{t.common.edit}</MenuItem>
                 {now ? <MenuItem icon={PrinterIcon} href={`/print/handover/${now.id}`} newTab>{t.common.print}</MenuItem> : null}
                 {now ? null : (
@@ -132,16 +132,16 @@ export function CarDetail({ car, own = [] }: { car: CarFile; own?: Entry[] }) {
             <>
               <Avatar name={now.driver.name} photoId={now.driver.photoId} size={58} />
               <div className="min-w-[190px] flex-1 leading-snug">
-                <p className="text-[13.5px] text-ink-3">{c.nowWith}</p>
-                <Link href={`/drivers/${now.driver.id}`} className="head text-[20px] hover:underline">{nameOf(now.driver)}</Link>
+                <p className="text-sm text-ink-3">{c.nowWith}</p>
+                <Link href={`/drivers/${now.driver.id}`} className="head text-xl hover:underline">{nameOf(now.driver)}</Link>
                 <p className="text-ink-2">{fill(c.since, { date: fmtDate(now.from, locale) })}, {plural(c.forDays, now.days, locale)}</p>
               </div>
-              {now.phone ? <a className="btn btn-plain btn-icon" aria-label={t.drivers.whatsapp} href={`https://wa.me/${now.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer"><WhatsappLogoIcon size={22} weight="fill" /></a> : null}
+              {now.phone ? <a className="btn btn-plain btn-icon" aria-label={t.drivers.whatsapp} href={`https://wa.me/${now.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer"><WhatsappLogoIcon size={18} weight="fill" /></a> : null}
               <CarButtons vehicleId={car.id} plate={car.plate} driver={now.driver.name} assignmentId={now.id} />
             </>
           ) : (
             <>
-              <p className="min-w-[190px] flex-1"><span className="head block text-[19px]">{t.labels.carStatus[car.status]}</span><span className="text-ink-2">{last?.to ? fill(c.freeSince, { date: fmtDate(last.to, locale) }) : c.neverGiven}</span></p>
+              <p className="min-w-[190px] flex-1"><span className="head block text-lg">{t.labels.carStatus[car.status]}</span><span className="text-ink-2">{last?.to ? fill(c.freeSince, { date: fmtDate(last.to, locale) }) : c.neverGiven}</span></p>
               {car.status === "AVAILABLE" || car.status === "IN_WORKSHOP" ? <CarButtons vehicleId={car.id} /> : null}
             </>
           )}
@@ -154,7 +154,7 @@ export function CarDetail({ car, own = [] }: { car: CarFile; own?: Entry[] }) {
             {now ? (
               <>
                 <ConditionCard title={c.whenGiven} c={now.given} plate={car.plate} />
-                <div><ConditionCard title={c.nowCondition} c={latest} plate={car.plate} empty={c.noNewPhotos} />{drove ? <p className="text-[14px] text-ink-2">{fill(c.drivenKm, { n: fmtNumber(drove) })}</p> : null}</div>
+                <div><ConditionCard title={c.nowCondition} c={latest} plate={car.plate} empty={c.noNewPhotos} />{drove ? <p className="text-sm text-ink-2">{fill(c.drivenKm, { n: fmtNumber(drove) })}</p> : null}</div>
               </>
             ) : (
               <>
@@ -169,13 +169,13 @@ export function CarDetail({ car, own = [] }: { car: CarFile; own?: Entry[] }) {
       <div className="grid items-start gap-5 md:grid-cols-2">
         <div className="grid gap-5">
         <section className="card p-6 max-sm:p-5">
-          <div className="mb-3 flex items-center justify-between gap-3"><h2 className="head text-[19px]">{m.service}</h2>{edit ? <button type="button" className="btn btn-plain btn-sm" onClick={() => show("service")}><WrenchIcon size={17} weight="duotone" />{m.serviceDone}</button> : null}</div>
-          <p className="text-[30px] leading-none font-[700]">{car.km ? <span className="num">{fill(c.kmValue, { n: fmtNumber(car.km) })}</span> : "–"}</p>
-          {car.kmAt ? <p className="mt-1 text-[14px] text-ink-2">{fill(m.odometerAt, { date: fmtDate(car.kmAt, locale) })}</p> : null}
+          <div className="mb-3 flex items-center justify-between gap-3"><h2 className="head text-lg">{m.service}</h2>{edit ? <button type="button" className="btn btn-plain btn-sm" onClick={() => show("service")}><WrenchIcon size={16} />{m.serviceDone}</button> : null}</div>
+          <p className="text-2xl leading-none font-semibold">{car.km ? <span className="num">{fill(c.kmValue, { n: fmtNumber(car.km) })}</span> : "–"}</p>
+          {car.kmAt ? <p className="mt-1 text-sm text-ink-2">{fill(m.odometerAt, { date: fmtDate(car.kmAt, locale) })}</p> : null}
           <Service s={car.service} km={car.km} />
         </section>
         <section className="card p-6 max-sm:p-5">
-          <h2 className="head mb-1.5 text-[19px]">{c.papers}</h2>
+          <h2 className="head mb-1.5 text-lg">{c.papers}</h2>
           <ul className="divide-y divide-line">
             {(["registration", "insurance", "inspection", "permit"] as const).map((k) => {
               const x = car[k];
@@ -183,7 +183,7 @@ export function CarDetail({ car, own = [] }: { car: CarFile; own?: Entry[] }) {
               if (!x.expires && (k === "inspection" || k === "permit") && !edit) return null;
               return (
                 <li key={k} className="flex items-center gap-3 py-3">
-                  <span className="min-w-0 flex-1 leading-snug"><span className="block font-[590]">{name}</span><span className="block text-[14px] text-ink-2">{x.expires ? fmtDate(x.expires, locale) : t.docs.noExpiry}</span></span>
+                  <span className="min-w-0 flex-1 leading-snug"><span className="block font-medium">{name}</span><span className="block text-sm text-ink-2">{x.expires ? fmtDate(x.expires, locale) : t.docs.noExpiry}</span></span>
                   {x.expires ? <Chip tone={STATE_TONE[x.state]}>{x.daysLeft! < 0 ? t.docs.expired : x.state === "soon" ? plural(t.common.daysLeft, x.daysLeft!, locale) : t.docs.valid}</Chip> : null}
                   {edit ? <button type="button" aria-label={fill(t.docs.renewTitle, { name })} title={t.docs.renew} className="btn btn-quiet btn-icon btn-sm" onClick={() => show(k)}><ArrowsClockwiseIcon size={18} weight="bold" /></button> : null}
                 </li>
@@ -193,28 +193,28 @@ export function CarDetail({ car, own = [] }: { car: CarFile; own?: Entry[] }) {
         </section>
         </div>
         <section className="card p-6 max-sm:p-5">
-          <h2 className="head mb-1.5 text-[19px]">{m.details}</h2>
+          <h2 className="head mb-1.5 text-lg">{m.details}</h2>
           <dl className="divide-y divide-line">
-            {facts.map(([label, value]) => <div key={label} className="flex justify-between gap-4 py-2.5 leading-snug"><dt className="text-ink-2">{label}</dt><dd dir="auto" className="min-w-0 text-end font-[590] break-words">{value}</dd></div>)}
+            {facts.map(([label, value]) => <div key={label} className="flex justify-between gap-4 py-2.5 leading-snug"><dt className="text-ink-2">{label}</dt><dd dir="auto" className="min-w-0 text-end font-medium break-words">{value}</dd></div>)}
           </dl>
         </section>
       </div>
 
       <section className="card p-6 max-sm:p-5">
-        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-3"><h2 className="head text-[19px]">{m.incidents}</h2>{edit ? <button type="button" className="btn btn-plain btn-sm" onClick={() => show("incident")}><PlusIcon size={16} weight="bold" />{m.incidentAdd}</button> : null}</div>
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-3"><h2 className="head text-lg">{m.incidents}</h2>{edit ? <button type="button" className="btn btn-plain btn-sm" onClick={() => show("incident")}><PlusIcon size={16} weight="bold" />{m.incidentAdd}</button> : null}</div>
         <Incidents list={car.incidents} by="car" />
       </section>
 
       <section className="card p-6 max-sm:p-5">
-        <h2 className="head mb-1.5 text-[19px]">{c.before}</h2>
+        <h2 className="head mb-1.5 text-lg">{c.before}</h2>
         {car.before.length ? (
           <ul className="divide-y divide-line">
             {car.before.map((x) => (
               <li key={x.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
                 <Avatar name={x.driver.name} photoId={x.driver.photoId} size={44} />
                 <span className="min-w-[180px] flex-1 leading-snug">
-                  <Link href={`/drivers/${x.driver.id}?tab=car`} className="font-[610] hover:underline">{nameOf(x.driver)}</Link>
-                  <span className="block text-[14px] text-ink-2">{fmtDate(x.from, locale)} – {fmtDate(x.to, locale)} · {plural(t.common.days, x.days, locale)}</span>
+                  <Link href={`/drivers/${x.driver.id}?tab=car`} className="font-medium hover:underline">{nameOf(x.driver)}</Link>
+                  <span className="block text-sm text-ink-2">{fmtDate(x.from, locale)} – {fmtDate(x.to, locale)} · {plural(t.common.days, x.days, locale)}</span>
                 </span>
                 {x.returned ? <Chip tone={CONDITION_TONE[x.returned.condition]}>{t.labels.condition[x.returned.condition]}</Chip> : null}
                 <CompareButton c={x} className="btn btn-quiet btn-sm" />
@@ -229,16 +229,16 @@ export function CarDetail({ car, own = [] }: { car: CarFile; own?: Entry[] }) {
         {car.costs ? (
           <section className="card p-6 max-sm:p-5">
             <div className="mb-1.5 flex items-center justify-between gap-3">
-              <h2 className="head text-[19px]">{c.costs}{car.total ? <span className="ms-2 text-[14px] font-normal text-ink-2">{fill(c.costsTotal, { amount: sar(car.total / 100, locale) })}</span> : null}</h2>
-              {can("money.edit") ? <button type="button" aria-label={c.costAdd} title={c.costAdd} className="btn btn-plain btn-icon btn-sm" onClick={() => show("cost")}><PlusIcon size={17} weight="bold" /></button> : null}
+              <h2 className="head text-lg">{c.costs}{car.total ? <span className="ms-2 text-sm font-normal text-ink-2">{fill(c.costsTotal, { amount: sar(car.total / 100, locale) })}</span> : null}</h2>
+              {can("money.edit") ? <button type="button" aria-label={c.costAdd} title={c.costAdd} className="btn btn-plain btn-icon btn-sm" onClick={() => show("cost")}><PlusIcon size={16} weight="bold" /></button> : null}
             </div>
             {car.costs.length ? (
               <ul className="divide-y divide-line">
                 {car.costs.slice(0, all ? undefined : 4).map((e) => (
                   <li key={e.id} className="flex items-center gap-3 py-2.5">
-                    <span className="min-w-0 flex-1 leading-snug"><span className="block font-[580]">{t.labels.carCost[e.category as keyof typeof t.labels.carCost]}</span><span className="block truncate text-[14px] text-ink-2">{[fmtDate(e.date, locale, "short"), e.text ?? e.vendor, e.charged && e.driver ? fill(c.costPaidByDriver, { amount: sar(e.charged, locale), name: nameOf(e.driver) }) : null].filter(Boolean).join(" · ")}</span></span>
+                    <span className="min-w-0 flex-1 leading-snug"><span className="block font-medium">{t.labels.carCost[e.category as keyof typeof t.labels.carCost]}</span><span className="block truncate text-sm text-ink-2">{[fmtDate(e.date, locale, "short"), e.text ?? e.vendor, e.charged && e.driver ? fill(c.costPaidByDriver, { amount: sar(e.charged, locale), name: nameOf(e.driver) }) : null].filter(Boolean).join(" · ")}</span></span>
                     {e.file ? <button type="button" aria-label={t.cash.receipt} className="btn btn-quiet btn-icon btn-sm" onClick={() => viewer.open([{ id: e.file!.id, pdf: e.file!.pdf, title: `${t.cash.receipt}: ${car.plate}` }])}><PaperclipIcon size={18} /></button> : null}
-                    <Money value={e.amount} className="font-[620]" />
+                    <Money value={e.amount} className="font-medium" />
                   </li>
                 ))}
               </ul>
@@ -247,7 +247,7 @@ export function CarDetail({ car, own = [] }: { car: CarFile; own?: Entry[] }) {
           </section>
         ) : null}
       </div>
-      {car.notes ? <section className="card flex items-start gap-3 p-6"><StorefrontIcon size={22} weight="duotone" className="shrink-0 text-ink-3" /><p dir="auto" className="whitespace-pre-line">{car.notes}</p></section> : null}
+      {car.notes ? <section className="card flex items-start gap-3 p-6"><StorefrontIcon size={18} className="shrink-0 text-ink-3" /><p dir="auto" className="whitespace-pre-line">{car.notes}</p></section> : null}
 
       {open ? (
         <div key={open.n} className="contents">

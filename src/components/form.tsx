@@ -65,8 +65,8 @@ export function ActionForm({ action, onDone, children, className = "", footer }:
       >
         {children}
         {error ? (
-          <p ref={box} role="alert" className="flex items-start gap-2.5 rounded-2xl bg-bad-soft px-4 py-3 font-medium text-bad max-sm:mx-0">
-            <WarningCircleIcon size={21} weight="fill" className="mt-0.5 shrink-0" />
+          <p ref={box} role="alert" className="flex items-start gap-2.5 rounded-lg bg-bad-soft px-4 py-3 font-medium text-bad max-sm:mx-0">
+            <WarningCircleIcon size={18} weight="fill" className="mt-0.5 shrink-0" />
             <span>{error}</span>
           </p>
         ) : null}
@@ -81,7 +81,7 @@ export function Submit({ children, className = "btn-primary btn-lg", icon: I, na
   const { t } = useI18n();
   return (
     <button type="submit" name={name} value={value} disabled={pending || disabled} aria-busy={pending} className={`btn ${className}`}>
-      {I ? <I size={20} weight="bold" /> : null}
+      {I ? <I size={18} weight="bold" /> : null}
       {pending ? t.common.saving : children}
     </button>
   );
@@ -127,7 +127,7 @@ export function Field({ label, hint, optional, children, className = "" }: { lab
         {optional ? <span className="font-normal text-ink-3"> ({t.common.optional})</span> : null}
       </span>
       {children}
-      {hint ? <span className="text-[13px] text-ink-3">{hint}</span> : null}
+      {hint ? <span className="text-sm text-ink-3">{hint}</span> : null}
     </label>
   );
 }
@@ -176,7 +176,7 @@ export function AmountField({ value, onChange, name = "amount", label, quick = Q
   }, [autoFocus]);
   return (
     <div className="grid gap-3">
-      <label className="group rounded-[20px] bg-raised px-5 pt-3 pb-3.5 shadow-[inset_0_0_0_1px_var(--line)] focus-within:bg-surface focus-within:shadow-[inset_0_0_0_2px_var(--brand-text)]">
+      <label className="group rounded-lg bg-raised px-5 pt-3 pb-3.5 shadow-[inset_0_0_0_1px_var(--line)] focus-within:bg-surface focus-within:shadow-[inset_0_0_0_2px_var(--brand-text)]">
         <span className="field-label">{label ?? t.common.amount}</span>
         <span dir="ltr" className="mt-0.5 flex items-center gap-2.5 rtl:justify-end">
           <Riyal className="!size-8 text-ink-3" />
@@ -188,14 +188,14 @@ export function AmountField({ value, onChange, name = "amount", label, quick = Q
             inputMode="decimal"
             autoComplete="off"
             placeholder="0"
-            className="display w-full min-w-0 bg-transparent text-[44px] outline-none placeholder:text-line-strong"
+            className="display w-full min-w-0 bg-transparent text-3xl outline-none placeholder:text-line-strong"
           />
         </span>
       </label>
       {quick.length ? (
         <div className="grid grid-cols-4 gap-2">
           {quick.map((q) => (
-            <button key={q} type="button" onClick={() => onChange(String(q))} aria-pressed={parseAmount(value) === q} className="btn btn-plain num px-2 aria-pressed:bg-ink aria-pressed:text-surface aria-pressed:shadow-none">
+            <button key={q} type="button" onClick={() => onChange(String(q))} aria-pressed={parseAmount(value) === q} className="btn btn-plain num px-2 aria-pressed:bg-brand-soft aria-pressed:text-ink aria-pressed:shadow-[inset_0_0_0_1.5px_var(--brand-text)]">
               {fmtNumber(q)}
             </button>
           ))}
@@ -212,7 +212,7 @@ export function Choice<T extends string>({ name, label, options, value, onChange
   const color = { good: "text-good", warn: "text-warn", bad: "text-bad" };
   const cols = columns ?? options.length;
   // On a phone three buttons side by side are narrow, so the drawing goes above the word.
-  const tight = cols > 2 ? "max-sm:flex-col max-sm:items-start max-sm:justify-center max-sm:gap-1.5 max-sm:px-2.5 max-sm:text-[14px]" : "";
+  const tight = cols > 2 ? "max-sm:flex-col max-sm:items-start max-sm:justify-center max-sm:gap-1.5 max-sm:px-2.5 max-sm:text-sm" : "";
   return (
     <fieldset className="grid gap-1.5">
       {label ? <legend className="field-label mb-1.5">{label}</legend> : null}
@@ -222,13 +222,13 @@ export function Choice<T extends string>({ name, label, options, value, onChange
           return (
             <label
               key={o.value}
-              className={`relative flex min-h-[52px] items-center gap-2.5 rounded-2xl px-3.5 py-2.5 transition-shadow has-focus-visible:outline-[2.5px] has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-text ${tight} ${on ? "bg-brand-soft shadow-[inset_0_0_0_2px_var(--brand-text)]" : "bg-raised shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_1px_var(--line-strong)]"}`}
+              className={`relative flex min-h-[52px] items-center gap-2.5 rounded-lg px-3.5 py-2.5 transition-shadow has-focus-visible:outline-[2.5px] has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-text ${tight} ${on ? "bg-brand-soft shadow-[inset_0_0_0_1.5px_var(--brand-text)]" : "bg-surface shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_1px_var(--line-strong)]"}`}
             >
               <input type="radio" name={name} value={o.value} checked={on} onChange={() => onChange(o.value)} className="sr-only" />
-              {o.icon ? <o.icon size={24} weight="duotone" className={`shrink-0 ${o.tone ? color[o.tone] : on ? "text-brand-text" : "text-ink-3"}`} /> : null}
+              {o.icon ? <o.icon size={20} className={`shrink-0 ${o.tone ? color[o.tone] : on ? "text-brand-text" : "text-ink-3"}`} /> : null}
               <span className="min-w-0">
-                <span className="block leading-tight font-[590]">{o.label}</span>
-                {o.hint ? <span className="mt-0.5 block text-[13px] leading-snug text-ink-2">{o.hint}</span> : null}
+                <span className="block leading-tight font-medium">{o.label}</span>
+                {o.hint ? <span className="mt-0.5 block text-sm leading-snug text-ink-2">{o.hint}</span> : null}
               </span>
             </label>
           );
@@ -240,7 +240,7 @@ export function Choice<T extends string>({ name, label, options, value, onChange
 
 export function Check({ name, label, hint, defaultChecked, checked, onChange, value = "1", disabled }: { name?: string; label: React.ReactNode; hint?: React.ReactNode; defaultChecked?: boolean; checked?: boolean; onChange?: (v: boolean) => void; value?: string; disabled?: boolean }) {
   return (
-    <label className={`flex items-start gap-3 rounded-2xl py-1 ${disabled ? "opacity-50" : ""}`}>
+    <label className={`flex items-start gap-3 rounded-lg py-1 ${disabled ? "opacity-50" : ""}`}>
       <span className="relative mt-0.5 grid size-6 shrink-0 place-items-center">
         <input
           type="checkbox"
@@ -250,13 +250,13 @@ export function Check({ name, label, hint, defaultChecked, checked, onChange, va
           checked={checked}
           disabled={disabled}
           onChange={onChange ? (e) => onChange(e.target.checked) : undefined}
-          className="peer col-start-1 row-start-1 size-6 appearance-none rounded-lg bg-raised shadow-[inset_0_0_0_1.5px_var(--line-strong)] checked:bg-brand checked:shadow-none"
+          className="peer col-start-1 row-start-1 size-6 appearance-none rounded-md bg-raised shadow-[inset_0_0_0_1.5px_var(--line-strong)] checked:bg-brand checked:shadow-none"
         />
-        <CheckIcon size={15} weight="bold" className="pointer-events-none col-start-1 row-start-1 hidden text-white peer-checked:block" />
+        <CheckIcon size={14} weight="bold" className="pointer-events-none col-start-1 row-start-1 hidden text-white peer-checked:block" />
       </span>
       <span>
-        <span className="block leading-snug font-[560]">{label}</span>
-        {hint ? <span className="block text-[13.5px] text-ink-2">{hint}</span> : null}
+        <span className="block leading-snug font-medium">{label}</span>
+        {hint ? <span className="block text-sm text-ink-2">{hint}</span> : null}
       </span>
     </label>
   );

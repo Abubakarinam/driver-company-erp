@@ -23,10 +23,10 @@ export function ThemeChoice({ className = "" }: { className?: string }) {
   const [theme, set] = useTheme();
   const items = [["light", SunIcon], ["dark", MoonIcon], ["auto", DesktopIcon]] as const;
   return (
-    <div role="group" aria-label={t.shell.theme} className={`grid grid-cols-3 gap-1 rounded-[14px] bg-raised p-1 ${className}`}>
+    <div role="group" aria-label={t.shell.theme} className={`grid grid-cols-3 gap-1 rounded-md bg-raised p-1 ${className}`}>
       {items.map(([k, I]) => (
-        <button key={k} type="button" title={t.shell.themes[k]} aria-label={t.shell.themes[k]} aria-pressed={theme === k} onClick={() => set(k)} className="grid min-h-9 place-items-center rounded-[10px] text-ink-2 aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-card">
-          <I size={19} weight={theme === k ? "fill" : "regular"} />
+        <button key={k} type="button" title={t.shell.themes[k]} aria-label={t.shell.themes[k]} aria-pressed={theme === k} onClick={() => set(k)} className="grid min-h-9 place-items-center rounded-md text-ink-2 aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-card">
+          <I size={18} weight={theme === k ? "fill" : "regular"} />
         </button>
       ))}
     </div>

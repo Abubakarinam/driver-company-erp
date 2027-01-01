@@ -18,7 +18,7 @@ export default async function DriverImportPage() {
   const [{ t, locale }, companies] = await Promise.all([getI18n(), db.company.findMany({ where: { organizationId: user.organizationId }, orderBy: { code: "asc" }, select: { id: true, nameEn: true, nameAr: true } })]);
   return (
     <>
-      <Link href="/drivers" className="link mb-3 inline-flex items-center gap-1.5"><CaretLeftIcon size={15} weight="bold" className="rtl:rotate-180" />{t.drivers.title}</Link>
+      <Link href="/drivers" className="link mb-3 inline-flex items-center gap-1.5"><CaretLeftIcon size={14} weight="bold" className="rtl:rotate-180" />{t.drivers.title}</Link>
       <PageHead title={t.driverImport.title} sub={t.driverImport.sub} />
       <DriverImport companies={companies.map((c) => ({ id: c.id, name: locale === "ar" && c.nameAr ? c.nameAr : c.nameEn }))} />
     </>

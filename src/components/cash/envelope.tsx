@@ -11,6 +11,7 @@ import { ChatCircleTextIcon, CheckIcon, StampIcon } from "../icons";
 import { BigMoney, Money } from "../riyal";
 import { QuickButton } from "../quick/provider";
 import { useToast } from "../toast";
+import { Chip } from "../ui";
 import { Stamp } from "./stamp";
 
 /** The envelope the money comes in: notes looking out at the top, a label on the front, room for the stamp. */
@@ -65,20 +66,20 @@ function EnvelopeCard({ h, stamped, onStamped }: { h: HandoverView; stamped: boo
   const [pending, start] = useTransition();
   const [reject, setReject] = useState(false);
   return (
-    <section className={`card grid items-center gap-x-10 gap-y-5 overflow-hidden p-8 transition-opacity duration-500 max-md:p-5 md:grid-cols-[minmax(300px,430px)_1fr] ${stamped ? "" : "rise"}`} style={{ background: "linear-gradient(115deg, var(--brand-soft), var(--surface) 62%)" }}>
+    <section className={`card grid items-center gap-x-8 gap-y-5 overflow-hidden p-5 transition-opacity duration-500 md:grid-cols-[250px_1fr] ${stamped ? "" : "rise"}`}>
       <EnvelopeArt thud={stamped}>
-        <span dir="auto" className="-rotate-2 rounded-[7px] bg-[#fffdf7] px-3.5 py-2 leading-tight text-[#23262c] shadow-[0_2px_5px_rgb(80_50_10/0.28)]">
-          <span className="block text-[13px] font-[560] text-[#5c616b]">{fmtPeriod(h.period, locale)}</span>
-          <span className="num tnum block text-[19px] font-[720]">{fmtShortMoney(h.amount)}</span>
+        <span dir="auto" className="rounded-sm bg-[#fffdf7] px-2.5 py-1 leading-tight text-[#23262c]">
+          <span className="block text-xs text-[#5c616b]">{fmtPeriod(h.period, locale)}</span>
+          <span className="num tnum block text-base font-medium">{fmtShortMoney(h.amount)}</span>
         </span>
         {stamped ? <span dir="auto"><Stamp land size="lg" text={t.cash.stamp} sub={new Date().toLocaleDateString("en-CA")} className="!text-[#0a6b42]" /></span> : null}
       </EnvelopeArt>
       <div className="min-w-0">
-        <h2 className="display text-[26px] max-md:text-[23px]">{fill(t.cash.envelopeTitle, { name: h.from ?? "", period: fmtPeriod(h.period, locale) })}</h2>
-        <BigMoney value={h.amount} className="mt-3 text-[56px] max-md:text-[44px]" />
-        {h.note ? <p className="mt-3 flex items-start gap-2 text-ink-2"><ChatCircleTextIcon size={20} weight="duotone" className="mt-0.5 shrink-0" /><span dir="auto">{h.note}</span></p> : null}
-        <p className="mt-3 max-w-[52ch] text-ink-2">{t.cash.envelopeText}</p>
-        <div className="mt-6 flex flex-wrap gap-2.5">
+        <h2 className="head text-lg">{fill(t.cash.envelopeTitle, { name: h.from ?? "", period: fmtPeriod(h.period, locale) })}</h2>
+        <BigMoney value={h.amount} className="mt-2 text-2xl" />
+        {h.note ? <p className="mt-3 flex items-start gap-2 text-ink-2"><ChatCircleTextIcon size={18} className="mt-0.5 shrink-0" /><span dir="auto">{h.note}</span></p> : null}
+        <p className="mt-2 max-w-[52ch] text-sm text-ink-2">{t.cash.envelopeText}</p>
+        <div className="mt-4 flex flex-wrap gap-2">
           <button
             type="button"
             disabled={pending || stamped}
@@ -90,7 +91,7 @@ function EnvelopeCard({ h, stamped, onStamped }: { h: HandoverView; stamped: boo
               if (r.message) setTimeout(() => toast(r.message!), 700);
             })}
           >
-            {stamped ? <CheckIcon size={21} weight="bold" /> : <StampIcon size={22} weight="fill" />}
+            {stamped ? <CheckIcon size={18} weight="bold" /> : <StampIcon size={18} weight="fill" />}
             {t.cash.confirm}
           </button>
           {stamped ? null : <button type="button" className="btn btn-lg btn-quiet" onClick={() => setReject(true)}>{t.cash.wrong}</button>}
@@ -141,10 +142,10 @@ export function RequestCard({ h }: { h: HandoverView }) {
   });
   return (
     <Strip>
-      <Avatar name={h.to.name} photoId={h.to.photoId} size={52} />
+      <Avatar name={h.to.name} photoId={h.to.photoId} size={40} />
       <div className="min-w-[180px] flex-1">
-        <p className="head text-[17px]">{fill(t.cash.requestTitle, { name: h.to.name, amount: sar(h.amount, locale) })}</p>
-        <p className="text-ink-2">{[h.note, fmtMoment(h.at, locale)].filter(Boolean).join(" · ")}</p>
+        <p className="font-medium">{fill(t.cash.requestTitle, { name: h.to.name, amount: sar(h.amount, locale) })}</p>
+        <p className="text-sm text-ink-2">{[h.note, fmtMoment(h.at, locale)].filter(Boolean).join(" · ")}</p>
       </div>
       <div className="flex gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
         <button type="button" disabled={pending} className="btn btn-primary" onClick={() => answer(true)}>{t.cash.requestApprove}</button>
@@ -161,10 +162,10 @@ export function WaitingCard({ h, mine }: { h: HandoverView; mine: boolean }) {
   const [pending, start] = useTransition();
   return (
     <Strip>
-      <Stamp text={t.cash.stampWaiting} tone="wait" size="md" className="mx-1" />
+      <Avatar name={h.to.name} photoId={h.to.photoId} size={40} />
       <div className="min-w-[180px] flex-1">
-        <p className="head text-[16px]">{mine ? fill(t.cash.requestMine, { amount: sar(h.amount, locale) }) : fill(t.cash.waitingFor, { name: h.to.name })}</p>
-        <p className="text-ink-2">{mine ? fmtMoment(h.at, locale) : <><Money value={h.amount} /> · {fmtMoment(h.at, locale)}</>}</p>
+        <p className="font-medium">{mine ? fill(t.cash.requestMine, { amount: sar(h.amount, locale) }) : fill(t.cash.waitingFor, { name: h.to.name })}</p>
+        <p className="text-sm text-ink-2">{mine ? fmtMoment(h.at, locale) : <><Money value={h.amount} /> · {fmtMoment(h.at, locale)}</>}</p>
       </div>
       <button type="button" disabled={pending} className="btn btn-plain" onClick={() => start(async () => {
         const r = await cancelHandoverAction(h.id);
@@ -179,8 +180,8 @@ export function RejectedCard({ h }: { h: HandoverView }) {
   const { t, locale } = useI18n();
   return (
     <Strip>
-      <Stamp text={t.cash.stampRejected} tone="bad" className="mx-1" />
-      <p className="min-w-[180px] flex-1 font-[590]">{fill(t.cash.rejectedNote, { name: h.to.name, note: h.answerNote ?? "" })}<span className="block text-[14px] font-normal text-ink-2"><Money value={h.amount} /> · {fmtMoment(h.answeredAt ?? h.at, locale)}</span></p>
+      <Chip tone="bad">{t.cash.stampRejected}</Chip>
+      <p className="min-w-[180px] flex-1 font-medium">{fill(t.cash.rejectedNote, { name: h.to.name, note: h.answerNote ?? "" })}<span className="block text-sm font-normal text-ink-2"><Money value={h.amount} /> · {fmtMoment(h.answeredAt ?? h.at, locale)}</span></p>
       <QuickButton q={{ kind: "giveCash", toUserId: h.to.id }} className="btn btn-plain">{t.cash.give}</QuickButton>
     </Strip>
   );

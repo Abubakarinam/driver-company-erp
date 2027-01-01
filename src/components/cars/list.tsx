@@ -29,13 +29,13 @@ export function CarList({ cars, now }: { cars: CarRow[]; now: string | null }) {
       <div className="grid gap-2 px-1.5 pt-1.5 pb-2">
         <label className="relative">
           <span className="sr-only">{t.common.search}</span>
-          <MagnifyingGlassIcon size={19} className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-ink-3" />
+          <MagnifyingGlassIcon size={18} className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-ink-3" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.common.search} className="input !ps-10" />
         </label>
-        <div role="group" aria-label={t.common.status} className="flex gap-1 overflow-x-auto py-0.5 [scrollbar-width:none]">
+        <div role="group" aria-label={t.common.status} className="tabs !gap-4">
           {SHOWS.map((s) => {
             const on = !q && show === s;
-            return <button key={s} type="button" aria-pressed={on} onClick={() => { setShow(s); setQ(""); }} className={`flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[14px] font-[590] ${on ? "bg-ink text-surface" : "text-ink-2 hover:bg-raised"}`}>{t.cars.filters[s]}<span className={`num text-[12.5px] ${on ? "opacity-70" : "text-ink-3"}`}>{cars.filter(TEST[s]).length}</span></button>;
+            return <button key={s} type="button" aria-pressed={on} onClick={() => { setShow(s); setQ(""); }} className="tab text-sm">{t.cars.filters[s]}<span className="num">{cars.filter(TEST[s]).length}</span></button>;
           })}
         </div>
       </div>
@@ -45,13 +45,13 @@ export function CarList({ cars, now }: { cars: CarRow[]; now: string | null }) {
           const who = c.driver ? (locale === "ar" && c.driver.nameAr ? c.driver.nameAr : c.driver.name) : null;
           return (
             <li key={c.id}>
-              <Link href={`/cars?car=${c.id}`} scroll={false} aria-current={on ? "true" : undefined} className={`flex min-h-[70px] items-center gap-3.5 rounded-2xl px-3 py-2 ${on ? "bg-brand-soft shadow-[inset_0_0_0_2px_var(--brand-text)]" : "hover:bg-raised"}`}>
+              <Link href={`/cars?car=${c.id}`} scroll={false} aria-current={on ? "true" : undefined} className={`flex min-h-[70px] items-center gap-3.5 rounded-md px-3 py-2 ${on ? "bg-brand-soft" : "hover:bg-raised"}`}>
                 <span className="grid w-[82px] shrink-0 place-items-center"><CarPicture id={`l${c.id}`} body={c.body} color={c.color} width={c.body === "MOTORCYCLE" ? 58 : 82} /></span>
                 <span className="min-w-0 flex-1 leading-snug">
-                  <span className="flex items-center gap-2"><span className="num font-[670]">{c.plate}</span>{c.condition && c.condition !== "GOOD" ? <i title={t.labels.condition[c.condition]} className={`size-2 rounded-full ${DOT[c.condition]}`} /> : null}{c.open ? <WarningOctagonIcon size={16} weight="fill" className="text-bad-mark" aria-label={t.carMore.incidents} /> : null}{c.serviceDue ? <WrenchIcon size={16} weight="fill" className="text-warn-mark" aria-label={t.carMore.service} /> : null}{c.late ? <ClockCountdownIcon size={16} weight="fill" className="text-bad-mark" aria-label={t.hand.returnBy} /> : null}</span>
-                  <span className={`block truncate text-[14px] ${who ? "text-ink-2" : c.status === "AVAILABLE" ? "font-[560] text-good" : "text-warn"}`}>{who ?? t.labels.carStatus[c.status]}</span>
+                  <span className="flex items-center gap-2"><span className="num font-semibold">{c.plate}</span>{c.condition && c.condition !== "GOOD" ? <i title={t.labels.condition[c.condition]} className={`size-2 rounded-full ${DOT[c.condition]}`} /> : null}{c.open ? <WarningOctagonIcon size={16} weight="fill" className="text-bad-mark" aria-label={t.carMore.incidents} /> : null}{c.serviceDue ? <WrenchIcon size={16} weight="fill" className="text-warn-mark" aria-label={t.carMore.service} /> : null}{c.late ? <ClockCountdownIcon size={16} weight="fill" className="text-bad-mark" aria-label={t.hand.returnBy} /> : null}</span>
+                  <span className={`block truncate text-sm ${who ? "text-ink-2" : c.status === "AVAILABLE" ? "font-medium text-good" : "text-warn"}`}>{who ?? t.labels.carStatus[c.status]}</span>
                 </span>
-                {c.driver && c.since ? <span className="shrink-0 text-[13px] text-ink-3">{fill(t.cars.since, { date: fmtDate(c.since, locale, "short") })}</span> : null}
+                {c.driver && c.since ? <span className="shrink-0 text-sm text-ink-3">{fill(t.cars.since, { date: fmtDate(c.since, locale, "short") })}</span> : null}
               </Link>
             </li>
           );

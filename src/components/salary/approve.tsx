@@ -18,7 +18,7 @@ export function ApproveStep({ s, open, canApprove }: { s: SheetFile; open: boole
   const w = t.salary;
   const [ask, setAsk] = useState(false);
   const x = s.sums;
-  const line = (label: string, v: number, strong?: boolean) => <div className="flex items-baseline justify-between gap-6 border-b border-line py-3"><dt className={strong ? "font-[640]" : "text-ink-2"}>{label}</dt><dd><Money value={v} className={strong ? "display text-[30px]" : "text-[18px] font-[620]"} /></dd></div>;
+  const line = (label: string, v: number, strong?: boolean) => <div className="flex items-baseline justify-between gap-6 border-b border-line py-3"><dt className={strong ? "font-medium" : "text-ink-2"}>{label}</dt><dd><Money value={v} className={strong ? "display text-2xl" : "text-lg font-medium"} /></dd></div>;
   const values = { period: fmtPeriod(s.period, locale), n: s.lines.length, pay: sar(x.pay, locale), take: sar(x.take, locale) };
   return (
     <section className="card grid gap-x-12 gap-y-6 p-7 max-md:p-5 lg:grid-cols-2">
@@ -28,8 +28,8 @@ export function ApproveStep({ s, open, canApprove }: { s: SheetFile; open: boole
       <div className="grid content-between gap-6">
         <dl>{line(w.sumOwed, x.owed)}{line(w.sumAfter, x.after)}</dl>
         <div className="grid gap-3">
-          <p className="text-[14.5px] text-ink-2">{open ? w.approveWait : canApprove ? w.approveOnce : w.approveRight}</p>
-          <button type="button" disabled={open || !canApprove} onClick={() => setAsk(true)} className="btn btn-primary btn-lg"><CheckIcon size={21} weight="bold" />{w.approve}</button>
+          <p className="text-sm text-ink-2">{open ? w.approveWait : canApprove ? w.approveOnce : w.approveRight}</p>
+          <button type="button" disabled={open || !canApprove} onClick={() => setAsk(true)} className="btn btn-primary btn-lg"><CheckIcon size={18} weight="bold" />{w.approve}</button>
         </div>
       </div>
       <SheetForm box open={ask} onClose={() => setAsk(false)} title={fill(w.approveTitle, values)} sub={fill(w.approveSub, values)} action={approveSheetAction} submit={w.approveSubmit}>
@@ -48,8 +48,8 @@ export function SheetMenu({ s, canEdit, canCancel }: { s: SheetFile; canEdit: bo
   const period = fmtPeriod(s.period, locale);
   return (
     <>
-      <a href={`/salary-file?kind=numbers&id=${s.id}`} title={w.withNumbersSub} className="btn btn-plain"><FileXlsIcon size={20} weight="duotone" />{w.withNumbers}</a>
-      <Menu label={w.more} className="btn btn-plain btn-icon" button={<DotsThreeIcon size={24} weight="bold" />}>
+      <a href={`/salary-file?kind=numbers&id=${s.id}`} title={w.withNumbersSub} className="btn btn-plain"><FileXlsIcon size={18} />{w.withNumbers}</a>
+      <Menu label={w.more} className="btn btn-plain btn-icon" button={<DotsThreeIcon size={20} weight="bold" />}>
         {s.fileId ? <MenuItem icon={FileXlsIcon} href={`/files/${s.fileId}?download=1`} newTab>{w.original}</MenuItem> : null}
         <MenuItem icon={HashIcon} href="/salary-file?kind=list" newTab>{w.list}</MenuItem>
         {s.status === "POSTED" ? <MenuItem icon={PrinterIcon} href={`/print/slips/${s.id}`} newTab>{w.slips}</MenuItem> : null}

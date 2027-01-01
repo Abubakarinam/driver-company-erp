@@ -1,11 +1,11 @@
 /** An ink stamp, a little uneven like a real one. */
 export function Stamp({ text, sub, tone = "good", size = "md", land = false, className = "" }: { text: string; sub?: string; tone?: "good" | "bad" | "wait"; size?: "sm" | "md" | "lg"; land?: boolean; className?: string }) {
   const color = { good: "text-good", bad: "text-bad", wait: "text-ink-3" }[tone];
-  const dims = { sm: "rounded-lg border-2 px-2 py-0.5 text-[12.5px]", md: "rounded-xl border-[3px] px-3.5 py-1 text-[17px]", lg: "rounded-2xl border-[4px] px-5 py-1.5 text-[30px]" }[size];
+  const dims = { sm: "rounded-md border-2 px-2 py-0.5 text-xs", md: "rounded-md border-[3px] px-3.5 py-1 text-lg", lg: "rounded-lg border-[4px] px-5 py-1.5 text-2xl" }[size];
   return (
-    <span className={`relative inline-grid -rotate-[9deg] justify-items-center leading-tight ${dims} ${tone === "wait" ? "border-dashed" : ""} border-current font-[780] ${color} ${land ? "stamped" : ""} ${className}`} style={{ filter: size === "sm" || tone === "wait" ? undefined : "url(#ink)", fontStretch: "112%" }}>
+    <span className={`relative inline-grid -rotate-[9deg] justify-items-center leading-tight ${dims} ${tone === "wait" ? "border-dashed" : ""} border-current font-semibold ${color} ${land ? "stamped" : ""} ${className}`} style={{ filter: size === "sm" || tone === "wait" ? undefined : "url(#ink)", fontStretch: "112%" }}>
       {text}
-      {sub ? <span className="num tnum text-[0.46em] font-[640]">{sub}</span> : null}
+      {sub ? <span className="num tnum text-[0.46em] font-medium">{sub}</span> : null}
     </span>
   );
 }

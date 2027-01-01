@@ -18,8 +18,8 @@ export function LoginForm() {
       <TextField ltr label={t.login.identifier} name="identifier" autoComplete="username" autoCapitalize="none" spellCheck={false} required autoFocus />
       <div className="relative">
         <TextField ltr label={t.login.password} name="password" type={show ? "text" : "password"} autoComplete="current-password" required />
-        <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? t.login.hide : t.login.show} className="btn btn-quiet btn-icon btn-sm absolute end-[5px] bottom-[5px] rtl:start-[5px] rtl:end-auto">
-          {show ? <EyeSlashIcon size={20} /> : <EyeIcon size={20} />}
+        <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? t.login.hide : t.login.show} className="btn btn-quiet btn-icon btn-sm absolute end-1 bottom-1 rtl:start-1 rtl:end-auto">
+          {show ? <EyeSlashIcon size={18} /> : <EyeIcon size={18} />}
         </button>
       </div>
     </ActionForm>
@@ -30,7 +30,7 @@ export function DemoButtons({ users }: { users: { id: string; name: string; role
   const [pending, start] = useTransition();
   const toast = useToast();
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className="grid divide-y divide-line rounded-md shadow-[inset_0_0_0_1px_var(--line)]">
       {users.map((u) => (
         <button
           key={u.id}
@@ -41,10 +41,10 @@ export function DemoButtons({ users }: { users: { id: string; name: string; role
             if (r.ok) enter();
             else toast(r.error, true);
           })}
-          className="rounded-2xl bg-raised px-4 py-2.5 text-start shadow-[inset_0_0_0_1px_var(--line)] transition-colors hover:bg-brand-soft disabled:opacity-60"
+          className="flex min-h-10 items-center justify-between gap-4 px-3 text-start transition-colors hover:bg-raised disabled:opacity-60"
         >
-          <span className="block leading-snug font-[620]">{u.role}</span>
-          <span className="block truncate text-[13px] text-ink-2">{u.name}</span>
+          <span className="font-medium">{u.role}</span>
+          <span className="truncate text-sm text-ink-2">{u.name}</span>
         </button>
       ))}
     </div>

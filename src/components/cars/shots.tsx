@@ -19,7 +19,7 @@ export function Guide({ slot, body, color, className = "" }: { slot: string | nu
     return <svg viewBox={`0 0 ${v.w} ${v.h}`} aria-hidden className={className} style={{ filter: "drop-shadow(0 0 0.7px rgb(0 0 0 / 0.5))" }} dangerouslySetInnerHTML={{ __html: v.svg }} />;
   }
   const I = (slot && ICONS[slot]) || CameraIcon;
-  return <I aria-hidden weight="duotone" size={44} className={`shrink-0 text-ink-3 ${className} !size-11`} />;
+  return <I aria-hidden size={44} className={`shrink-0 text-ink-3 ${className} !size-11`} />;
 }
 
 /** One tile for each photo place. The tile shows the side to photograph, and afterwards the photo itself. */
@@ -39,21 +39,21 @@ function Shot({ place, body, color, last, onTake }: { place: Entry; body: string
   const [url] = usePreviews(file);
   const name = wordOf(place, locale);
   return (
-    <button type="button" onClick={() => input.current?.click()} className={`relative aspect-[1.18] overflow-hidden rounded-2xl text-start ${url ? "" : "bg-raised shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_2px_var(--brand-text)]"}`}>
+    <button type="button" onClick={() => input.current?.click()} className={`relative aspect-[1.18] overflow-hidden rounded-lg text-start ${url ? "" : "bg-raised shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_2px_var(--brand-text)]"}`}>
       {url ? (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={url} alt="" className="absolute inset-0 size-full object-cover" />
-          <span className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-gradient-to-t from-black/75 to-transparent px-3 pt-7 pb-2 text-[13.5px] font-[600] text-white"><CheckIcon size={15} weight="bold" className="shrink-0" /><span className="truncate">{name}</span><ArrowClockwiseIcon size={16} weight="bold" className="ms-auto shrink-0" aria-label={t.hand.retake} /></span>
+          <span className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-gradient-to-t from-black/75 to-transparent px-3 pt-7 pb-2 text-sm font-medium text-white"><CheckIcon size={14} weight="bold" className="shrink-0" /><span className="truncate">{name}</span><ArrowClockwiseIcon size={16} weight="bold" className="ms-auto shrink-0" aria-label={t.hand.retake} /></span>
         </>
       ) : (
         <>
           <span className="absolute inset-x-3 top-3 bottom-11 grid place-items-center"><Guide slot={place.key} body={body} color={color} className="max-h-full w-full max-w-[128px] opacity-80 [&:not([viewBox])]:size-11" /></span>
           {last ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/files/${last}?w=120`} alt="" title={t.hand.then} className="absolute end-2 top-2 h-8 w-11 rounded-md object-cover opacity-90 ring-2 ring-surface" />
+            <img src={`/files/${last}?w=120`} alt="" title={t.hand.then} className="absolute end-2 top-2 h-8 w-11 rounded-sm object-cover opacity-90 ring-2 ring-surface" />
           ) : null}
-          <span className="absolute inset-x-3 bottom-2 leading-tight"><span className="flex items-center gap-1.5 text-[13.5px] font-[600]"><CameraIcon size={16} weight="fill" className="shrink-0 text-brand-text" /><span className="line-clamp-2">{name}</span></span>{place.must ? <span className="text-[12px] font-[600] text-warn">{t.hand.must}</span> : null}</span>
+          <span className="absolute inset-x-3 bottom-2 leading-tight"><span className="flex items-center gap-1.5 text-sm font-medium"><CameraIcon size={16} weight="fill" className="shrink-0 text-brand-text" /><span className="line-clamp-2">{name}</span></span>{place.must ? <span className="text-xs font-medium text-warn">{t.hand.must}</span> : null}</span>
         </>
       )}
       <input

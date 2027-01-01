@@ -23,7 +23,7 @@ const BANKS = ["Al Rajhi Bank", "Saudi National Bank", "Riyad Bank", "Alinma Ban
 
 const Group = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <fieldset className="grid grid-cols-2 gap-x-4 gap-y-4 border-t border-line pt-5 max-sm:grid-cols-1">
-    <legend className="head float-start mb-4 w-full pt-5 text-[17px]">{title}</legend>
+    <legend className="head float-start mb-4 w-full pt-5 text-lg">{title}</legend>
     <div className="clear-both hidden" />
     {children}
   </fieldset>
@@ -77,7 +77,7 @@ export function DriverSheet({ open, onClose, driver, onDone }: { open: boolean; 
       <Group title={s.contact}>
         <TextField label={f.phone} name="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="05X XXX XXXX" ltr />
         <TextField label={f.whatsapp} name="whatsapp" type="tel" defaultValue={v("whatsapp")} hint={f.whatsappHint} ltr />
-        {twin ? <div className="col-span-full rounded-2xl bg-warn-soft px-4 py-2.5 text-warn"><Check name="phoneOk" label={fill(f.samePhone, { name: twin.name })} /></div> : null}
+        {twin ? <div className="col-span-full rounded-lg bg-warn-soft px-4 py-2.5 text-warn"><Check name="phoneOk" label={fill(f.samePhone, { name: twin.name })} /></div> : null}
         <TextField label={f.city} name="city" defaultValue={v("city")} />
         <TextField label={f.workArea} name="workArea" defaultValue={v("workArea")} hint={f.workAreaHint} />
         <TextField label={f.email} name="email" type="email" defaultValue={v("email")} ltr />

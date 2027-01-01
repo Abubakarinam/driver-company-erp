@@ -26,12 +26,12 @@ export function Look({ name, brand, logoId }: { name: string; brand: Brand; logo
           <div className="grid content-start gap-5">
             <TextField label={s.name} name="name" defaultValue={name} hint={s.logoHint} />
             <fieldset>
-              <legend className="mb-2 font-[560]">{s.color}</legend>
+              <legend className="mb-2 font-medium">{s.color}</legend>
               <div className="flex flex-wrap gap-3">
                 {(Object.keys(BRANDS) as Brand[]).map((b) => (
-                  <label key={b} className="grid cursor-pointer justify-items-center gap-1.5 text-[13px] text-ink-2">
+                  <label key={b} className="grid cursor-pointer justify-items-center gap-1.5 text-sm text-ink-2">
                     <input type="radio" name="brand" value={b} checked={color === b} onChange={() => setColor(b)} className="peer sr-only" />
-                    <span className="grid size-12 place-items-center rounded-2xl text-white outline-offset-3 outline-[var(--ink)] peer-checked:outline-2 peer-focus-visible:outline-2" style={{ background: BRANDS[b] }}>{color === b ? <CheckIcon size={21} weight="bold" /> : null}</span>
+                    <span className="grid size-12 place-items-center rounded-lg text-white outline-offset-3 outline-[var(--ink)] peer-checked:outline-2 peer-focus-visible:outline-2" style={{ background: BRANDS[b] }}>{color === b ? <CheckIcon size={18} weight="bold" /> : null}</span>
                     {s.colors[b]}
                   </label>
                 ))}
@@ -59,9 +59,9 @@ export function Companies({ list }: { list: CompanyView[] }) {
       <ul className="divide-y divide-line">
         {list.map((c) => (
           <li key={c.id} className="row py-3">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand-text"><BuildingsIcon size={25} weight="duotone" /></span>
-            <span className="min-w-0 flex-1 leading-snug"><span className="block truncate font-[620]">{locale === "ar" && c.nameAr ? c.nameAr : c.nameEn} <span className="num ms-1 text-[13.5px] font-[560] text-ink-3">{c.code}</span></span><span className="block text-[14px] text-ink-2">{fill(s.companyCount, { drivers: c.drivers, cars: c.cars })}</span></span>
-            <button type="button" aria-label={fill(s.companyEdit, { name: c.nameEn })} className="btn btn-quiet btn-icon" onClick={() => show(c)}><PencilSimpleIcon size={19} /></button>
+            <BuildingsIcon size={18} className="shrink-0 text-ink-2" />
+            <span className="min-w-0 flex-1 leading-snug"><span className="block truncate font-medium">{locale === "ar" && c.nameAr ? c.nameAr : c.nameEn} <span className="num ms-1 text-sm font-medium text-ink-3">{c.code}</span></span><span className="block text-sm text-ink-2">{fill(s.companyCount, { drivers: c.drivers, cars: c.cars })}</span></span>
+            <button type="button" aria-label={fill(s.companyEdit, { name: c.nameEn })} className="btn btn-quiet btn-icon" onClick={() => show(c)}><PencilSimpleIcon size={18} /></button>
           </li>
         ))}
       </ul>

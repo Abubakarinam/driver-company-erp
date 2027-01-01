@@ -20,7 +20,7 @@ export default async function MePage() {
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
         <MeForms name={user.name} email={shownEmail(user.email)} phone={user.phone ? fmtPhone(user.phone) : null} photoId={user.photoFileId} />
         <Section title={t.me.myRights}>
-          {user.role === "OWNER" ? <p>{t.team.everything}</p> : user.allRights.length ? <ul className="grid gap-2">{user.allRights.map((r) => <li key={r} className="flex items-start gap-2.5"><CheckIcon size={17} weight="bold" className="mt-1 shrink-0 text-good-mark" />{t.team.rights[r]}</li>)}</ul> : <p className="text-ink-2">{t.team.onlyLook}</p>}
+          {user.role === "OWNER" ? <p>{t.team.everything}</p> : user.allRights.length ? <ul className="grid gap-2">{user.allRights.map((r) => <li key={r} className="flex items-start gap-2.5"><CheckIcon size={16} weight="bold" className="mt-1 shrink-0 text-good-mark" />{t.team.rights[r]}</li>)}</ul> : <p className="text-ink-2">{t.team.onlyLook}</p>}
         </Section>
       </div>
     </>

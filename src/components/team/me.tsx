@@ -20,7 +20,7 @@ export function MeForms({ name, email, phone, photoId }: { name: string; email: 
             <div className="grid content-start gap-4">
               <TextField label={t.common.name} name="name" defaultValue={name} autoComplete="name" />
               <TextField label={t.common.phone} name="phone" type="tel" inputMode="tel" ltr defaultValue={phone ?? ""} hint={t.team.phoneHint} autoComplete="tel" />
-              {email ? <p className="text-[14px] text-ink-2">{t.common.email}: <span className="num text-ink">{email}</span></p> : null}
+              {email ? <p className="text-sm text-ink-2">{t.common.email}: <span className="num text-ink">{email}</span></p> : null}
             </div>
           </div>
           <Submit className="btn-primary w-fit">{t.common.save}</Submit>
@@ -36,7 +36,7 @@ export function MeForms({ name, email, phone, photoId }: { name: string; email: 
       </Section>
       <Section title={w.view}>
         <div className="grid max-w-[340px] gap-3">
-          <a href="/lang" className="btn btn-plain justify-start"><TranslateIcon size={20} weight="duotone" />{t.shell.language}</a>
+          <a href="/lang" className="btn btn-plain justify-start"><TranslateIcon size={18} />{t.shell.language}</a>
           <ThemeChoice />
         </div>
       </Section>

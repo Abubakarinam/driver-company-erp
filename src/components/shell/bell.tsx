@@ -29,13 +29,13 @@ export function BellList({ items, onPick }: { items: InboxItem[]; onPick?: () =>
   const line = useInboxLine();
   return (
     <div className="grid">
-      <p className="head px-4 pt-3 pb-2 text-[17px]">{t.shell.bell}</p>
+      <p className="head px-4 pt-3 pb-2 text-lg">{t.shell.bell}</p>
       {items.length ? items.map((x, i) => {
         const l = line(x);
         return (
-          <Link key={i} role="menuitem" href={l.href} onClick={onPick} className="flex items-start gap-3 rounded-2xl px-3 py-2.5 hover:bg-raised">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand-text"><l.icon size={20} weight="duotone" /></span>
-            <span className="self-center leading-snug font-[540]">{l.text}</span>
+          <Link key={i} role="menuitem" href={l.href} onClick={onPick} className="flex items-start gap-3 rounded-lg px-3 py-2.5 hover:bg-raised">
+            <l.icon size={20} className="mt-0.5 shrink-0 text-ink-3" />
+            <span className="leading-snug">{l.text}</span>
           </Link>
         );
       }) : <p className="px-4 pt-1 pb-5 text-ink-2">{t.shell.bellEmpty}</p>}
@@ -45,7 +45,7 @@ export function BellList({ items, onPick }: { items: InboxItem[]; onPick?: () =>
 
 export const BellFace = ({ count }: { count: number }) => (
   <>
-    <BellIcon size={21} weight={count ? "fill" : "regular"} />
-    {count ? <span className="num tnum absolute -end-1 -top-1 grid min-w-5 place-items-center rounded-full bg-[#e5202f] px-1 text-[12px] leading-5 font-[700] text-white">{count}</span> : null}
+    <BellIcon size={18} />
+    {count ? <span className="num tnum absolute end-0 top-0 grid min-w-4 place-items-center rounded-full bg-[#d3202f] px-1 text-[11px] leading-4 font-medium text-white">{count}</span> : null}
   </>
 );

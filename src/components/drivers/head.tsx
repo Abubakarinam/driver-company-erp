@@ -30,10 +30,10 @@ export function DriverButtons({ d, canEdit }: { d: DriverFile; canEdit: boolean 
   const chat = (d.values.whatsapp ?? d.values.phone)?.replace(/\D/g, "");
   return (
     <div className="flex flex-wrap items-center gap-2.5">
-      {chat ? <a className="btn btn-ink" href={`https://wa.me/${chat}`} target="_blank" rel="noreferrer"><WhatsappLogoIcon size={21} weight="fill" />{w.whatsapp}</a> : null}
-      {d.values.phone ? <a className="btn btn-plain" href={`tel:${d.values.phone}`}><PhoneIcon size={20} weight="duotone" />{w.call}</a> : null}
-      {canEdit ? <button type="button" className="btn btn-plain" onClick={() => setEdit((x) => ({ on: true, n: x.n + 1 }))}><PencilSimpleIcon size={20} weight="duotone" />{t.common.edit}</button> : null}
-      <Menu label={t.common.more} className="btn btn-plain btn-icon" button={<DotsThreeIcon size={24} weight="bold" />} start>
+      {chat ? <a className="btn btn-ink" href={`https://wa.me/${chat}`} target="_blank" rel="noreferrer"><WhatsappLogoIcon size={18} weight="fill" />{w.whatsapp}</a> : null}
+      {d.values.phone ? <a className="btn btn-plain max-sm:px-3" href={`tel:${d.values.phone}`}><PhoneIcon size={18} />{w.call}</a> : null}
+      {canEdit ? <button type="button" className="btn btn-plain" onClick={() => setEdit((x) => ({ on: true, n: x.n + 1 }))}><PencilSimpleIcon size={18} />{t.common.edit}</button> : null}
+      <Menu label={t.common.more} className="btn btn-plain btn-icon" button={<DotsThreeIcon size={20} weight="bold" />} start>
         <MenuItem icon={PrinterIcon} href={`/print/driver/${d.id}`} newTab>{w.printFile}</MenuItem>
         {canEdit ? <MenuItem icon={DoorOpenIcon} href={`/drivers/${d.id}?tab=work`}>{w.moveNone}</MenuItem> : null}
         {canEdit ? <MenuItem icon={UserCircleIcon} onClick={() => { setPick(d.status); setStatus((x) => ({ on: true, n: x.n + 1 })); }}>{w.changeStatus}</MenuItem> : null}
@@ -56,9 +56,9 @@ export function ReviewNote({ id, reason, canEdit }: { id: string; reason: string
   const toast = useToast();
   const [busy, start] = useTransition();
   return (
-    <div className="mb-5 flex flex-wrap items-center gap-4 rounded-card bg-warn-soft px-5 py-4 text-warn">
-      <WarningCircleIcon size={26} weight="fill" className="shrink-0" />
-      <p className="min-w-[200px] flex-1 font-[620]">{t.drivers.toCheck}{reason ? <span className="block font-normal text-ink" dir="auto">{reason}</span> : null}</p>
+    <div className="mb-5 flex flex-wrap items-center gap-4 rounded-lg bg-warn-soft px-5 py-4 text-warn">
+      <WarningCircleIcon size={20} weight="fill" className="shrink-0" />
+      <p className="min-w-[200px] flex-1 font-medium">{t.drivers.toCheck}{reason ? <span className="block font-normal text-ink" dir="auto">{reason}</span> : null}</p>
       {canEdit ? <button type="button" disabled={busy} className="btn btn-ink" onClick={() => start(async () => { const r = await markCheckedAction(id); toast(r.ok ? (r.message ?? "") : r.error, !r.ok); })}><CheckIcon size={18} weight="bold" />{t.drivers.checkDone}</button> : null}
     </div>
   );
@@ -86,24 +86,24 @@ export function Apps({ driverId, apps, worksOn, canEdit }: { driverId: string; a
   return (
     <section className="card p-6 max-md:p-5">
       <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
-        <h2 className="head text-[19px]">{w.apps}</h2>
+        <h2 className="head text-lg">{w.apps}</h2>
         {canEdit ? <button type="button" className="btn btn-plain btn-sm" onClick={() => setOpen((x) => ({ on: true, n: x.n + 1 }))}><PlusIcon size={16} weight="bold" />{t.common.add}</button> : null}
       </div>
       {apps.length ? (
         <ul className="divide-y divide-line">
           {apps.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
-              <span className="min-w-[150px] flex-1"><span className="block font-[610]">{a.app}</span><span className="text-[14px] text-ink-2"><span className="num tnum">{a.externalId}</span>{a.city ? ` · ${a.city}` : ""}{a.since ? ` · ${w.appSince} ${fmtDate(a.since, locale)}` : ""}</span></span>
+              <span className="min-w-[150px] flex-1"><span className="block font-medium">{a.app}</span><span className="text-sm text-ink-2"><span className="num tnum">{a.externalId}</span>{a.city ? ` · ${a.city}` : ""}{a.since ? ` · ${w.appSince} ${fmtDate(a.since, locale)}` : ""}</span></span>
               <Chip tone={a.status === "ACTIVE" ? "good" : "plain"}>{w.appStates[a.status]}</Chip>
               {canEdit && a.status !== "CLOSED" ? <button type="button" disabled={busy} className="btn btn-quiet btn-sm" onClick={() => turn(a.id, a.status !== "ACTIVE")}>{a.status === "ACTIVE" ? w.appStop : w.appStart}</button> : null}
               {canEdit && a.status === "ACTIVE" ? <button type="button" className="btn btn-quiet btn-sm" onClick={() => { setUser(""); setUse({ a, on: true }); }}>{w.appUse}</button> : null}
-              {a.users.map((u) => <span key={u.id} className="flex basis-full items-center gap-2 text-[14.5px]"><ArrowsLeftRightIcon size={17} className="shrink-0 text-ink-3" /><Link href={`/drivers/${u.driverId}`} className="hover:underline">{fill(w.appUsedBy, { name: u.name, date: fmtDate(u.since, locale) })}</Link>{canEdit ? <button type="button" disabled={busy} className="link text-[14px]" onClick={() => stopUse(u.id)}>{w.appUseEnd}</button> : null}</span>)}
+              {a.users.map((u) => <span key={u.id} className="flex basis-full items-center gap-2 text-sm"><ArrowsLeftRightIcon size={16} className="shrink-0 text-ink-3" /><Link href={`/drivers/${u.driverId}`} className="hover:underline">{fill(w.appUsedBy, { name: u.name, date: fmtDate(u.since, locale) })}</Link>{canEdit ? <button type="button" disabled={busy} className="link text-sm" onClick={() => stopUse(u.id)}>{w.appUseEnd}</button> : null}</span>)}
             </li>
           ))}
         </ul>
       ) : now.length ? null : <p className="text-ink-2">{w.appsEmpty}</p>}
-      {now.map((u) => <p key={u.id} className="flex flex-wrap items-center gap-x-3 border-t border-line py-3 first:border-t-0"><span className="min-w-[150px] flex-1"><span className="block font-[610]">{u.app}</span><Link href={`/drivers/${u.ownerId}`} className="text-[14px] text-ink-2 hover:underline"><span className="num tnum">{u.externalId}</span> · {fill(w.appUsed, { name: u.owner, date: fmtDate(u.since, locale) })}</Link></span>{canEdit ? <button type="button" disabled={busy} className="btn btn-quiet btn-sm" onClick={() => stopUse(u.id)}>{w.appUseEnd}</button> : null}</p>)}
-      <p className="mt-3 text-[13.5px] text-ink-3">{w.appNote}</p>
+      {now.map((u) => <p key={u.id} className="flex flex-wrap items-center gap-x-3 border-t border-line py-3 first:border-t-0"><span className="min-w-[150px] flex-1"><span className="block font-medium">{u.app}</span><Link href={`/drivers/${u.ownerId}`} className="text-sm text-ink-2 hover:underline"><span className="num tnum">{u.externalId}</span> · {fill(w.appUsed, { name: u.owner, date: fmtDate(u.since, locale) })}</Link></span>{canEdit ? <button type="button" disabled={busy} className="btn btn-quiet btn-sm" onClick={() => stopUse(u.id)}>{w.appUseEnd}</button> : null}</p>)}
+      <p className="mt-3 text-sm text-ink-3">{w.appNote}</p>
       {use ? (
         <SheetForm key={use.a.id} open={use.on} onClose={() => setUse({ ...use, on: false })} title={fill(w.appUseTitle, { id: use.a.externalId })} sub={w.appNote} action={useAccountAction} submit={w.appUseSubmit}>
           <input type="hidden" name="accountId" value={use.a.id} />

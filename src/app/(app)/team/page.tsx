@@ -12,7 +12,7 @@ import { getI18n } from "@/lib/i18n";
 import { can, rightsOf, type Role } from "@/lib/rights";
 import { Avatar } from "@/components/avatar";
 import { ClockCounterClockwiseIcon } from "@/components/icons";
-import { Accounts, RoleTable, type Account } from "@/components/team/accounts";
+import { Accounts, NewAccount, RoleTable, type Account } from "@/components/team/accounts";
 import { Empty, LinkTabs, PageHead, Section } from "@/components/ui";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -49,15 +49,15 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
         <Section>
           {events.length ? days.map((d) => (
             <section key={d} className="mt-6 first:mt-0">
-              <h2 className="border-b-2 border-ink pb-2 font-[640]">{d === dayInRiyadh() ? t.common.today : fmtDate(d, locale, "long")}</h2>
+              <h2 className="border-b border-line pb-2 font-medium">{d === dayInRiyadh() ? t.common.today : fmtDate(d, locale, "long")}</h2>
               <ul className="divide-y divide-line">
                 {events.filter((e) => dayInRiyadh(new Date(e.at)) === d).map((e) => {
-                  const line = <><b className="font-[640]">{e.who?.name ?? t.activity.system}</b> {e.text}</>;
+                  const line = <><b className="font-medium">{e.who?.name ?? t.activity.system}</b> {e.text}</>;
                   return (
                     <li key={e.id} className="flex items-center gap-3.5 py-2.5">
                       <Avatar name={e.who?.name ?? "·"} photoId={e.who?.photoId} size={36} />
                       <p className="min-w-0 flex-1 leading-snug">{e.href ? <Link href={e.href} className="hover:underline">{line}</Link> : line}</p>
-                      <time dateTime={e.at} className="num tnum shrink-0 text-[14px] text-ink-3">{new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Riyadh" }).format(new Date(e.at))}</time>
+                      <time dateTime={e.at} className="num tnum shrink-0 text-sm text-ink-3">{new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Riyadh" }).format(new Date(e.at))}</time>
                     </li>
                   );
                 })}
@@ -71,7 +71,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
   }
   return (
     <>
-      <PageHead title={t.team.title} sub={t.team.sub} />
+      <PageHead title={t.team.title}>{tab === "people" ? <NewAccount isOwner={user.role === "OWNER"} /> : null}</PageHead>
       {people && log ? <LinkTabs label={t.team.title} className="mb-5" items={(["people", "activity"] as const).map((x) => ({ href: x === "people" ? "/team" : "/team?tab=activity", label: t.team.tabs[x], on: x === tab }))} /> : null}
       {content}
     </>

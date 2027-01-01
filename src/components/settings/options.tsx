@@ -30,10 +30,10 @@ export function OwnLists({ lists }: { lists: Lists }) {
           const [on, own] = [lists[l].filter((x) => x.on).length, lists[l].filter((x) => x.own).length];
           return (
             <li key={l} className="border-b border-line">
-              <button type="button" onClick={() => setOpen((x) => ({ list: l, on: true, n: (x?.n ?? 0) + 1 }))} className="flex w-full items-center gap-3.5 rounded-xl py-3.5 text-start hover:bg-raised">
-                <I size={27} weight="duotone" className="shrink-0 text-brand-text" />
-                <span className="min-w-0 flex-1 leading-snug"><span className="block font-[610]">{s.lists[l]}</span><span className="block text-[14px] text-ink-2">{lists[l].length ? fill(s.listCount, { on, own }) : s.listNone}</span></span>
-                <CaretRightIcon size={17} weight="bold" className="shrink-0 text-ink-3 rtl:rotate-180" />
+              <button type="button" onClick={() => setOpen((x) => ({ list: l, on: true, n: (x?.n ?? 0) + 1 }))} className="flex w-full items-center gap-3.5 rounded-md py-3.5 text-start hover:bg-raised">
+                <I size={18} className="shrink-0 text-ink-2" />
+                <span className="min-w-0 flex-1 leading-snug"><span className="block font-medium">{s.lists[l]}</span><span className="block text-sm text-ink-2">{lists[l].length ? fill(s.listCount, { on, own }) : s.listNone}</span></span>
+                <CaretRightIcon size={16} weight="bold" className="shrink-0 text-ink-3 rtl:rotate-180" />
               </button>
             </li>
           );
@@ -62,16 +62,16 @@ function ListSheet({ list, items, open, onClose }: { list: ListName; items: Entr
                   <input aria-label={s.listEn} name={`en:${x.key}`} defaultValue={x.en} className="input" />
                   <input aria-label={s.listAr} name={`ar:${x.key}`} defaultValue={x.ar === x.en ? "" : x.ar} dir="rtl" className="input" />
                 </span>
-              ) : <span className="min-w-[180px] flex-1 font-[580]">{wordOf(x, locale)}</span>}
+              ) : <span className="min-w-[180px] flex-1 font-medium">{wordOf(x, locale)}</span>}
               <Check name="on" value={x.key} label={s.listUse} defaultChecked={x.on} />
               {must ? <Check name="must" value={x.key} label={s.listMust} defaultChecked={x.must} /> : null}
             </li>
           ))}
         </ul>
       ) : null}
-      <fieldset className="grid gap-2.5 rounded-[20px] bg-raised p-5">
+      <fieldset className="grid gap-2.5 rounded-lg bg-raised p-5">
         <legend className="sr-only">{s.listNew}</legend>
-        <p className="head text-[17px]">{s.listNew}</p>
+        <p className="head text-lg">{s.listNew}</p>
         {Array.from({ length: fresh }, (_, i) => (
           <div key={i} className="grid grid-cols-2 gap-2.5">
             <input aria-label={s.listEn} placeholder={s.listEn} name="newEn" className="input !bg-surface" />

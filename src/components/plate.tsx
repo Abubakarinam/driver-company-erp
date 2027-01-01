@@ -40,3 +40,15 @@ export function Plate({ plate, registrationType, width = 118, className = "" }: 
     </svg>
   );
 }
+
+/** The same plate for lists, small enough for a line of text. */
+export function PlateTag({ plate, className = "" }: { plate: string; className?: string }) {
+  const p = plateParts(plate);
+  return <span className={`plate ${className}`} aria-label={plate} role="img">{p ? <><span aria-hidden>{p.digits}</span><span aria-hidden>{p.letters}</span></> : <span aria-hidden>{plate}</span>}</span>;
+}
+
+/** A Driver Number is written like a plate: the number, and its check digit apart. */
+export function NumberTag({ number, className = "" }: { number: string; className?: string }) {
+  const [main, check] = number.split("-");
+  return <span className={`plate ${className}`} aria-label={number} role="img"><span aria-hidden>{main}</span>{check ? <span aria-hidden>{check}</span> : null}</span>;
+}
