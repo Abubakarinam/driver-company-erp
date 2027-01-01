@@ -54,7 +54,7 @@ export function Wallet({ driverId, name, slots, others, older, canEdit }: {
           </div>
         ) : null}
       </div>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(290px,1fr))] gap-4 empty:hidden">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(244px,1fr))] gap-4 empty:hidden">
         {slots.map((s) => (s.paper ? <PaperCard key={s.paper.id} p={s.paper} name={name} canEdit={canEdit} onOpen={show} /> : null))}
         {others.map((p) => <PaperCard key={p.id} p={p} name={name} canEdit={canEdit} onOpen={show} />)}
       </div>
@@ -151,7 +151,7 @@ function PaperCard({ p, name, canEdit, onOpen }: { p: Paper; name: string; canEd
         </button>
         {p.state === "expired" ? <span className="pointer-events-none absolute inset-0 rounded-lg bg-surface/45" /> : null}
         {p.back ? (
-          <button type="button" onClick={() => setTurned((v) => !v)} className="absolute end-2.5 bottom-2.5 flex min-h-9 items-center gap-1.5 rounded-full bg-black/65 px-3.5 text-sm font-medium text-white hover:bg-black/80">
+          <button type="button" onClick={() => setTurned((v) => !v)} className="absolute end-2 bottom-2 flex min-h-8 items-center gap-1.5 rounded-md bg-black/60 px-2.5 text-sm font-medium text-white hover:bg-black/80">
             <ArrowsClockwiseIcon size={14} weight="bold" />{turned ? d.viewer.front : d.viewer.back}
           </button>
         ) : null}
@@ -179,16 +179,17 @@ function PaperCard({ p, name, canEdit, onOpen }: { p: Paper; name: string; canEd
         {p.state === "not_applicable" ? (p.notes ? <p className="text-sm text-ink-2" dir="auto">{p.notes}</p> : null) : p.expires ? (
           <div className="mt-2.5">
             <div className="h-1.5 overflow-hidden rounded-full bg-sunken"><i className={`block h-full rounded-full ${stateColor(p.state)}`} style={{ width: `${p.state === "expired" ? 100 : Math.max(3, (p.lifeLeft ?? 0) * 100)}%` }} /></div>
-            <div className="mt-2 flex items-start justify-between gap-3">
+            <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-2 whitespace-nowrap">
               <span className={`font-medium ${p.state === "expired" ? "text-bad" : p.state === "soon" ? "text-warn" : ""}`}>
                 {p.daysLeft! < 0 ? plural(d.expiredSince, -p.daysLeft!, locale) : p.daysLeft === 0 ? d.expiresToday : plural(t.common.daysLeft, p.daysLeft!, locale)}
               </span>
-              <span className="text-end text-sm leading-snug text-ink-2">{fmtDate(p.expires, locale)}<span className="block text-xs text-ink-3">{fmtHijri(p.expires, locale)}</span></span>
+              <span className="ms-auto text-sm text-ink-2">{fmtDate(p.expires, locale)}</span>
+              <span className="basis-full text-end text-xs text-ink-3">{fmtHijri(p.expires, locale)}</span>
             </div>
           </div>
         ) : <p className={`chip ${toneClass(STATE_TONE.missing)} mt-2 w-fit`}>{d.noExpiry}</p>}
         <span className="flex-1" />
-        {canEdit && urgent ? <button type="button" onClick={() => onOpen({ kind: "renew", paper: p })} className={`btn btn-sm mt-3.5 mb-1 !min-h-11 w-full ${p.state === "expired" ? "btn-primary" : "btn-plain"}`}><ArrowsClockwiseIcon size={16} weight="bold" />{d.renew}</button> : null}
+        {canEdit && urgent ? <button type="button" onClick={() => onOpen({ kind: "renew", paper: p })} className={`btn btn-sm mt-3 mb-1 w-full ${p.state === "expired" ? "btn-primary" : "btn-plain"}`}><ArrowsClockwiseIcon size={16} weight="bold" />{d.renew}</button> : null}
       </div>
     </article>
   );

@@ -40,3 +40,8 @@ export function BigMoney({ value, className = "" }: { value: number; className?:
     </span>
   );
 }
+
+/** A sentence with amounts in it. "SAR 400" and "400 ريال" are drawn with the riyal sign, like everywhere else on the screen. */
+export function Say({ children }: { children: string }) {
+  return children.split(/(SAR\u00a0[−-]?[\d,]+(?:\.\d+)?|[−-]?[\d,]+(?:\.\d+)?\u00a0ريال)/).map((x, i) => (i % 2 ? <Money key={i} value={Number(x.replace(/[^\d.−-]/g, "").replace("−", "-"))} /> : x));
+}

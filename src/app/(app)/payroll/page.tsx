@@ -8,11 +8,11 @@ import { fill, fmtMoment, fmtPeriod, plural, sar } from "@/lib/format";
 import { getI18n } from "@/lib/i18n";
 import { loadRuns, loadUnpaid } from "@/lib/payroll/view";
 import { loadSheets } from "@/lib/salary/view";
-import { FileXlsIcon, MoneyWavyIcon } from "@/components/icons";
+import { CaretRightIcon } from "@/components/icons";
 import { ImportButton, PayList } from "@/components/payroll/forms";
 import { SalaryFiles, UploadButton } from "@/components/salary/upload";
-import { Money } from "@/components/riyal";
-import { Chip, PageHead, Section, type Tone } from "@/components/ui";
+import { Money, Say } from "@/components/riyal";
+import { Chip, LinkTabs, PageHead, Section, type Tone } from "@/components/ui";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getI18n()).t.salary.title };
@@ -20,30 +20,40 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const TONE: Record<string, Tone> = { DRAFT: "warn", APPROVED: "brand", POSTED: "good", CANCELLED: "plain" };
 
-export default async function PayrollPage() {
+export default async function PayrollPage({ searchParams }: { searchParams: Promise<{ year?: string }> }) {
   const user = await requireUser();
   if (!user.can("payroll.edit") && !user.can("money.view")) redirect("/?denied=1");
   const [{ t, locale }, sheets, runs, unpaid, companies] = await Promise.all([getI18n(), loadSheets(user), loadRuns(user), loadUnpaid(user), db.company.findMany({ where: { organizationId: user.organizationId }, orderBy: { code: "asc" } })]);
   const w = t.salary;
+  const years = [...new Set(sheets.map((s) => s.period.slice(0, 4)))];
+  const asked = (await searchParams).year;
+  const year = years.find((y) => y === asked) ?? years[0];
   const p = t.payroll;
   const edit = user.can("payroll.edit");
   const pick = companies.map((c) => ({ id: c.id, name: locale === "ar" && c.nameAr ? c.nameAr : c.nameEn }));
   return (
     <>
       <PageHead title={w.title} sub={w.sub}>{edit ? <><SalaryFiles />{sheets.length ? <UploadButton companies={pick} /> : null}</> : null}</PageHead>
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_430px]">
+      <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="grid grid-cols-1 gap-4">
-          {sheets.map((s) => (
-            <Link key={s.id} href={`/payroll/sheet/${s.id}`} className={`card flex overflow-hidden transition-colors hover:bg-raised ${s.status === "CANCELLED" ? "opacity-60" : ""}`}>
-                            <span className="min-w-0 flex-1 p-5 max-md:p-4">
-                <span className="flex flex-wrap items-center gap-2.5"><span className="display me-1 text-xl">{fmtPeriod(s.period, locale)}</span>{companies.length > 1 ? <Chip>{s.company}</Chip> : null}<Chip tone={TONE[s.status]}>{t.labels.payroll[s.status]}</Chip>{s.unknown && s.status === "DRAFT" ? <Chip tone="warn">{w.steps.who}: {plural(w.toDo, s.unknown, locale)}</Chip> : null}</span>
-                <span className="mt-4 flex flex-wrap gap-x-10 gap-y-3">
-                  {([[w.sumNet, s.net], [w.sumTake, s.take], ...(s.status === "POSTED" ? [[w.sumPay, s.pay]] : [])] as [string, number][]).map(([label, v]) => <span key={label}><span className="block text-sm text-ink-2">{label}</span><Money value={v} className="text-xl font-medium" /></span>)}
-                </span>
-                <span className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-line pt-3.5 text-sm text-ink-2"><span className="truncate" dir="auto">{s.fileName}</span><span>{s.status === "POSTED" ? (s.paid >= s.pay ? w.allPaid : fill(w.paidOf, { paid: sar(s.paid, locale), pay: sar(s.pay, locale) })) : `${plural(w.drivers, s.drivers, locale)}, ${fmtMoment(s.at, locale)}`}</span></span>
-              </span>
-            </Link>
-          ))}
+          {years.length > 1 ? <LinkTabs label={w.title} items={years.map((y) => ({ href: `/payroll?year=${y}`, on: y === year, label: <span className="num">{y}</span> }))} /> : null}
+          {sheets.length ? (
+            <ul className="card divide-y divide-line overflow-hidden">
+              <li aria-hidden className="grid grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,0.8fr))_150px_16px] gap-x-4 bg-canvas px-4 py-2 text-sm text-ink-2 max-md:hidden"><span>{w.period}</span><span className="text-end">{w.sumNet}</span><span className="text-end">{w.sumTake}</span><span className="text-end">{w.sumPay}</span><span>{t.common.status}</span><span /></li>
+              {sheets.filter((s) => s.period.startsWith(year!)).map((s) => (
+                <li key={s.id}>
+                  <Link href={`/payroll/sheet/${s.id}`} className={`grid grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,0.8fr))_150px_16px] items-center gap-x-4 gap-y-1 px-4 py-3 transition-colors hover:bg-canvas max-md:grid-cols-[minmax(0,1fr)_auto] ${s.status === "CANCELLED" ? "opacity-60" : ""}`}>
+                    <span className="min-w-0 leading-snug"><span className="block font-medium">{fmtPeriod(s.period, locale)}{companies.length > 1 ? <span className="font-normal text-ink-2"> · {s.company}</span> : null}</span><span className="block truncate text-sm text-ink-3">{plural(w.drivers, s.drivers, locale)}, {fmtMoment(s.at, locale)}</span></span>
+                    <span className="text-end max-md:hidden"><Money value={s.net} /></span>
+                    <span className="text-end max-md:hidden">{s.take ? <Money value={-s.take} /> : <span className="text-ink-3">–</span>}</span>
+                    <span className="text-end"><Money value={s.status === "POSTED" ? s.pay : s.net - s.take} className="font-medium" /></span>
+                    <span className="leading-snug max-md:col-span-2"><Chip tone={TONE[s.status]}>{t.labels.payroll[s.status]}</Chip><span className="block text-sm text-ink-3">{s.status === "POSTED" ? (s.paid >= s.pay ? w.allPaid : <Say>{fill(w.paidOf, { paid: sar(s.paid, locale), pay: sar(s.pay, locale) })}</Say>) : s.unknown && s.status === "DRAFT" ? `${w.steps.who}: ${plural(w.drivers, s.unknown, locale)}` : null}</span></span>
+                    <CaretRightIcon size={14} className="text-ink-3 max-md:hidden rtl:rotate-180" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           {sheets.length ? null : (
             <section className="card p-8 max-md:p-5">
               <h2 className="display text-xl">{w.empty}</h2>
@@ -63,7 +73,7 @@ export default async function PayrollPage() {
             </details>
           ) : null}
         </div>
-        <Section id="pay" title={p.toPay} className="xl:sticky xl:top-[92px]">
+        <Section id="pay" title={p.toPay} className="xl:sticky xl:top-7">
           <p className="-mt-2 mb-2 text-ink-2">{unpaid.length ? p.toPayText : p.toPayEmpty}</p>
           {unpaid.length ? <PayList key={unpaid.map((d) => d.id + d.pay).join()} list={unpaid} today={dayInRiyadh()} canPay={user.can("money.edit")} /> : null}
         </Section>

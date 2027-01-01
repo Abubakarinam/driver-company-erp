@@ -6,6 +6,7 @@ export const shell = section(
     nav: {
       home: "Home", drivers: "Drivers", cars: "Cars", cash: "Petty cash", costs: "Driver costs", documents: "Documents", payroll: "Salaries", team: "Accounts", settings: "Settings",
     },
+    groups: { people: "Drivers and cars", money: "Money", company: "Company" },
     cashShort: "Petty cash",
     menu: "Menu",
     more: "More",
@@ -49,6 +50,7 @@ export const shell = section(
     nav: {
       home: "الرئيسية", drivers: "السائقون", cars: "السيارات", cash: "العهدة النقدية", costs: "تكاليف السائقين", documents: "الوثائق", payroll: "الرواتب", team: "الحسابات", settings: "الإعدادات",
     },
+    groups: { people: "السائقون والسيارات", money: "المال", company: "الشركة" },
     cashShort: "العهدة",
     menu: "القائمة",
     more: "المزيد",

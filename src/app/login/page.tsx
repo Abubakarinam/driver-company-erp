@@ -1,18 +1,12 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { phaseOf } from "@/lib/draw/riyadh";
 import { getI18n } from "@/lib/i18n";
-import { riyadhHour } from "@/lib/inbox";
-import { Scene } from "@/components/scene";
 import { TranslateIcon } from "@/components/icons";
 import { Mark } from "@/components/mark";
 import { DemoButtons, LoginForm } from "./form";
-
-const CARS = [
-  { id: "1", body: "SEDAN", color: "White" }, { id: "2", body: "HATCHBACK", color: "Red" }, { id: "3", body: "SUV", color: "Silver" },
-  { id: "4", body: "VAN", color: "White" }, { id: "5", body: "PICKUP", color: "Beige" }, { id: "6", body: "SEDAN", color: "Black" }, { id: "7", body: "MOTORCYCLE", color: "Orange" },
-];
+/** Riyadh at night. From Unsplash (photo 1663900108404-a05e8bf82cda), free to use under the Unsplash licence. */
+import riyadh from "./riyadh.webp";
 
 export async function generateMetadata() {
   return { title: (await getI18n()).t.login.title };
@@ -26,14 +20,14 @@ export default async function LoginPage() {
     : [];
 
   return (
-    <main className="grid min-h-dvh bg-surface lg:grid-cols-[440px_minmax(0,1fr)]">
+    <main className="relative grid min-h-dvh bg-surface lg:grid-cols-[minmax(440px,0.72fr)_minmax(0,1fr)] max-lg:content-start">
       <div className="flex flex-col px-10 py-8 max-lg:order-2 max-sm:px-5 max-sm:py-6">
         <div className="flex items-center gap-2.5">
           <Mark size={28} />
           <span className="head flex-1">{t.shell.product}</span>
           <a href="/lang" className="btn btn-quiet btn-sm -me-3"><TranslateIcon />{t.shell.language}</a>
         </div>
-        <div className="my-auto py-10 max-lg:my-0 max-lg:py-7">
+        <div className="my-auto w-full max-w-[360px] self-center py-10 max-lg:my-0 max-lg:max-w-none max-lg:py-7">
           <h1 className="display mb-6 text-2xl">{t.login.title}</h1>
           <LoginForm />
           {demo.length ? (
@@ -45,7 +39,8 @@ export default async function LoginPage() {
         </div>
         <p className="text-sm text-ink-3">{demo.length ? t.login.tryNote : process.env.ONLINE_SAMPLE === "1" ? t.login.onlineNote : t.login.forgot}</p>
       </div>
-      <Scene phase={phaseOf(riyadhHour())} cars={CARS} mode="arrive" className="scene-login max-lg:h-[168px]" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={riyadh.src} alt="" width={riyadh.width} height={riyadh.height} className="size-full bg-[#1b2230] object-cover max-lg:h-40 lg:absolute lg:inset-0 lg:col-start-2 lg:h-full" />
     </main>
   );
 }

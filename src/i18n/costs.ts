@@ -58,6 +58,10 @@ export const costs = section(
 
     filters: { all: "All", open: "Driver still owes", iqama: "Iqama", transfer: "Transfer", licence: "Licence" },
     search: "Search a driver or a cost",
+    cost: "Cost",
+    sum: "Total",
+    leftShort: "{left} still owed",
+    planShort: "{amount} a month",
     sumCompany: "Paid by the company",
     sumDriver: "On the drivers",
     sumLeft: "Still to come back",
@@ -205,6 +209,10 @@ export const costs = section(
 
     filters: { all: "الكل", open: "ما زال على السائق", iqama: "الإقامة", transfer: "النقل", licence: "الرخصة" },
     search: "ابحث عن سائق أو تكلفة",
+    cost: "التكلفة",
+    sum: "الإجمالي",
+    leftShort: "بقي {left}",
+    planShort: "{amount} في الشهر",
     sumCompany: "دفعته الشركة",
     sumDriver: "على السائقين",
     sumLeft: "المتبقي للاسترداد",

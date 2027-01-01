@@ -12,6 +12,7 @@ import {
 } from "../icons";
 import { Menu, MenuItem, MenuLine } from "../menu";
 import { FileField } from "../photos";
+import { Say } from "../riyal";
 import { Chip } from "../ui";
 
 export interface Account {
@@ -121,23 +122,24 @@ export function Accounts({ list, isOwner }: { list: Account[]; isOwner: boolean 
   return (
     <>
       <section className="card">
+        <div aria-hidden className="grid gap-x-6 rounded-t-lg border-b border-line bg-canvas px-5 py-2 text-sm text-ink-2 max-lg:hidden lg:grid-cols-[minmax(0,1.1fr)_190px_minmax(0,1.5fr)_120px_36px]"><span>{w.who}</span><span>{w.role}</span><span>{w.canDo}</span><span>{w.lastSeen}</span></div>
         <ul className="divide-y divide-line">
           {list.map((a) => {
             const editable = isOwner || a.role !== "OWNER";
-            const rights = a.role === "OWNER" ? w.everything : a.rights.some((r) => r !== "money.view")
+            const rights = a.role === "OWNER" || !a.customRights ? w.roleInfo[a.role] : a.rights.some((r) => r !== "money.view")
               ? a.rights.map((r, i) => (locale === "en" && i ? w.rights[r][0].toLowerCase() + w.rights[r].slice(1) : w.rights[r])).join(locale === "ar" ? "، " : ", ") : w.onlyLook;
             return (
-              <li key={a.id} className={`grid items-start gap-x-6 gap-y-2 px-5 py-4 max-lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1.1fr)_150px_minmax(0,1.6fr)_170px_36px] ${a.active ? "" : "opacity-65"}`}>
+              <li key={a.id} className={`grid items-center gap-x-6 gap-y-1.5 px-5 py-3 max-lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1.1fr)_190px_minmax(0,1.5fr)_120px_36px] ${a.active ? "" : "opacity-65"}`}>
                 <div className="flex min-w-0 items-center gap-3">
-                  <Avatar name={a.name} photoId={a.photoId} size={40} />
+                  <Avatar name={a.name} photoId={a.photoId} size={36} />
                   <div className="min-w-0 leading-snug">
                     <h3 className="flex items-center gap-2 font-medium"><span className="truncate">{a.name}</span>{a.me ? <span className="text-sm font-normal text-ink-3">{w.you}</span> : null}{a.active ? null : <Chip tone="bad">{w.blocked}</Chip>}</h3>
-                    {[a.email, a.phoneShown].filter(Boolean).map((x) => <span key={x} className="num block truncate text-sm text-ink-2">{x}</span>)}
+                    <span className="num block truncate text-sm text-ink-2">{a.email ?? a.phoneShown}</span>
                   </div>
                 </div>
-                <p className="font-medium max-lg:order-3 max-lg:col-span-2">{t.labels.role[a.role]}{a.holds ? <span className="block text-sm font-normal text-ink-2">{fill(w.holds, { amount: sar(a.holds, locale) })}</span> : null}</p>
+                <p className="max-lg:order-3 max-lg:col-span-2">{t.labels.role[a.role]}{a.holds ? <span className="block text-sm font-normal text-ink-2"><Say>{fill(w.holds, { amount: sar(a.holds, locale) })}</Say></span> : null}</p>
                 <p className="text-sm text-ink-2 max-lg:order-4 max-lg:col-span-2">{rights}</p>
-                <p className="text-sm text-ink-3 max-lg:order-5 max-lg:col-span-2">{a.seen ? fill(w.seen, { when: a.seen }) : w.never}</p>
+                <p className="text-sm text-ink-3 max-lg:order-5 max-lg:col-span-2">{a.seen ? a.seen : w.never}</p>
                 {editable ? (
                   <Menu label={`${t.common.more}: ${a.name}`} className="btn btn-quiet btn-icon btn-sm max-lg:order-2" button={<DotsThreeIcon size={18} weight="bold" />}>
                     <MenuItem icon={PencilSimpleIcon} onClick={() => show("edit", a)}>{t.common.edit}</MenuItem>
@@ -176,10 +178,10 @@ export function RoleTable() {
   const w = t.team;
   const roles: Role[] = ["OWNER", "MANAGER", "ACCOUNTANT", "SUPERVISOR", "DOCUMENTS", "VIEWER"];
   return (
-    <section className="card mt-6 p-6 max-md:p-5">
+    <section className="card mt-8 p-5">
       <h2 className="head text-lg">{w.rolesTitle}</h2>
       <p className="mt-1 mb-4 text-sm text-ink-2">{w.rolesText}</p>
-      <div className="-mx-2 overflow-x-auto px-2">
+      <div className="-mx-5 -mb-5 overflow-x-auto">
         <table className="table min-w-[820px]">
           <thead>
             <tr><th><span className="sr-only">{w.canDo}</span></th>{roles.map((r) => <th key={r} className="!text-center !text-ink">{t.labels.role[r]}</th>)}</tr>
@@ -187,7 +189,7 @@ export function RoleTable() {
           <tbody>
             {RIGHTS.map((r) => (
               <tr key={r}>
-                <th scope="row" className="border-t border-line !py-2.5 !text-sm !font-medium !text-ink">{w.rights[r]}</th>
+                <th scope="row" className="border-t border-line !bg-transparent !py-2.5 !font-normal !text-ink">{w.rights[r]}</th>
                 {roles.map((x) => <td key={x} className="!py-2.5 text-center">{ROLE_RIGHTS[x].includes(r) ? <CheckIcon size={18} weight="bold" aria-label={t.common.yes} className="mx-auto text-ink" /> : <span className="text-line-strong" aria-label={t.common.no}>–</span>}</td>)}
               </tr>
             ))}

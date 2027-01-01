@@ -7,14 +7,14 @@ import type { InboxItem } from "@/lib/inbox";
 import type { Right } from "@/lib/rights";
 import { Avatar } from "../avatar";
 import { useI18n } from "../i18n";
-import { ListIcon, MagnifyingGlassIcon, PlusIcon, SignOutIcon, TranslateIcon, UserIcon } from "../icons";
+import { CaretUpDownIcon, ListIcon, MagnifyingGlassIcon, PlusIcon, SignOutIcon, TranslateIcon, UserIcon } from "../icons";
 import { Mark } from "../mark";
 import { Menu, MenuItem, MenuLine } from "../menu";
 import { allowed, QuickProvider, useQuick } from "../quick/provider";
 import { Sheet } from "../sheet";
 import { ViewerProvider } from "../viewer";
 import { BellFace, BellList } from "./bell";
-import { ACTIONS, navFor, type NavItem } from "./nav";
+import { ACTIONS, GROUPS, navFor, type NavItem } from "./nav";
 import { Palette } from "./palette";
 import { ThemeChoice } from "./theme";
 
@@ -41,9 +41,9 @@ export function Shell(p: ShellProps) {
 function Logo({ org, size = 32 }: { org: ShellProps["org"]; size?: number }) {
   if (org.logoId) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={`/files/${org.logoId}?w=120`} alt="" width={size} height={size} style={{ borderRadius: 8 }} className="shrink-0 bg-white object-contain" />;
+    return <img src={`/files/${org.logoId}?w=120`} alt="" width={size} height={size} style={{ borderRadius: 7 }} className="shrink-0 bg-white object-contain shadow-[0_0_0_1px_var(--line)]" />;
   }
-  return <Mark size={size} inverse />;
+  return <Mark size={size} />;
 }
 
 function Frame({ org, user, rights, inbox, counts, children }: ShellProps) {
@@ -100,41 +100,65 @@ function Frame({ org, user, rights, inbox, counts, children }: ShellProps) {
     <div className="min-h-dvh">
       <a href="#page" className="fixed start-4 top-4 z-[60] -translate-y-24 rounded-md bg-surface px-4 py-2.5 font-medium shadow-float focus:translate-y-0">{t.shell.skip}</a>
 
-      {/* Desktop: a quiet dark menu. Blue marks only the open page. */}
-      <aside className="fixed inset-y-0 start-0 z-40 flex w-60 flex-col bg-frame px-3 pt-4 pb-3 text-white max-md:hidden">
-        <Link href="/" className="row mb-5 min-h-10 rounded-md px-2 focus-visible:outline-white">
-          <Logo org={org} />
-          <span className="head line-clamp-2 text-base leading-tight">{org.name}</span>
-        </Link>
-        <nav aria-label={t.shell.menu} className="grid gap-0.5">
-          {nav.map((n) => {
-            const on = isOn(n.href);
-            const count = counts[n.key];
-            return (
-              <Link
-                key={n.href}
-                href={n.href}
-                aria-current={on ? "page" : undefined}
-                className={`flex min-h-9 items-center gap-2.5 rounded-md px-2.5 transition-colors focus-visible:outline-white ${on ? "bg-brand font-medium text-white" : "text-white/75 hover:bg-white/8 hover:text-white"}`}
-              >
-                <n.icon size={18} className="shrink-0" />
-                <span className="flex-1 truncate">{t.shell.nav[n.key]}</span>
-                {count ? <span className="num tnum text-sm text-[#ff9a95]">{count}</span> : null}
-              </Link>
-            );
+      {/* Desktop: one light menu with everything that is needed on every page. */}
+      <aside className="fixed inset-y-0 start-0 z-40 flex w-62 flex-col border-e border-line bg-canvas px-3 pt-3.5 pb-3 max-md:hidden">
+        <div className="mb-3 flex items-center gap-1">
+          <Link href="/" className="flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-md px-1.5">
+            <Logo org={org} size={28} />
+            <span className="head line-clamp-2 leading-tight">{org.name}</span>
+          </Link>
+          <Menu start label={t.shell.bell} className="btn btn-icon btn-sm btn-quiet relative" button={<BellFace count={inbox.length} />}>
+            <div className="w-[380px]"><BellList items={inbox} /></div>
+          </Menu>
+        </div>
+        <button type="button" onClick={() => setSearch(true)} className="flex min-h-9 w-full items-center gap-2 rounded-md bg-surface ps-2.5 pe-2 text-start text-sm text-ink-3 shadow-[inset_0_0_0_1px_var(--line-strong)] transition-colors hover:text-ink-2">
+          <MagnifyingGlassIcon size={16} className="shrink-0" />
+          <span className="flex-1 truncate">{t.common.search}</span>
+          <kbd className="num rounded-sm bg-raised px-1.5 font-sans text-xs leading-5 text-ink-3">Ctrl K</kbd>
+        </button>
+        {actions.length ? (
+          <div className="mt-2 [&>div>button]:w-full">
+            <Menu start className="btn btn-plain" button={<><PlusIcon />{t.shell.new}</>}>
+              {actions.map((a) => <MenuItem key={a.key} icon={a.icon} onClick={() => quick.open(a.q)}>{t.shell.actions[a.key]}</MenuItem>)}
+            </Menu>
+          </div>
+        ) : null}
+        <nav aria-label={t.shell.menu} className="mt-4 grid gap-4">
+          {GROUPS.map((g) => {
+            const items = nav.filter((n) => n.group === g);
+            return items.length ? (
+              <div key={g ?? "home"} className="grid gap-px">
+                {g ? <p className="px-2.5 pb-1 text-xs font-medium text-ink-3">{t.shell.groups[g]}</p> : null}
+                {items.map((n) => {
+                  const on = isOn(n.href);
+                  const count = counts[n.key];
+                  return (
+                    <Link
+                      key={n.href} href={n.href} aria-current={on ? "page" : undefined}
+                      className={`flex min-h-8.5 items-center gap-2.5 rounded-md px-2.5 font-medium transition-colors ${on ? "bg-surface text-ink shadow-[0_0_0_1px_var(--line),var(--shadow-press)]" : "text-ink-2 hover:bg-sunken/70 hover:text-ink"}`}
+                    >
+                      <n.icon size={18} weight={on ? "fill" : "regular"} className={`shrink-0 ${on ? "text-brand-text" : ""}`} />
+                      <span className="flex-1 truncate">{t.shell.nav[n.key]}</span>
+                      {count ? <span className="num tnum rounded-sm bg-bad-soft px-1.5 text-xs leading-5 font-medium text-bad">{count}</span> : null}
+                    </Link>
+                  );
+                })}
+              </div>
+            ) : null;
           })}
         </nav>
-        <div className="mt-auto">
+        <div className="mt-auto pt-3">
           <Menu
             up start label={user.name}
-            className="flex w-full items-center gap-2.5 rounded-md p-2 text-start transition-colors hover:bg-white/8 focus-visible:outline-white"
+            className="flex w-full items-center gap-2.5 rounded-md p-1.5 text-start transition-colors hover:bg-sunken/70"
             button={
               <>
-                <Avatar name={user.name} photoId={user.photoId} size={32} />
-                <span className="min-w-0 flex-1">
+                <Avatar name={user.name} photoId={user.photoId} size={30} />
+                <span className="min-w-0 flex-1 text-sm">
                   <span className="block truncate leading-snug font-medium">{user.name}</span>
-                  <span className="block truncate text-sm text-white/65">{user.role}</span>
+                  <span className="block truncate text-xs text-ink-3">{user.role}</span>
                 </span>
+                <CaretUpDownIcon size={14} className="shrink-0 text-ink-3" />
               </>
             }
           >
@@ -143,32 +167,15 @@ function Frame({ org, user, rights, inbox, counts, children }: ShellProps) {
         </div>
       </aside>
 
-      {/* Phone: a short dark bar on top */}
-      <header className="sticky top-0 z-30 flex items-center gap-3 bg-frame px-4 pt-[max(10px,env(safe-area-inset-top))] pb-2.5 text-white md:hidden">
+      {/* Phone: a short bar on top */}
+      <header className="sticky top-0 z-30 flex items-center gap-1 border-b border-line bg-surface px-4 pt-[max(6px,env(safe-area-inset-top))] pb-1.5 md:hidden">
         <Link href="/" className="row min-w-0 flex-1"><Logo org={org} size={28} /><span className="head truncate text-base">{org.name}</span></Link>
-        <button type="button" aria-label={t.common.search} onClick={() => setSearch(true)} className="grid size-11 place-items-center rounded-md hover:bg-white/8"><MagnifyingGlassIcon size={18} /></button>
-        <button type="button" aria-label={t.shell.bell} onClick={() => setSheet("bell")} className="relative -me-2 grid size-11 place-items-center rounded-md hover:bg-white/8"><BellFace count={inbox.length} /></button>
+        <button type="button" aria-label={t.common.search} onClick={() => setSearch(true)} className="grid size-11 place-items-center rounded-md text-ink-2 hover:bg-raised"><MagnifyingGlassIcon size={18} /></button>
+        <button type="button" aria-label={t.shell.bell} onClick={() => setSheet("bell")} className="relative -me-2 grid size-11 place-items-center rounded-md text-ink-2 hover:bg-raised"><BellFace count={inbox.length} /></button>
       </header>
 
-      <div className="bg-canvas md:ms-60 md:min-h-dvh">
-        <div className="sticky top-0 z-20 flex min-h-15 items-center gap-3 border-b border-line bg-canvas px-8 max-md:hidden">
-          <button type="button" onClick={() => setSearch(true)} className="flex min-h-9 w-full max-w-[400px] items-center gap-2.5 rounded-md bg-surface ps-3 pe-2 text-start text-ink-3 shadow-[inset_0_0_0_1px_var(--line-strong)] transition-colors hover:text-ink-2">
-            <MagnifyingGlassIcon size={18} className="shrink-0" />
-            <span className="flex-1 truncate">{t.shell.searchPlaceholder}</span>
-            <kbd className="num rounded-sm bg-raised px-1.5 font-sans text-xs leading-5 text-ink-3">Ctrl K</kbd>
-          </button>
-          <div className="ms-auto flex items-center gap-2">
-            <Menu label={t.shell.bell} className="btn btn-icon btn-quiet relative !min-h-9 !w-9" button={<BellFace count={inbox.length} />}>
-              <div className="w-[380px]"><BellList items={inbox} /></div>
-            </Menu>
-            {actions.length ? (
-              <Menu className="btn btn-plain !min-h-9 !px-3" button={<><PlusIcon size={18} />{t.shell.new}</>}>
-                {actions.map((a) => <MenuItem key={a.key} icon={a.icon} onClick={() => quick.open(a.q)}>{t.shell.actions[a.key]}</MenuItem>)}
-              </Menu>
-            ) : null}
-          </div>
-        </div>
-        <main id="page" tabIndex={-1} className="mx-auto max-w-[1440px] px-8 pt-7 pb-20 outline-none max-md:px-4 max-md:pt-5 max-md:pb-28">{children}</main>
+      <div className="md:ms-62 md:min-h-dvh">
+        <main id="page" tabIndex={-1} className="mx-auto max-w-[1360px] px-9 pt-7 pb-20 outline-none max-md:px-4 max-md:pt-5 max-md:pb-28">{children}</main>
       </div>
 
       <nav aria-label={t.shell.menu} className="fixed inset-x-0 bottom-0 z-30 flex items-center border-t border-line bg-surface px-1 pb-[env(safe-area-inset-bottom)] md:hidden">

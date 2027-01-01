@@ -49,8 +49,8 @@ export function Picker({ name, label, placeholder, items, value, onChange, autoF
       <span id={`${id}l`}>{label}</span>
       <input type="hidden" name={name} value={value} />
       {chosen ? (
-        <div className="row rounded-lg bg-brand-soft p-2.5 pe-3 shadow-[inset_0_0_0_1px_var(--brand-text)]">
-          {face(chosen, 46)}
+        <div className="row rounded-lg bg-raised p-2 pe-2.5 shadow-[inset_0_0_0_1px_var(--line)]">
+          {face(chosen, 36)}
           <span className="min-w-0 flex-1">
             <span className="block truncate font-medium">{chosen.title}</span>
             {chosen.sub ? <span className="block truncate text-sm text-ink-2">{chosen.sub}</span> : null}
@@ -97,7 +97,7 @@ export function Picker({ name, label, placeholder, items, value, onChange, autoF
               aria-activedescendant={found[active] ? `${id}-${found[active].id}` : undefined}
               autoComplete="off"
               placeholder={placeholder}
-              className="min-h-[50px] w-full bg-transparent ps-11 pe-4 outline-none placeholder:text-ink-3"
+              className="min-h-11 w-full bg-transparent ps-11 pe-4 outline-none placeholder:text-ink-3"
             />
           </div>
           <div ref={list} id={`${id}b`} role="listbox" aria-labelledby={`${id}l`} className="max-h-[252px] overflow-y-auto overscroll-contain border-t border-line p-1.5">
@@ -117,7 +117,7 @@ export function Picker({ name, label, placeholder, items, value, onChange, autoF
                   onClick={() => pick(x)}
                   className={`row rounded-md px-2 py-1.5 ${x.blocked ? "opacity-55" : "cursor-pointer"} ${i === active && !x.blocked && q ? "bg-surface shadow-card" : x.blocked ? "" : "hover:bg-surface hover:shadow-card"}`}
                 >
-                  {face(x, 40)}
+                  {face(x, 32)}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{x.title}</span>
                     <span className="block truncate text-sm text-ink-2">{x.blocked ?? x.sub}</span>

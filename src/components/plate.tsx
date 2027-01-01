@@ -18,7 +18,7 @@ export function Plate({ plate, registrationType, width = 118, className = "" }: 
     <svg viewBox="0 0 200 100" width={width} height={h} role="img" aria-label={plate} className={`shrink-0 ${className}`} style={{ direction: "ltr" }}>
       <rect x="1.5" y="1.5" width="197" height="97" rx="11" fill="#fdfdfb" stroke="#1b1d21" strokeWidth="3" />
       {p ? (
-        <g fill="#15171b" fontFamily="var(--font-sans)">
+        <g fill="#15171b" fontFamily="var(--font-archivo), var(--font-plex), sans-serif">
           <path d="M3 50H168M88 3V97M168 3V97" stroke="#1b1d21" strokeWidth="2.6" />
           <g textAnchor="middle" fontWeight="650">
             <text x="45.5" y="38" fontSize="33">{p.arabicDigits}</text>
@@ -35,7 +35,7 @@ export function Plate({ plate, registrationType, width = 118, className = "" }: 
           <circle cx="183" cy="80" r="5.4" fill="#15171b" />
         </g>
       ) : (
-        <text x="100" y="62" textAnchor="middle" fontSize={plate.length > 10 ? 26 : 34} fontWeight="680" fill="#15171b" fontFamily="var(--font-sans)" style={{ fontStretch: "88%" }}>{plate}</text>
+        <text x="100" y="62" textAnchor="middle" fontSize={plate.length > 10 ? 26 : 34} fontWeight="680" fill="#15171b" fontFamily="var(--font-archivo), var(--font-plex), sans-serif" style={{ fontStretch: "88%" }}>{plate}</text>
       )}
     </svg>
   );
@@ -47,8 +47,7 @@ export function PlateTag({ plate, className = "" }: { plate: string; className?:
   return <span className={`plate ${className}`} aria-label={plate} role="img">{p ? <><span aria-hidden>{p.digits}</span><span aria-hidden>{p.letters}</span></> : <span aria-hidden>{plate}</span>}</span>;
 }
 
-/** A Driver Number is written like a plate: the number, and its check digit apart. */
+/** The permanent number of a driver, always in the same even figures so that two can be compared. */
 export function NumberTag({ number, className = "" }: { number: string; className?: string }) {
-  const [main, check] = number.split("-");
-  return <span className={`plate ${className}`} aria-label={number} role="img"><span aria-hidden>{main}</span>{check ? <span aria-hidden>{check}</span> : null}</span>;
+  return <span className={`num tnum text-ink-2 ${className}`}>{number}</span>;
 }

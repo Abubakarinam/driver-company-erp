@@ -21,7 +21,7 @@ export function Tiles({ keys, className = "" }: { keys: TileKey[]; className?: s
     <section aria-label={t.cash.quick} className={`flex flex-wrap gap-2 max-sm:grid max-sm:grid-cols-2 ${className}`}>
       {list.map((k, i) => {
         const I = ICON[k];
-        return <button key={k} type="button" onClick={() => open({ kind: k } as Quick)} className={`btn max-sm:min-h-12 max-sm:justify-start max-sm:px-3 max-sm:text-start max-sm:whitespace-normal ${i ? "btn-plain" : "btn-primary max-sm:odd:last:col-span-2"}`}><I />{t.shell.actions[k]}</button>;
+        return <button key={k} type="button" onClick={() => open({ kind: k } as Quick)} className={`btn max-sm:min-h-12 max-sm:justify-start max-sm:px-3 max-sm:text-start max-sm:whitespace-normal max-sm:odd:last:col-span-2 ${i ? "btn-plain" : "btn-primary"}`}><I />{t.shell.actions[k]}</button>;
       })}
     </section>
   );

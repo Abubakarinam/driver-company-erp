@@ -32,8 +32,8 @@ export default async function CarsPage({ searchParams }: { searchParams: Promise
         </PageHead>
       </div>
       {car ? (
-        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[352px_minmax(0,1fr)]">
-          <div className={`lg:sticky lg:top-[92px] ${chosen ? "max-lg:hidden" : ""}`}><CarList cars={cars} now={car.id} /></div>
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[312px_minmax(0,1fr)]">
+          <div className={`lg:sticky lg:top-7 ${chosen ? "max-lg:hidden" : ""}`}><CarList cars={cars} now={car.id} /></div>
           <div className={chosen ? "" : "max-lg:hidden"}><CarDetail key={car.id} car={car} own={(await loadLists(user.organizationId)).CAR_FIELD.filter((x) => x.on)} /></div>
         </div>
       ) : <div className="card"><Empty icon={CarProfileIcon} title={t.cars.empty} text={t.cars.emptyText}>{add}</Empty></div>}

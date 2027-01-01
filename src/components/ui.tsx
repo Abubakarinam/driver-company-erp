@@ -29,7 +29,7 @@ export function PageHead({ title, sub, children }: { title: React.ReactNode; sub
 
 export function Section({ title, action, children, className = "", id }: { title?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string; id?: string }) {
   return (
-    <section id={id} className={`card scroll-mt-24 p-5 max-md:p-4 ${className}`}>
+    <section id={id} className={`card scroll-mt-7 p-5 max-md:p-4 ${className}`}>
       {title || action ? (
         <div className="mb-3 flex min-h-8 flex-wrap items-center justify-between gap-3">
           <h2 className="head text-lg">{title}</h2>

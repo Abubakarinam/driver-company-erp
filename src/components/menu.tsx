@@ -44,7 +44,7 @@ export function Menu({ button, label, className = "btn btn-plain", children, up,
         <div
           role="menu"
           onClick={(e) => (e.target as HTMLElement).closest("[role=menuitem]") && setOpen(false)}
-          className={`rise absolute z-40 grid min-w-[232px] gap-0.5 rounded-lg bg-surface p-2 text-ink shadow-float ring-1 ring-line ${up ? "bottom-[calc(100%+8px)]" : "top-[calc(100%+8px)]"} ${start ? "start-0" : "end-0"}`}
+          className={`rise absolute z-40 grid min-w-[232px] gap-0.5 rounded-lg bg-surface p-1.5 text-ink shadow-float ${up ? "bottom-[calc(100%+8px)]" : "top-[calc(100%+8px)]"} ${start ? "start-0" : "end-0"}`}
         >
           {children}
         </div>
@@ -54,7 +54,7 @@ export function Menu({ button, label, className = "btn btn-plain", children, up,
 }
 
 export function MenuItem({ icon: I, children, href, onClick, tone, end, newTab }: { icon?: Icon; children: React.ReactNode; href?: string; onClick?: () => void; tone?: "bad"; end?: React.ReactNode; newTab?: boolean }) {
-  const cls = `flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-start font-medium hover:bg-raised focus-visible:bg-raised ${tone === "bad" ? "text-bad" : ""}`;
+  const cls = `flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-start font-medium pointer-coarse:min-h-11 hover:bg-raised focus-visible:bg-raised ${tone === "bad" ? "text-bad" : ""}`;
   const inner = (
     <>
       {I ? <I size={18} className="shrink-0 opacity-80" /> : null}

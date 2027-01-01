@@ -201,7 +201,7 @@ export function GiveCarSheet({ open, onClose, vehicleId, driverId }: { open: boo
           {vehicleId && v ? (
             <div className="row justify-between rounded-lg bg-raised px-5 py-4"><input type="hidden" name="vehicleId" value={car} /><CarPicture id={`give${v.id}`} body={v.body} color={v.color} width={168} /><Plate plate={v.plate} width={124} /></div>
           ) : (
-            <Picker name="vehicleId" label={t.cars.whichCar} placeholder={t.cash.form.searchCar} value={car} onChange={setCar} items={o ? o.cars.map((x) => carItem(x, t, x.driver ? `${t.labels.carStatus.ASSIGNED}: ${x.driver.name}` : undefined)) : null} />
+            <Picker name="vehicleId" label={t.cars.whichCar} placeholder={t.cash.form.searchCar} value={car} onChange={setCar} items={o ? [...o.cars].sort((a, b) => Number(b.status === "AVAILABLE") - Number(a.status === "AVAILABLE")).map((x) => carItem(x, t, x.driver ? `${t.labels.carStatus.ASSIGNED}: ${x.driver.name}` : undefined)) : null} />
           )}
           <Picker name="driverId" label={t.cars.whichDriver} placeholder={t.cash.form.searchDriver} value={driver} onChange={setDriver} items={o ? o.drivers.map((x) => ({ ...driverItem(x, locale, t, x.car ? `${t.labels.carStatus.ASSIGNED}: ${x.car}` : undefined), end: undefined })) : null} />
           <Choice name="purpose" label={w.purpose} value={purpose} onChange={setPurpose} columns={4} options={PURPOSES.map((x) => ({ value: x as string, label: w.purposes[x] }))} />

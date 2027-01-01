@@ -95,7 +95,7 @@ export function Prices({ prices, months, own }: { prices: Record<string, number>
   return (
     <Section title={w.settings}>
       <p className="-mt-2 mb-4 text-ink-2">{w.settingsSub}</p>
-      <ActionForm action={saveCostSettingsAction} className="grid gap-5">
+      <ActionForm action={saveCostSettingsAction} className="grid grid-cols-1 gap-5">
         <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
           {rows.map((r) => <TextField key={r.key} name={`p:${r.key}`} label={r.label} inputMode="decimal" ltr defaultValue={prices[r.key] ?? ""} placeholder={r.price === null ? "" : String(r.price)} />)}
         </div>

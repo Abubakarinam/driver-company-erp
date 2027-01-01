@@ -17,7 +17,6 @@ import { Incidents } from "@/components/cars/incidents";
 import { Terms } from "@/components/cars/detail";
 import { ConditionCard, CONDITION_TONE, PhotoStack } from "@/components/cars/condition";
 import { Costs } from "@/components/costs/list";
-import { InkFilter } from "@/components/cash/stamp";
 import { Copy } from "@/components/copy";
 import { ChargeButton, Statement, StatementLinks } from "@/components/drivers/account";
 import { STATUS_TONE } from "@/components/drivers/badge";
@@ -26,8 +25,8 @@ import { Apps, DriverButtons, ReviewNote } from "@/components/drivers/head";
 import { Gear } from "@/components/drivers/gear";
 import { MoveCard, StartMove } from "@/components/drivers/moves";
 import { Wallet } from "@/components/drivers/wallet";
-import { BankIcon, CaretDownIcon, CarProfileIcon, ClockCounterClockwiseIcon, HandArrowDownIcon, HandCoinsIcon, KeyIcon, ListChecksIcon, MoneyWavyIcon, PlusIcon, PrinterIcon, UserIcon } from "@/components/icons";
-import { NumberTag, Plate, PlateTag } from "@/components/plate";
+import { BankIcon, CaretDownIcon, CaretLeftIcon, CarProfileIcon, ClockCounterClockwiseIcon, HandArrowDownIcon, HandCoinsIcon, KeyIcon, ListChecksIcon, MoneyWavyIcon, PlusIcon, PrinterIcon, UserIcon } from "@/components/icons";
+import { Plate } from "@/components/plate";
 import { QuickButton } from "@/components/quick/provider";
 import { BigMoney, Money } from "@/components/riyal";
 import { Chip, Empty, LinkTabs, Section } from "@/components/ui";
@@ -53,15 +52,21 @@ export default async function DriverPage({ params, searchParams }: Props) {
   const moving = d.moves.find((m) => !m.closedAt);
   const papers = d.slots.filter((s) => s.paper?.state === "expired" || (s.required && !s.paper)).length;
 
+  const edits = user.can("drivers.edit");
   return (
     <>
-      <InkFilter />
-      {d.review ? <ReviewNote id={d.id} reason={d.reviewReason} canEdit={user.can("drivers.edit")} /> : null}
-      <Head d={d} t={t} locale={locale} canEdit={user.can("drivers.edit")} />
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <Link href="/drivers" className="flex min-h-9 items-center gap-1.5 text-ink-2 hover:text-ink"><CaretLeftIcon size={14} weight="bold" className="rtl:rotate-180" />{t.drivers.title}</Link>
+        <DriverButtons d={d} canEdit={edits} />
+      </div>
+      <div className="grid items-start gap-x-9 gap-y-6 lg:grid-cols-[272px_minmax(0,1fr)]">
+      <Identity d={d} t={t} locale={locale} />
+      <div className="min-w-0">
       <LinkTabs
-        label={d.name} className="mt-6 mb-5"
+        label={d.name} className="mb-6"
         items={tabs.map((x) => ({ href: x === "file" ? `/drivers/${d.id}` : `/drivers/${d.id}?tab=${x}`, on: x === tab, label: t.drivers.tabs[x], count: x === "file" && papers ? papers : undefined }))}
       />
+      {d.review ? <ReviewNote id={d.id} reason={d.reviewReason} canEdit={edits} /> : null}
       {moving && tab !== "work" ? (
         <Link href={`/drivers/${d.id}?tab=work`} className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg bg-brand-soft px-5 py-4 font-medium text-brand-text">
           <ListChecksIcon size={20} className="shrink-0" />
@@ -96,114 +101,102 @@ export default async function DriverPage({ params, searchParams }: Props) {
       ) : tab === "car" ? <CarTab d={d} t={t} locale={locale} />
       : tab === "pay" ? <PayTab d={d} t={t} locale={locale} />
       : <HistoryTab d={d} t={t} locale={locale} />}
+      </div>
+      </div>
     </>
   );
 }
 
-/** Who it is, what is owed and which car. */
-function Head({ d, t, locale, canEdit }: Words & { canEdit: boolean }) {
+/** Who it is, what is owed and which car. It stays beside every tab. */
+function Identity({ d, t, locale }: Words) {
   const v = d.values;
   const main = locale === "ar" && d.nameAr ? d.nameAr : d.name;
   const other = locale === "ar" ? (d.nameAr ? d.name : null) : d.nameAr;
-  const fact = (label: string, value: string | null, copy?: string | null) => (
-    <div className="min-w-0">
-      <dt className="text-sm text-ink-3">{label}</dt>
-      <dd className="flex min-h-8 items-center gap-0.5 text-base font-medium">{value ? <><span className="num tnum truncate">{value}</span>{copy ? <Copy value={copy} label={label} /> : null}</> : <span className="font-normal text-ink-3">{t.common.notSet}</span>}</dd>
-    </div>
-  );
+  const company = locale === "ar" && d.company.nameAr ? d.company.nameAr : d.company.name;
+  const facts: [string, string | null | undefined, string?][] = [
+    [t.drivers.fields.number, d.number, d.number],
+    [t.drivers.fields.iqamaNumber, d.kind === "FREELANCER" && !d.iqamaShown ? null : d.iqamaShown ?? "–", v.iqamaNumber ?? undefined],
+    [t.drivers.fields.phone, v.phone ? fmtPhone(v.phone) : "–", v.phone ?? undefined],
+    [t.drivers.fields.nationality, v.nationality], [t.drivers.fields.city, v.city], [t.drivers.fields.joinDate, v.joinDate ? fmtDate(v.joinDate, locale) : null], [t.common.company, company],
+  ];
   const m = d.money;
   return (
-    <section className="grid gap-x-8 gap-y-6 border-b border-line pb-7 md:grid-cols-[132px_minmax(0,1fr)] xl:grid-cols-[132px_minmax(0,1fr)_320px]">
-      <div className="max-md:hidden">
+    <aside className="grid gap-5 lg:sticky lg:top-7">
+      <div className="flex items-center gap-4 lg:block">
         {d.photoId ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={`/files/${d.photoId}?w=480`} alt={d.name} className="aspect-[0.82] w-full rounded-lg bg-sunken object-cover object-top" />
-        ) : <span aria-hidden className="grid aspect-[0.82] w-full place-items-center rounded-lg bg-raised text-ink-3 shadow-[inset_0_0_0_1px_var(--line)]"><UserIcon size={24} weight="light" /></span>}
+          <img src={`/files/${d.photoId}?w=480`} alt={d.name} className="aspect-square w-20 shrink-0 rounded-lg bg-sunken object-cover object-top lg:aspect-[1.12] lg:w-full" />
+        ) : <span aria-hidden className="grid aspect-square w-20 shrink-0 place-items-center rounded-lg bg-raised text-ink-3 lg:aspect-[1.12] lg:w-full"><UserIcon size={24} weight="light" /></span>}
+        <div className="min-w-0 lg:mt-4">
+          <h1 className="display text-xl">{main}</h1>
+          {other ? <p className="text-ink-2"><bdi lang={locale === "ar" ? "en" : "ar"}>{other}</bdi></p> : null}
+          <div className="mt-2 flex flex-wrap items-center gap-2"><Chip tone={STATUS_TONE[d.status]}>{t.labels.status[d.status]}</Chip><span className="text-sm text-ink-2">{t.drivers.kinds[d.kind]}</span></div>
+        </div>
       </div>
 
-      <div className="min-w-0">
-        <div className="flex items-center gap-4">
-          <span className="md:hidden"><Avatar name={d.name} photoId={d.photoId} size={64} square /></span>
-          <div className="min-w-0">
-            <h1 className="display text-2xl">{main}</h1>
-            {other ? <p className="mt-0.5 text-lg text-ink-2"><bdi lang={locale === "ar" ? "en" : "ar"}>{other}</bdi></p> : null}
-          </div>
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <NumberTag number={d.number} className="!text-base" />
-          <Chip tone={STATUS_TONE[d.status]}>{t.labels.status[d.status]}</Chip>
-          <span className="text-ink-2">{[t.drivers.kinds[d.kind], locale === "ar" && d.company.nameAr ? d.company.nameAr : d.company.name, v.city, v.nationality, v.occupationOnIqama].filter(Boolean).join(" · ")}</span>
-        </div>
-        <dl className="my-5 grid grid-cols-2 gap-x-6 gap-y-3 lg:grid-cols-3">
-          {fact(t.drivers.fields.iqamaNumber, d.iqamaShown, v.iqamaNumber)}
-          {fact(t.drivers.fields.phone, v.phone && fmtPhone(v.phone), v.phone)}
-          {fact(t.drivers.fields.joinDate, v.joinDate ? fmtDate(v.joinDate, locale) : null)}
-        </dl>
-        <DriverButtons d={d} canEdit={canEdit} />
-      </div>
-
-        <div className="card grid content-start divide-y divide-line self-start max-xl:col-span-full max-xl:grid-cols-2 max-xl:divide-x max-xl:divide-y-0 max-md:grid-cols-1 max-md:divide-x-0 max-md:divide-y">
-          {m ? (
-            <div className="p-4">
-              <p className="text-sm text-ink-2">{m.net < 0 ? t.money.owesCompany : m.net > 0 ? t.money.companyOwes : t.money.settled}</p>
-              <BigMoney value={Math.abs(m.net)} className={`mt-1 text-2xl ${m.net < 0 ? "text-bad" : ""}`} />
-              <div className="mt-3 flex flex-wrap gap-2">
-                <QuickButton q={{ kind: "borrow", driverId: d.id }} className="btn btn-ink btn-sm"><HandCoinsIcon />{t.money.lend}</QuickButton>
-                <QuickButton q={{ kind: "repaid", driverId: d.id }} className="btn btn-plain btn-sm"><HandArrowDownIcon size={18} />{t.money.takeBack}</QuickButton>
-              </div>
-            </div>
-          ) : null}
+      <div className="card divide-y divide-line">
+        {m ? (
           <div className="p-4">
-            {d.carNow ? (
-              <Link href={`/cars?car=${d.carNow.car.id}`} className="flex items-center gap-4">
-                <CarPicture id="head" body={d.carNow.car.body} color={d.carNow.car.color} width={96} />
-                <span className="min-w-0 leading-snug"><PlateTag plate={d.carNow.car.plate} /><span className="block text-sm text-ink-2">{fill(t.cars.since, { date: fmtDate(d.carNow.from, locale, "short") })}</span></span>
-              </Link>
-            ) : (
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="text-ink-2">{t.drivers.carNone}</span>
-                {d.status !== "EXITED" ? <QuickButton q={{ kind: "giveCar", driverId: d.id }} className="btn btn-plain btn-sm"><KeyIcon size={18} />{t.drivers.giveCar}</QuickButton> : null}
-              </div>
-            )}
+            <p className="text-sm text-ink-2">{m.net < 0 ? t.money.owesCompany : m.net > 0 ? t.money.companyOwes : t.money.settled}</p>
+            <BigMoney value={Math.abs(m.net)} className={`mt-1 text-2xl ${m.net < 0 ? "text-bad" : ""}`} />
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <QuickButton q={{ kind: "borrow", driverId: d.id }} className="btn btn-plain btn-sm !px-2">{t.money.lend}</QuickButton>
+              <QuickButton q={{ kind: "repaid", driverId: d.id }} className="btn btn-plain btn-sm !px-2">{t.money.takeBack}</QuickButton>
+            </div>
           </div>
-        </div>
-    </section>
+        ) : null}
+        {d.carNow ? (
+          <Link href={`/cars?car=${d.carNow.car.id}`} className="flex items-center gap-3.5 p-4 hover:bg-canvas">
+            <CarPicture id="head" body={d.carNow.car.body} color={d.carNow.car.color} width={92} />
+            <span className="min-w-0 leading-snug"><span className="num block font-medium">{d.carNow.car.plate}</span><span className="block text-sm text-ink-2">{fill(t.cars.since, { date: fmtDate(d.carNow.from, locale, "short") })}</span></span>
+          </Link>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <span className="text-ink-2">{t.drivers.carNone}</span>
+            {d.status !== "EXITED" ? <QuickButton q={{ kind: "giveCar", driverId: d.id }} className="btn btn-plain btn-sm"><KeyIcon />{t.drivers.giveCar}</QuickButton> : null}
+          </div>
+        )}
+      </div>
+
+      <dl className="grid gap-x-6 max-lg:grid-cols-2 max-sm:hidden">
+        {facts.filter((f) => f[1]).map(([label, value, copy]) => (
+          <div key={label} className="flex min-h-9 items-center justify-between gap-3 border-b border-line text-sm last:border-b-0">
+            <dt className="shrink-0 text-ink-2">{label}</dt>
+            <dd className="flex min-w-0 items-center gap-0.5"><span className="num tnum truncate">{value}</span>{copy && value !== "–" ? <Copy value={copy} label={label} /> : null}</dd>
+          </div>
+        ))}
+      </dl>
+    </aside>
   );
 }
 
 function MoneyTab({ d, t, locale, canEdit }: Words & { canEdit: boolean }) {
   const m = d.money!;
   const period = fmtPeriod(m.period, locale);
-  const line = (label: string, hint: string | null, value: number) => (
-    <div className="flex items-start justify-between gap-4 border-t border-line py-3 first:border-t-0">
-      <dt>{label}{hint ? <span className="block text-sm text-ink-3">{hint}</span> : null}</dt>
-      <dd><Money value={value} className={`text-lg font-semibold ${value < 0 ? "text-bad" : ""}`} /></dd>
+  const line = (label: string, value: number) => (
+    <div className="px-4 py-3.5">
+      <dt className="text-sm text-ink-2">{label}</dt>
+      <dd className="mt-1"><Money value={value} className={`text-lg font-semibold ${value < 0 ? "text-bad" : ""}`} /></dd>
     </div>
   );
   return (
-    <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_336px]">
-      <Section title={t.money.statement} action={<StatementLinks driverId={d.id} />}><Statement rows={m.statement} driverId={d.id} canEdit={canEdit} /></Section>
-      <aside className="grid gap-5 max-xl:order-first max-xl:grid-cols-2 max-md:grid-cols-1">
-        <section className="card grid gap-2.5 p-5">
-          <QuickButton q={{ kind: "borrow", driverId: d.id }} className="btn btn-primary btn-lg"><HandCoinsIcon size={18} weight="fill" />{t.money.lend}</QuickButton>
-          <div className="grid grid-cols-2 gap-2.5">
-            <QuickButton q={{ kind: "salary", driverId: d.id }} className="btn btn-plain px-3"><BankIcon size={18} />{t.money.paySalary}</QuickButton>
-            <QuickButton q={{ kind: "repaid", driverId: d.id }} className="btn btn-plain px-3"><HandArrowDownIcon size={18} />{t.money.takeBack}</QuickButton>
-          </div>
-          {canEdit ? <ChargeButton driverId={d.id} /> : null}
-        </section>
-        <section className="card px-5 py-2.5">
-          <dl>
-            {line(t.money.pay, t.money.payHint, m.pay)}
-            {m.borrowedOpen > 0 ? line(t.money.borrowedOpen, t.money.borrowedHint, -m.borrowedOpen) : null}
-            {m.loan || m.loans.some((l) => l.left) ? line(t.money.loans, t.money.loansHint, m.loan) : null}
-            {line(fill(t.money.borrowedMonth, { period }), null, m.borrowed)}
-            {line(fill(t.money.paidMonth, { period }), null, m.paid)}
-          </dl>
-        </section>
+    <div className="grid grid-cols-1 gap-6">
+      <div className="flex flex-wrap gap-2">
+        <QuickButton q={{ kind: "borrow", driverId: d.id }} className="btn btn-primary"><HandCoinsIcon />{t.money.lend}</QuickButton>
+        <QuickButton q={{ kind: "salary", driverId: d.id }} className="btn btn-plain"><BankIcon />{t.money.paySalary}</QuickButton>
+        <QuickButton q={{ kind: "repaid", driverId: d.id }} className="btn btn-plain"><HandArrowDownIcon />{t.money.takeBack}</QuickButton>
+        {canEdit ? <ChargeButton driverId={d.id} /> : null}
+      </div>
+      <dl className="card grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] overflow-hidden max-sm:grid-cols-2 [&>*]:-ms-px [&>*]:-mt-px [&>*]:border-s [&>*]:border-t [&>*]:border-line">
+        {line(t.money.pay, m.pay)}
+        {m.borrowedOpen > 0 ? line(t.money.borrowedOpen, -m.borrowedOpen) : null}
+        {m.loan || m.loans.some((l) => l.left) ? line(t.money.loans, m.loan) : null}
+        {line(fill(t.money.borrowedMonth, { period }), m.borrowed)}
+        {line(fill(t.money.paidMonth, { period }), m.paid)}
+      </dl>
         {m.loans.length ? (
-          <Section title={t.money.loansTitle} className="max-xl:col-span-full">
-            <ul className="grid gap-5">
+          <Section title={t.money.loansTitle}>
+            <ul className="grid gap-5 md:grid-cols-2">
               {m.loans.map((l) => (
                 <li key={l.id}>
                   <div className="flex items-baseline justify-between gap-3"><span className="font-medium">{t.labels.loan[l.type]}</span><Chip tone={l.status === "ACTIVE" ? "brand" : "good"}>{t.labels.loanStatus[l.status]}</Chip></div>
@@ -215,7 +208,7 @@ function MoneyTab({ d, t, locale, canEdit }: Words & { canEdit: boolean }) {
             </ul>
           </Section>
         ) : null}
-      </aside>
+      <Section title={t.money.statement} action={<StatementLinks driverId={d.id} />}><Statement rows={m.statement} driverId={d.id} canEdit={canEdit} /></Section>
     </div>
   );
 }

@@ -22,7 +22,7 @@ export const drivers = section(
     owes: "Owes",
     getsPaid: "To be paid",
     even: "Even",
-    columns: { driver: "Driver", iqama: "Iqama", mobile: "Mobile", car: "Car", papers: "Papers", money: "Money", status: "Status" },
+    columns: { works: "Works as", driver: "Driver", iqama: "Iqama", mobile: "Mobile", car: "Car", papers: "Papers", money: "Money", status: "Status" },
 
     tabs: { file: "File", money: "Money", costs: "Costs", car: "Car", work: "Joining and things", pay: "Salaries", history: "History" },
     toCheck: "This file needs checking",
@@ -152,7 +152,7 @@ export const drivers = section(
     owes: "عليه",
     getsPaid: "له",
     even: "متساوٍ",
-    columns: { driver: "السائق", iqama: "الإقامة", mobile: "الجوال", car: "السيارة", papers: "الوثائق", money: "الحساب", status: "الحالة" },
+    columns: { works: "نوع العمل", driver: "السائق", iqama: "الإقامة", mobile: "الجوال", car: "السيارة", papers: "الوثائق", money: "الحساب", status: "الحالة" },
 
     tabs: { file: "الملف", money: "الحساب", costs: "التكاليف", car: "السيارة", work: "الانضمام والعهد", pay: "الرواتب", history: "السجل" },
     toCheck: "هذا الملف يحتاج إلى مراجعة",

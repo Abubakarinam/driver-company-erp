@@ -12,19 +12,23 @@ export interface NavItem {
   icon: Icon;
   /** Any one of these opens the page. None: everybody. */
   needs?: Right[];
+  group?: "people" | "money" | "company";
 }
 
 export const NAV: NavItem[] = [
   { key: "home", href: "/", icon: HouseIcon },
-  { key: "cash", href: "/cash", icon: VaultIcon, needs: ["cash.hold", "cash.give", "money.view"] },
-  { key: "drivers", href: "/drivers", icon: UsersThreeIcon },
-  { key: "cars", href: "/cars", icon: CarProfileIcon },
-  { key: "costs", href: "/costs", icon: StampIcon, needs: ["money.view"] },
-  { key: "documents", href: "/documents", icon: IdentificationCardIcon },
-  { key: "payroll", href: "/payroll", icon: MoneyWavyIcon, needs: ["payroll.edit", "money.view"] },
-  { key: "team", href: "/team", icon: ShieldCheckIcon, needs: ["team.manage", "activity.view"] },
-  { key: "settings", href: "/settings", icon: GearSixIcon, needs: ["settings.manage"] },
+  { key: "drivers", href: "/drivers", icon: UsersThreeIcon, group: "people" },
+  { key: "cars", href: "/cars", icon: CarProfileIcon, group: "people" },
+  { key: "documents", href: "/documents", icon: IdentificationCardIcon, group: "people" },
+  { key: "cash", href: "/cash", icon: VaultIcon, needs: ["cash.hold", "cash.give", "money.view"], group: "money" },
+  { key: "costs", href: "/costs", icon: StampIcon, needs: ["money.view"], group: "money" },
+  { key: "payroll", href: "/payroll", icon: MoneyWavyIcon, needs: ["payroll.edit", "money.view"], group: "money" },
+  { key: "team", href: "/team", icon: ShieldCheckIcon, needs: ["team.manage", "activity.view"], group: "company" },
+  { key: "settings", href: "/settings", icon: GearSixIcon, needs: ["settings.manage"], group: "company" },
 ];
+
+/** The menu in its parts: home alone, then the people and cars, the money, and the company. */
+export const GROUPS = [undefined, "people", "money", "company"] as const;
 
 export const navFor = (rights: Right[]) => NAV.filter((n) => !n.needs || n.needs.some((r) => rights.includes(r)));
 

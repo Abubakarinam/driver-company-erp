@@ -11,7 +11,7 @@ import { useI18n } from "../i18n";
 import { CaretDownIcon, FileXlsIcon, HashIcon, TableIcon } from "../icons";
 import { Menu, MenuItem } from "../menu";
 
-export function UploadButton({ companies, className = "btn btn-primary btn-lg" }: { companies: { id: string; name: string }[]; className?: string }) {
+export function UploadButton({ companies, className = "btn btn-primary" }: { companies: { id: string; name: string }[]; className?: string }) {
   const { t, locale } = useI18n();
   const router = useRouter();
   const w = t.salary;
@@ -46,7 +46,7 @@ export function SalaryFiles() {
   const { t } = useI18n();
   const w = t.salary;
   return (
-    <Menu label={w.more} className="btn btn-plain btn-lg" button={<>Excel<CaretDownIcon size={14} weight="bold" /></>}>
+    <Menu label={w.more} className="btn btn-plain" button={<>Excel<CaretDownIcon size={14} weight="bold" /></>}>
       <MenuItem icon={TableIcon} href="/salary-file?kind=blank" newTab>{w.blank}<span className="block text-sm font-normal text-ink-3">{w.blankSub}</span></MenuItem>
       <MenuItem icon={HashIcon} href="/salary-file?kind=list" newTab>{w.list}</MenuItem>
     </Menu>

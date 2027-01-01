@@ -12,7 +12,7 @@ import { useI18n } from "../i18n";
 import { ArrowUUpLeftIcon, DotsThreeIcon, MagnifyingGlassIcon, PaperclipIcon, PlusIcon, PrinterIcon, SignatureIcon, StampIcon, UserIcon } from "../icons";
 import { Menu, MenuItem } from "../menu";
 import { QuickButton } from "../quick/provider";
-import { Money } from "../riyal";
+import { Money, Say } from "../riyal";
 import { Chip, Empty } from "../ui";
 
 const FILTERS = ["all", "open", "iqama", "transfer", "licence"] as const;
@@ -21,7 +21,7 @@ const fits: Record<Filter, (c: CostView) => boolean> = {
   all: () => true, open: (c) => c.left > 0, iqama: (c) => ["IQAMA", "WORK_PERMIT", "LEVY", "IQAMA_FINE"].includes(c.type), transfer: (c) => c.type.startsWith("TRANSFER"), licence: (c) => ["LICENSE", "DRIVING_SCHOOL", "LICENSE_TRANSLATE", "TGA_CARD"].includes(c.type),
 };
 
-/** Costs as receipts: the total, a small bar with the parts, and how much of the driver's part is still open. */
+/** Every cost in one table: what it was, who paid which part, and how much of the driver's part is still open. */
 export function Costs({ list, driverId, canEdit }: { list: CostView[]; driverId?: string; canEdit: boolean }) {
   const { t, locale } = useI18n();
   const w = t.costs;
@@ -30,50 +30,69 @@ export function Costs({ list, driverId, canEdit }: { list: CostView[]; driverId?
   const [undo, setUndo] = useState<{ c: CostView; on: boolean } | null>(null);
   const shown = useMemo(() => list.filter((c) => fits[filter](c) && matches([c.driver.name, c.driver.nameAr, c.driver.number, c.label, c.reference, c.note].filter(Boolean).join(" "), q)), [list, q, filter]);
 
+  const What = ({ c }: { c: CostView }) => (
+    <div className="min-w-0 leading-snug">
+      <p className={`font-medium ${c.undone !== null ? "line-through" : ""}`} dir="auto">{c.label}</p>
+      <p className="flex flex-wrap items-center gap-x-2 text-sm text-ink-3">
+        <span>{c.from && c.to ? fill(w.coversText, { from: fmtDate(c.from, locale, "short"), to: fmtDate(c.to, locale) }) : fmtDate(c.date, locale)}</span>
+        {c.reference ? <span className="num">{c.reference}</span> : null}
+        {c.file ? <a href={`/files/${c.file.id}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-ink-2 hover:underline"><PaperclipIcon size={14} />{w.receipt}</a> : null}
+        {c.agreement ? <a href={`/files/${c.agreement.id}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-ink-2 hover:underline"><SignatureIcon size={14} />{w.agreement}</a> : null}
+        {c.undone !== null ? <span dir="auto">{t.common.undone}: {c.undone}</span> : null}
+      </p>
+    </div>
+  );
+  const Plan = ({ c }: { c: CostView }) => (c.monthly && c.first ? <span className="block text-sm text-ink-3">{c.monthly >= c.driverPart ? fmtPeriod(c.first, locale) : <Say>{fill(w.planShort, { amount: sar(c.monthly, locale) })}</Say>}</span> : null);
+  const More = ({ c }: { c: CostView }) => (
+    <Menu label={t.common.more} className="btn btn-quiet btn-icon btn-sm" button={<DotsThreeIcon size={18} weight="bold" />}>
+      {driverId ? null : <MenuItem icon={UserIcon} href={`/drivers/${c.driver.id}?tab=costs`}>{c.driver.name}</MenuItem>}
+      {c.driverPart ? <MenuItem icon={PrinterIcon} href={`/print/cost/${c.id}`} newTab>{w.print}</MenuItem> : null}
+      {canEdit && c.undone === null ? <MenuItem icon={ArrowUUpLeftIcon} onClick={() => setUndo({ c, on: true })}>{w.undo}</MenuItem> : null}
+    </Menu>
+  );
+  const Sum = ({ v }: { v: number }) => (v ? <Money value={v} /> : <span className="text-ink-3">–</span>);
+
   if (!list.length) return <div className="card"><Empty icon={StampIcon} title={w.empty} text={driverId ? w.emptyDriver : w.emptyText}><QuickButton q={{ kind: "cost", driverId }}><PlusIcon size={18} weight="bold" />{w.add}</QuickButton></Empty></div>;
   return (
     <section>
       {driverId && list.length < 6 ? null : (
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <label className="relative min-w-[230px] flex-1"><MagnifyingGlassIcon size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-ink-3" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={w.search} aria-label={w.search} className="input ps-9" /></label>
+        <div className="mb-3 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <label className="relative min-w-[230px] max-w-[420px] flex-1"><MagnifyingGlassIcon size={18} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-ink-3" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={w.search} aria-label={w.search} className="input !ps-9" /></label>
           <div className="tabs">
             {FILTERS.map((f) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className="tab">{w.filters[f]}</button>)}
           </div>
         </div>
       )}
       {shown.length ? (
-        <ul className="card divide-y divide-line px-6 max-md:px-4">
-          {shown.map((c) => (
-            <li key={c.id} className={`grid grid-cols-[52px_minmax(0,1.25fr)_minmax(170px,1fr)_auto_36px] items-center gap-x-5 gap-y-2 py-4 max-md:grid-cols-[44px_minmax(0,1fr)_auto_32px] max-md:gap-x-3 ${c.undone !== null ? "opacity-55" : ""}`}>
-              {driverId ? <span className="grid size-10 place-items-center text-ink-3"><StampIcon size={18} /></span> : <Link href={`/drivers/${c.driver.id}?tab=costs`}><Avatar name={c.driver.name} photoId={c.driver.photoId} size={52} /></Link>}
-              <div className="min-w-0 leading-snug">
-                <p className={`truncate font-medium ${c.undone !== null ? "line-through" : ""}`} dir="auto">{c.label}</p>
-                {driverId ? null : <Link href={`/drivers/${c.driver.id}?tab=costs`} className="block truncate text-sm hover:underline">{locale === "ar" && c.driver.nameAr ? c.driver.nameAr : c.driver.name}</Link>}
-                <p className="flex flex-wrap items-center gap-x-2 text-sm text-ink-3">
-                  <span>{fmtDate(c.date, locale)}</span>
-                  {c.from && c.to ? <span>{fill(w.coversText, { from: fmtDate(c.from, locale, "short"), to: fmtDate(c.to, locale) })}</span> : null}
-                  {c.reference ? <span className="num">{c.reference}</span> : null}
-                  {c.file ? <a href={`/files/${c.file.id}`} target="_blank" rel="noreferrer" className="link inline-flex items-center gap-1"><PaperclipIcon size={14} />{w.receipt}</a> : null}
-                  {c.agreement ? <a href={`/files/${c.agreement.id}`} target="_blank" rel="noreferrer" className="link inline-flex items-center gap-1"><SignatureIcon size={14} />{w.agreement}</a> : null}
-                  {c.undone !== null ? <span dir="auto">{t.common.undone}: {c.undone}</span> : null}
-                </p>
-              </div>
-              <div className="min-w-0 max-md:order-last max-md:col-span-full">
-                <Parts c={c} />
-                <p className="mt-1.5 text-sm leading-snug text-ink-2">
-                  {!c.driverPart ? w.companyAll : c.plan === "PAID" ? w.paidSelf : c.undone !== null ? null : c.left === 0 ? w.paidBack : fill(w.leftOf, { left: sar(c.left, locale), total: sar(c.driverPart, locale) })}
-                  {c.left > 0 && c.monthly && c.first ? <span className="block text-ink-3">{c.monthly >= c.driverPart ? fill(w.planOne, { amount: sar(c.monthly, locale), from: fmtPeriod(c.first, locale) }) : fill(w.planLine, { amount: sar(c.monthly, locale), from: fmtPeriod(c.first, locale, false), to: fmtPeriod(addMonths(c.first, Math.ceil(c.driverPart / c.monthly) - 1), locale) })}</span> : null}
-                </p>
-              </div>
-              <Money value={c.total} className={`min-w-[84px] justify-end text-end text-lg font-semibold ${c.undone !== null ? "line-through" : ""}`} />
-              <Menu label={t.common.more} className="btn btn-quiet btn-icon btn-sm" button={<DotsThreeIcon size={18} weight="bold" />}>
-                {driverId ? null : <MenuItem icon={UserIcon} href={`/drivers/${c.driver.id}?tab=costs`}>{c.driver.name}</MenuItem>}
-                {c.driverPart ? <MenuItem icon={PrinterIcon} href={`/print/cost/${c.id}`} newTab>{w.print}</MenuItem> : null}
-                {canEdit && c.undone === null ? <MenuItem icon={ArrowUUpLeftIcon} onClick={() => setUndo({ c, on: true })}>{w.undo}</MenuItem> : null}
-              </Menu>
-            </li>
-          ))}
-        </ul>
+        <>
+          <div className="card overflow-x-auto max-md:hidden">
+            <table className="table min-w-[820px]">
+              <thead><tr><th>{w.cost}</th>{driverId ? null : <th>{w.driver}</th>}<th className="!text-end">{w.sumCompany}</th><th className="!text-end">{w.sumDriver}</th><th className="!text-end">{w.sumLeft}</th><th className="!text-end">{w.sum}</th><th className="w-10"><span className="sr-only">{t.common.more}</span></th></tr></thead>
+              <tbody>
+                {shown.map((c) => (
+                  <tr key={c.id} className={`align-top ${c.undone !== null ? "opacity-55" : ""}`}>
+                    <td className="max-w-[320px]"><What c={c} /></td>
+                    {driverId ? null : <td><Link href={`/drivers/${c.driver.id}?tab=costs`} className="flex items-center gap-2.5"><Avatar name={c.driver.name} photoId={c.driver.photoId} size={28} /><span className="truncate">{locale === "ar" && c.driver.nameAr ? c.driver.nameAr : c.driver.name}</span></Link></td>}
+                    <td className="text-end"><Sum v={c.company} />{c.other ? <span className="block text-sm text-ink-3">{c.otherName ?? w.other} <Money value={c.other} /></span> : null}</td>
+                    <td className="text-end"><Sum v={c.driverPart} />{c.driverPart && c.plan === "PAID" ? <span className="block text-sm text-ink-3">{w.paidSelf}</span> : null}</td>
+                    <td className="text-end">{c.left > 0 && c.undone === null ? <><Money value={c.left} className="font-medium text-bad" /><Plan c={c} /></> : <span className="text-ink-3">–</span>}</td>
+                    <td className="text-end"><Money value={c.total} className={`font-medium ${c.undone !== null ? "line-through" : ""}`} /></td>
+                    <td className="!ps-0"><More c={c} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <ul className="card divide-y divide-line md:hidden">
+            {shown.map((c) => (
+              <li key={c.id} className={`grid grid-cols-[minmax(0,1fr)_auto_32px] gap-x-3 px-4 py-3 ${c.undone !== null ? "opacity-55" : ""}`}>
+                <div className="min-w-0"><What c={c} />{driverId ? null : <Link href={`/drivers/${c.driver.id}?tab=costs`} className="mt-1 flex items-center gap-2 text-sm"><Avatar name={c.driver.name} photoId={c.driver.photoId} size={20} />{locale === "ar" && c.driver.nameAr ? c.driver.nameAr : c.driver.name}</Link>}</div>
+                <div className="text-end"><Money value={c.total} className={`font-medium ${c.undone !== null ? "line-through" : ""}`} />{c.left > 0 && c.undone === null ? <span className="block text-sm text-bad"><Say>{fill(w.leftShort, { left: sar(c.left, locale) })}</Say></span> : null}</div>
+                <More c={c} />
+              </li>
+            ))}
+          </ul>
+        </>
       ) : <p className="card px-6 py-10 text-center text-ink-2">{t.common.nothingFound}</p>}
       {undo ? (
         <SheetForm key={undo.c.id} box open={undo.on} onClose={() => setUndo({ ...undo, on: false })} title={w.undoTitle} sub={w.undoText} action={voidCostAction} submit={w.undoSubmit} submitClass="btn-bad btn-lg">
@@ -106,12 +125,12 @@ export function ComingUp({ list }: { list: Coming[] }) {
   const [all, setAll] = useState(false);
   if (!list.length) return null;
   return (
-    <section className="card mb-6 p-5">
-      <h2 className="head text-lg">{w.coming}</h2>
-      <ul className="mt-2 grid gap-x-10 lg:grid-cols-2">
+    <section className="mb-8">
+      <h2 className="head mb-3 text-lg">{w.coming}</h2>
+      <ul className="card grid gap-x-10 px-4 lg:grid-cols-2">
         {list.slice(0, all ? undefined : 6).map((x) => (
-          <li key={x.id} className="flex min-h-14 items-center gap-4 border-t border-line py-2 lg:[&:nth-child(-n+2)]:border-t-0 max-lg:first:border-t-0">
-            <Link href={`/drivers/${x.driver.id}`} className="row min-w-0 flex-1 hover:underline"><Avatar name={x.driver.name} photoId={x.driver.photoId} size={32} /><span className="min-w-0 truncate font-medium">{locale === "ar" && x.driver.nameAr ? x.driver.nameAr : x.driver.name}</span></Link>
+          <li key={x.id} className="flex min-h-12 items-center gap-4 border-t border-line py-2 lg:[&:nth-child(-n+2)]:border-t-0 max-lg:first:border-t-0">
+            <Link href={`/drivers/${x.driver.id}`} className="row min-w-0 flex-1 hover:underline"><Avatar name={x.driver.name} photoId={x.driver.photoId} size={28} /><span className="min-w-0 truncate font-medium">{locale === "ar" && x.driver.nameAr ? x.driver.nameAr : x.driver.name}</span></Link>
             <span className={`text-sm ${x.days < 0 ? "text-bad" : x.days < 31 ? "text-warn" : "text-ink-2"}`} title={fmtDate(x.expires, locale)}>{plural(x.days < 0 ? w.ago : w.inDays, Math.abs(x.days), locale)}</span>
             <QuickButton q={{ kind: "cost", driverId: x.driver.id, type: "IQAMA" }} className="btn btn-plain btn-sm">{w.renew}</QuickButton>
           </li>

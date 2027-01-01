@@ -126,3 +126,4 @@ export { SeatIcon } from "@phosphor-icons/react/dist/ssr/Seat";
 export { SuitcaseRollingIcon } from "@phosphor-icons/react/dist/ssr/SuitcaseRolling";
 export { ClockCountdownIcon } from "@phosphor-icons/react/dist/ssr/ClockCountdown";
 export { TagIcon } from "@phosphor-icons/react/dist/ssr/Tag";
+export { CaretUpDownIcon } from "@phosphor-icons/react/dist/ssr/CaretUpDown";

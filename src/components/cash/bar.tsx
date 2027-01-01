@@ -31,10 +31,10 @@ export function MoneyBar({ parts, label, className = "", height = 28 }: { parts:
               onFocus={() => setOn(k)}
               onBlur={() => setOn(null)}
               style={{ flexGrow: parts[k], flexBasis: 0, background: BAR_COLOR[k], color: INK[k] }}
-              className={`relative min-w-[4px] overflow-hidden rounded-sm text-start transition-[filter] ${on && on !== k ? "brightness-[0.97] saturate-50" : ""}`}
+              className={`relative min-w-[4px] overflow-hidden rounded-[3px] text-start transition-[filter] ${on && on !== k ? "brightness-[0.97] saturate-50" : ""}`}
             >
               {/* An amount that is too wide for its block drops to a second line, out of sight. */}
-              <span aria-hidden className="flex flex-wrap overflow-hidden px-2" style={{ height }}>
+              <span aria-hidden className={`flex flex-wrap overflow-hidden px-2 ${height < 20 ? "invisible" : ""}`} style={{ height }}>
                 <i className="h-full w-px" />
                 <span className="num tnum text-sm font-medium" style={{ lineHeight: `${height}px` }}>{fmtShortMoney(parts[k])}</span>
               </span>

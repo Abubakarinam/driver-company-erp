@@ -52,7 +52,7 @@ export function Sheet({ open, onClose, title, sub, wide, box, children }: Props)
       <div className={`flex flex-col ${box ? "max-h-[88dvh]" : "h-full max-sm:max-h-[94dvh]"}`}>
         <header className="flex shrink-0 items-start justify-between gap-4 px-7 pt-6 pb-4 max-sm:px-5 max-sm:pt-5">
           <div className="min-w-0 pt-1">
-            <h2 id={titleId} className="display text-2xl max-sm:text-xl">{title}</h2>
+            <h2 id={titleId} className="display text-xl">{title}</h2>
             {sub ? <p className="mt-1.5 text-ink-2">{sub}</p> : null}
           </div>
           <button type="button" onClick={onClose} aria-label={t.common.close} className="btn btn-quiet btn-icon -me-2 shrink-0">

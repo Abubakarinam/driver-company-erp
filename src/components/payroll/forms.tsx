@@ -35,26 +35,33 @@ export function ImportButton({ companies, className = "btn btn-primary" }: { com
 export function PayList({ list, today, canPay }: { list: Unpaid[]; today: string; canPay: boolean }) {
   const { t, locale } = useI18n();
   const p = t.payroll;
-  const [off, setOff] = useState<string[]>([]);
+  /** Nobody is chosen at first, so nobody is paid by mistake. */
+  const [on, setOn] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
   const [how, setHow] = useState<"BANK_TRANSFER" | "WPS" | "CASH">("BANK_TRANSFER");
-  const chosen = list.filter((d) => !off.includes(d.id));
+  const chosen = list.filter((d) => on.includes(d.id));
   const total = chosen.reduce((a, d) => a + Math.round(d.pay * 100), 0) / 100;
   return (
     <>
+      {canPay && list.length > 1 ? (
+        <label className="row cursor-pointer border-b border-line py-2 text-ink-2">
+          <input type="checkbox" className="size-4.5 shrink-0 accent-[var(--brand)]" checked={chosen.length === list.length} ref={(el) => { if (el) el.indeterminate = chosen.length > 0 && chosen.length < list.length; }} onChange={(e) => setOn(e.target.checked ? list.map((d) => d.id) : [])} />
+          {p.chooseAll}
+        </label>
+      ) : null}
       <ul className="divide-y divide-line">
         {list.map((d) => (
           <li key={d.id}>
-            <label className={`row py-2.5 ${canPay ? "cursor-pointer" : ""}`}>
-              {canPay ? <input type="checkbox" className="size-5 shrink-0 accent-[var(--brand)]" checked={!off.includes(d.id)} onChange={(e) => setOff((x) => (e.target.checked ? x.filter((y) => y !== d.id) : [...x, d.id]))} /> : null}
-              <Avatar name={d.name} photoId={d.photoId} size={40} />
+            <label className={`row py-2 ${canPay ? "cursor-pointer" : ""}`}>
+              {canPay ? <input type="checkbox" className="size-4.5 shrink-0 accent-[var(--brand)]" checked={on.includes(d.id)} onChange={(e) => setOn((x) => (e.target.checked ? [...x, d.id] : x.filter((y) => y !== d.id)))} /> : null}
+              <Avatar name={d.name} photoId={d.photoId} size={32} />
               <span className="min-w-0 flex-1 leading-snug"><span className="block truncate font-medium">{locale === "ar" && d.nameAr ? d.nameAr : d.name}</span><span className="num block truncate text-sm text-ink-3">{d.iban ?? ""}</span></span>
-              <Money value={d.pay} className="text-base font-semibold" />
+              <Money value={d.pay} className="font-medium" />
             </label>
           </li>
         ))}
       </ul>
-      {canPay ? <button type="button" disabled={!chosen.length} className="btn btn-primary btn-lg mt-4 w-full" onClick={() => setOpen(true)}><CheckIcon size={18} weight="bold" />{fill(p.payAll, { amount: sar(total, locale), n: chosen.length })}</button> : null}
+      {canPay ? <button type="button" disabled={!chosen.length} className="btn btn-primary btn-lg mt-4 w-full" onClick={() => setOpen(true)}><CheckIcon size={18} weight="bold" />{chosen.length ? fill(p.payAll, { amount: sar(total, locale), n: chosen.length }) : p.payChoose}</button> : null}
       <SheetForm box open={open} onClose={() => setOpen(false)} title={p.payTitle} sub={p.paySub} action={paySalariesAction} submit={fill(p.paySubmit, { amount: sar(total, locale) })}>
         {chosen.map((d) => <input key={d.id} type="hidden" name="driverId" value={d.id} />)}
         <input type="hidden" name="amount" value={total} />

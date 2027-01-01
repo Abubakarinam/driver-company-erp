@@ -155,8 +155,9 @@ export const salary = section(
     belowNote: "The salary is below zero, so nothing can be taken",
     nobodyElse: { one: "{n} driver owes nothing and gets the full salary", other: "{n} drivers owe nothing and get the full salary" },
 
-    sumNet: "Salaries from your Excel",
-    sumTake: "Taken for borrowed money",
+    period: "Month",
+    sumNet: "From your Excel",
+    sumTake: "Taken off",
     sumBelow: "Below zero, added to what is owed",
     sumPay: "To be paid",
     sumOwed: "Owed before",
@@ -345,8 +346,9 @@ export const salary = section(
     belowNote: "الراتب أقل من الصفر، فلا يمكن خصم شيء",
     nobodyElse: { one: "سائق واحد ليس عليه شيء ويستلم راتبه كاملًا", two: "سائقان ليس عليهما شيء ويستلمان راتبيهما كاملين", few: "{n} سائقين ليس عليهم شيء ويستلمون رواتبهم كاملة", many: "{n} سائقًا ليس عليهم شيء ويستلمون رواتبهم كاملة", other: "{n} سائق ليس عليهم شيء ويستلمون رواتبهم كاملة" },
 
-    sumNet: "الرواتب من ملفك",
-    sumTake: "المخصوم مقابل السلف",
+    period: "الشهر",
+    sumNet: "من ملفك",
+    sumTake: "المخصوم",
     sumBelow: "أقل من الصفر، يُضاف إلى المستحق عليهم",
     sumPay: "المطلوب دفعه",
     sumOwed: "المستحق عليهم قبل",

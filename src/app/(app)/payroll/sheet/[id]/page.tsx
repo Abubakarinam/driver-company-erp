@@ -74,7 +74,7 @@ export default async function SheetPage({ params, searchParams }: { params: Prom
           </nav>
           <header className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <div className="max-w-[72ch]"><h2 className="head text-xl">{w.ask[step][0]}</h2><p className="mt-1 text-ink-2">{step === "take" && !user.can("salary.decide") ? w.takeReadOnly : w.ask[step][1]}</p></div>
-            {next ? <Link href={`/payroll/sheet/${s.id}?step=${next}`} scroll={false} className="btn btn-primary btn-lg">{fill(w.next, { step: w.steps[next] })}<CaretRightIcon size={16} weight="bold" className="rtl:rotate-180" /></Link> : null}
+            {next ? <Link href={`/payroll/sheet/${s.id}?step=${next}`} scroll={false} className="btn btn-primary">{fill(w.next, { step: w.steps[next] })}<CaretRightIcon size={16} weight="bold" className="rtl:rotate-180" /></Link> : null}
           </header>
           {step === "who" ? <WhoStep s={s} canEdit={edit} /> : step === "check" ? <CheckStep s={s} canEdit={edit} /> : step === "take" ? <TakeStep s={s} canDecide={user.can("salary.decide")} /> : <ApproveStep s={s} open={waiting} canApprove={user.can("salary.approve")} />}
         </>

@@ -12,7 +12,6 @@ import { BAR_COLOR } from "@/components/cash/colors";
 import { Entries } from "@/components/cash/entries";
 import { Envelopes, RejectedCard, RequestCard, WaitingCard } from "@/components/cash/envelope";
 import { MonthEnd } from "@/components/cash/close";
-import { InkFilter } from "@/components/cash/stamp";
 import { CheckIcon, HandArrowDownIcon, HandArrowUpIcon, PrinterIcon, ReceiptIcon, VaultIcon } from "@/components/icons";
 import { QuickButton } from "@/components/quick/provider";
 import { Tiles } from "@/components/quick/tiles";
@@ -36,7 +35,6 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <InkFilter />
       <PageHead title={box?.mine || !box ? t.cash.mine : fill(t.cash.boxOf, { name: box.holder.name })}>
         {box ? <Link className="btn btn-plain" href={`/print/cash/${box.id}`} target="_blank"><PrinterIcon size={18} />{t.cash.slip}</Link> : null}
         <QuickButton q={{ kind: "askCash" }} className={`btn ${manages ? "hidden" : "btn-plain"}`}><HandArrowDownIcon size={18} />{t.cash.ask}</QuickButton>
@@ -54,17 +52,17 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
       ) : null}
 
       {seesAll && holders.length > 1 ? (
-        <nav aria-label={t.cash.everyone} className="mb-5 grid grid-cols-[repeat(auto-fill,minmax(296px,1fr))] gap-3">
+        <nav aria-label={t.cash.everyone} className="mb-6 flex flex-wrap gap-2.5">
           {holders.map((h) => {
             const on = h.id === box?.holder.id;
             return (
-              <Link key={h.id} href={`/cash?box=${h.boxId}`} aria-current={on ? "page" : undefined} className={`flex items-center gap-3.5 rounded-lg px-4 py-3.5 transition-shadow ${on ? "bg-surface shadow-[0_0_0_1.5px_var(--brand-text)]" : "bg-surface shadow-card hover:bg-raised"}`}>
-                <Avatar name={h.name} photoId={h.photoId} size={46} />
+              <Link key={h.id} href={`/cash?box=${h.boxId}`} aria-current={on ? "page" : undefined} className={`flex min-w-[260px] items-center gap-3 rounded-lg px-3.5 py-2.5 transition-shadow max-sm:w-full ${on ? "bg-surface shadow-[0_0_0_1.5px_var(--brand-text)]" : "bg-surface shadow-card hover:bg-raised"}`}>
+                <Avatar name={h.name} photoId={h.photoId} size={32} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{h.name}</span>
                   <span className="block truncate text-sm text-ink-2">{t.labels.role[h.role as keyof typeof t.labels.role]}{h.waiting ? ` · ${t.cash.stampWaiting}` : ""}</span>
                 </span>
-                <Money value={h.left} whole={Number.isInteger(h.left)} className="text-lg font-semibold" />
+                <Money value={h.left} whole={Number.isInteger(h.left)} className="ms-3 font-medium" />
               </Link>
             );
           })}
@@ -89,17 +87,15 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
               }))}
             />
           ) : null}
-          {box.mine && box.status === "OPEN" ? <div className="mb-5"><Tiles keys={["borrow", "office", "carCost", "salary", "repaid"]} /></div> : null}
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_352px]">
-            <div className="grid min-w-0 grid-cols-1 content-start gap-5">
+          {box.mine && box.status === "OPEN" ? <div className="mb-6"><Tiles keys={["borrow", "office", "carCost", "salary", "repaid"]} /></div> : null}
+          <div className="grid grid-cols-1 gap-x-8 gap-y-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="grid min-w-0 grid-cols-1 content-start gap-7">
               <Hero box={box} t={t} locale={locale} />
-              <Section title={t.cash.entries}>
-                {box.entries.length ? <Entries entries={box.entries} open={box.status === "OPEN"} canUndo={box.mine || manages} period={fmtPeriod(box.period, locale)} /> : (
-                  <Empty icon={ReceiptIcon} title={fill(t.cash.entriesEmpty, { period: fmtPeriod(box.period, locale) })} text={box.mine && box.status === "OPEN" ? t.cash.entriesEmptyText : undefined} className="py-8" />
-                )}
-              </Section>
+              {box.entries.length ? <Entries entries={box.entries} open={box.status === "OPEN"} canUndo={box.mine || manages} period={fmtPeriod(box.period, locale)} /> : (
+                <div className="card"><Empty icon={ReceiptIcon} title={fill(t.cash.entriesEmpty, { period: fmtPeriod(box.period, locale) })} text={box.mine && box.status === "OPEN" ? t.cash.entriesEmptyText : undefined} className="py-8" /></div>
+              )}
             </div>
-            <aside className="grid min-w-0 grid-cols-1 content-start gap-5 max-xl:order-first max-xl:grid-cols-2 max-md:order-none max-md:grid-cols-1 xl:sticky xl:top-[92px] xl:self-start">
+            <aside className="grid min-w-0 grid-cols-1 content-start gap-5 max-xl:order-first max-xl:grid-cols-2 max-md:order-none max-md:grid-cols-1 xl:sticky xl:top-7 xl:self-start">
               <Section>
                 <Sum box={box} t={t} locale={locale} />
                 <div className="mt-5 empty:hidden"><MonthEnd box={box} canGive={manages} due={box.period < now} /></div>
@@ -110,7 +106,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
                     {box.handovers.filter((h) => h.status !== "CANCELLED").map((h) => (
                       <li key={h.id} className="flex items-center gap-3">
                         <div className="min-w-0 flex-1">
-                          <Money value={h.amount} className="text-lg font-semibold" />
+                          <Money value={h.amount} className="font-medium" />
                           <p className="text-sm text-ink-2">{[h.from ? fill(t.cash.by, { name: h.from }) : null, fmtMoment(h.answeredAt ?? h.at, locale)].filter(Boolean).join(" · ")}</p>
                           {h.note ? <p className="text-sm text-ink-3" dir="auto">{h.note}</p> : null}
                         </div>
@@ -146,7 +142,7 @@ function Hero({ box, t, locale }: Words) {
         </div>
         {totals.waiting ? <Chip tone="warn"><Money value={totals.waiting} /> {t.cash.stampWaiting}</Chip> : null}
       </div>
-      <MoneyBar className="mt-5" height={32} label={fill(t.cash.barLabel, { period })} parts={{ ...totals.groups, left: Math.max(0, totals.left) }} />
+      <MoneyBar className="mt-5" height={28} label={fill(t.cash.barLabel, { period })} parts={{ ...totals.groups, left: Math.max(0, totals.left) }} />
     </section>
   );
 }
@@ -170,9 +166,9 @@ function Sum({ box, t, locale }: Words) {
       {(["drivers", "salaries", "office", "cars"] as const).map((g) => <div key={g}>{line(t.labels.group[g], -s.groups[g], BAR_COLOR[g])}</div>)}
       {s.difference ? line(t.cash.difference, s.difference, undefined, true) : null}
       {s.returned ? line(t.cash.returned, -s.returned) : null}
-      <div className="mt-2 flex items-baseline justify-between gap-4 border-t border-ink pt-3">
-        <dt className="head flex items-center gap-2.5 text-lg"><i className="size-2.5 rounded-[3px]" style={{ background: BAR_COLOR.left }} />{t.cash.remaining}</dt>
-        <dd><Money value={s.left} className={`text-xl font-semibold ${s.left < 0 ? "text-bad" : ""}`} /></dd>
+      <div className="mt-2 flex items-baseline justify-between gap-4 border-t border-line-strong pt-3">
+        <dt className="flex items-center gap-2.5 font-medium"><i className="size-2.5 rounded-[3px]" style={{ background: BAR_COLOR.left }} />{t.cash.remaining}</dt>
+        <dd><Money value={s.left} className={`text-lg font-semibold ${s.left < 0 ? "text-bad" : ""}`} /></dd>
       </div>
       <span className="sr-only">{sar(s.left, locale)}</span>
     </dl>
@@ -195,8 +191,8 @@ function Borrowers({ box, t, locale }: Words) {
         {list.map(([id, d]) => (
           <li key={id}>
             <Link href={`/drivers/${id}?tab=money`} className="row rounded-md px-2 py-1.5 hover:bg-raised">
-              <Avatar name={d.name} photoId={d.photoId} size={36} />
-              <span className="min-w-0 flex-1 truncate font-medium">{d.name}</span>
+              <Avatar name={d.name} photoId={d.photoId} size={28} />
+              <span className="min-w-0 flex-1 truncate">{d.name}</span>
               <Money value={d.total} className="font-medium" />
             </Link>
           </li>

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-/** Everything needs a signed-in account, except the sign-in page, its drawings and the language switch. */
-const OPEN = /^\/(login|lang|scene\/)/;
+/** Everything needs a signed-in account, except the sign-in page and the language switch. */
+const OPEN = /^\/(login|lang)/;
 
 export function middleware(req: NextRequest) {
   if (OPEN.test(req.nextUrl.pathname) || req.cookies.get("erp_session")?.value) return NextResponse.next();
